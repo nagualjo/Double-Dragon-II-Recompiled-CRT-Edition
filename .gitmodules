@@ -3,5 +3,5 @@
 	url = https://github.com/mstan/recomp-ui.git
 [submodule "nesrecomp"]
 	path = nesrecomp
-	url = https://github.com/gabbycat4/nesrecomp.git
-	branch = dd2-240hz
+	url = https://github.com/mstan/nesrecomp.git
+	branch = master

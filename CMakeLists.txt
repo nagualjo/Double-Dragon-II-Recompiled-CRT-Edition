@@ -1,16 +1,11 @@
-# Double Dragon II (USA Rev 1) on the NESRecomp cycle backend. See README.md.
-#
-#   cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-#   cmake --build build
-#   ./build/dd2recomp dd2.nes
-#
-# Your own ROM: dd2.nes beside this file, or -DDD2_ROM=/path/to/rom.nes.
-# Headless (scroll logging, CI):  add -DNESRECOMP_HEADLESS=ON, separate build dir.
 cmake_minimum_required(VERSION 3.20)
-project(DD2Recomp C)
+project(DD2Recomp C CXX)
 
-# The engine: the nesrecomp submodule in this repository, unless you point
-# NESRECOMP_ROOT at another checkout.
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+
+# The engine: the official nesrecomp submodule, unless NESRECOMP_ROOT points
+# at another checkout.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/nesrecomp/runner/cyc/project.cmake")
     set(_dd2_engine "${CMAKE_CURRENT_SOURCE_DIR}/nesrecomp")
 else()
@@ -21,12 +16,23 @@ if(NOT EXISTS "${NESRECOMP_ROOT}/runner/cyc/project.cmake")
     message(FATAL_ERROR "NESRECOMP_ROOT=${NESRECOMP_ROOT} is not a nesrecomp checkout "
                         "(run: git submodule update --init --recursive)")
 endif()
+
+# Release/version identity shown in diagnostics and the launcher.
+set(NESRECOMP_GAME_VERSION "1.1.0" CACHE STRING "Game release version")
+option(NESRECOMP_STARTUP_DIAGNOSTICS "Record startup logs and Windows crash dumps" ON)
+
 set(DD2_ROM "${CMAKE_CURRENT_SOURCE_DIR}/dd2.nes" CACHE FILEPATH "Double Dragon II (USA) (Rev 1) ROM")
 if(NOT EXISTS "${DD2_ROM}")
     message(FATAL_ERROR "No ROM at ${DD2_ROM}: put your Double Dragon II (USA) (Rev 1) dump there as dd2.nes, "
                         "or pass -DDD2_ROM=/path/to/rom.nes")
 endif()
 option(NESRECOMP_HEADLESS "Build without SDL window/audio support" OFF)
+
+# The cycle host's Display Shaders stage this directory beside the executable
+# as assets/shaders; the launcher lists every .glsl/.glslp it finds there and
+# saves the selection in config.ini [Display] Shader.
+set(NESRECOMP_SHADER_PRESET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders"
+    CACHE PATH "GLSL shader presets staged under assets/shaders")
 
 include("${NESRECOMP_ROOT}/runner/cyc/project.cmake")
 
@@ -43,15 +49,36 @@ set(dd2_capture "")
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/capture.txt")
     set(dd2_capture CAPTURE_FILE "capture.txt")
 endif()
+
+set(dd2_boxart "")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/boxart.tga")
+    set(dd2_boxart BOXART "${CMAKE_CURRENT_SOURCE_DIR}/packaging/boxart.tga")
+endif()
+
 nesrecomp_add_cycle_game(dd2recomp
     ROM          "${DD2_ROM}"
     GAME_CONFIG  "game.toml"
     SEED_FILE    "seeds.txt"
     ${dd2_capture}
-    PLAYERS 2
-    REGION NTSC
+    GAME_ID      "double-dragon-2"
+    PLAYERS      2
+    REGION       NTSC
+    ${dd2_boxart}
     HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c"
     ${dd2_options})
+
+# The pinned persistence core uses std::system_error without including
+# <system_error>; libc++ does not pull that header in transitively. Keep the
+# submodule clean and force-include the header for that one target.
+if(TARGET recomp_persistence_core)
+    if(MSVC)
+        target_compile_options(recomp_persistence_core PRIVATE
+            $<$<COMPILE_LANGUAGE:CXX>:/FI> $<$<COMPILE_LANGUAGE:CXX>:system_error>)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(recomp_persistence_core PRIVATE
+            $<$<COMPILE_LANGUAGE:CXX>:-include> $<$<COMPILE_LANGUAGE:CXX>:system_error>)
+    endif()
+endif()
 
 if(UNIX)
     target_link_libraries(dd2recomp PRIVATE m)   # lround in dd2_smooth.c

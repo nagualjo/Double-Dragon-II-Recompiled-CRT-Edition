@@ -1,15 +1,3 @@
-## Experimental CRT Fast Shader Fork
-
-This is an experimental, unofficial fork of [DD2Recomp](https://github.com/gabbycat4/DD2Recomp).
-
-The goal of this fork is to explore the possibility of adding lightweight CRT shader support, with a particular focus on **CRT Fast**, while preserving the original project's performance, visual quality and gameplay experience.
-
-This fork is also a personal learning project focused on understanding the rendering pipeline and exploring graphics programming.
-
-**Current status:** Experimental development. CRT shader support is a work in progress and is not yet implemented.
-
-All credit for the original project goes to [gabbycat4](https://github.com/gabbycat4).
-
 # Double Dragon II Recompiled
 
 A native PC port of **Double Dragon II: The Revenge** (NES, USA Rev 1), built
@@ -29,11 +17,15 @@ real console, with additions the NES could never do:
   order (the NES can only draw 8 per line).
 - **Steady HUD line** and an **edge crop** that hides the NES's scrolling
   garbage at the screen edges.
+- **Display shaders.** Four single-pass CRT/scanline presets (CRT Fast, CRT
+  Soft, CRT Warm, CRT Sharp) in the launcher's Shader row; they change the
+  picture only, never the emulated game.
 - An in-game **settings menu**, save states and rewind, two players with two
   controllers.
 
 Everything above changes only the picture; the game itself runs exactly as
-on a NES. Each feature can be switched off in the menu.
+on a NES. Each smoothing/picture feature can be switched off in the menu; the
+shader is selected in the launcher.
 
 **You need your own ROM.** This repository contains no game data. You must
 supply a dump of *Double Dragon II - The Revenge (USA) (Rev 1)*; the program
@@ -69,9 +61,20 @@ menu:
 | Picture | Edge crop | **Standard** |
 | Graphics | VSync | **Off** with FreeSync/G-Sync; **On** without |
 | Graphics | Integer scaling / Linear filter | **On / Off** |
+| Display | Shader | **CRT Fast** for a light scanline look; **None** for crisp pixels |
 | Display | Fullscreen | On (**F11** toggles) |
 
 Settings are saved in `config.ini` beside the program.
+
+## Display shaders
+
+The launcher's **Shader** row lists the presets in `assets/shaders`:
+`crt-fast`, `crt-soft`, `crt-warm` and `crt-sharp`. They are single-pass
+GLSL, staged beside the executable at build time, and selected independently
+of the DD2 smoothing settings. The choice is stored as
+`[Display] Shader` in `config.ini` and is restored on the next launch.
+**None** uses the normal SDL presentation path. Screenshots and menus are not
+filtered.
 
 ## Building
 
@@ -145,8 +148,8 @@ the engine's `HOST_EXTRAS` interface:
 - [NESRecomp](https://github.com/mstan/nesrecomp) and
   [recomp-ui](https://github.com/mstan/recomp-ui) by Matthew Stanley; their
   own licences apply (see the `nesrecomp` and `recomp-ui` folders). The engine
-  submodule points at a fork with two small window additions (in-between
-  pictures, display-sized windows, a VSync menu row).
+  is the official `nesrecomp` master pinned at `3bf283f`, which includes the
+  in-between-picture / 240 Hz work, display shaders and the modern launcher.
 - This project's code is licensed under the PolyForm Noncommercial License
   1.0.0 (`LICENSE`): free to use, share and change; not to be sold.
 - *Double Dragon II: The Revenge* is © Technōs Japan / Arc System Works. This
