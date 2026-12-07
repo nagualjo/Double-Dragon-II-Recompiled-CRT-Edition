@@ -1,5 +1,6 @@
 build/
 build-sdl/
+build_release/
 shots/
 generated/
 *.nes

@@ -67,6 +67,12 @@ nesrecomp_add_cycle_game(dd2recomp
     HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c"
     ${dd2_options})
 
+# Player-facing Windows name. Keep the CMake target (and its mod staging
+# paths) as dd2recomp; only the produced executable is renamed.
+if(WIN32)
+    set_target_properties(dd2recomp PROPERTIES OUTPUT_NAME "Double Dragon II CRT")
+endif()
+
 # The pinned persistence core uses std::system_error without including
 # <system_error>; libc++ does not pull that header in transitively. Keep the
 # submodule clean and force-include the header for that one target.

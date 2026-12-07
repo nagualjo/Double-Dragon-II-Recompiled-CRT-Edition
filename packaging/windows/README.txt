@@ -1,12 +1,12 @@
-Double Dragon II Recompiled
-===========================
+Double Dragon II CRT
+====================
 
-1. Keep every file in this folder together (dd2recomp.exe needs the .dll
-   files and the assets folder beside it).
-2. Double-click dd2recomp.exe.
+1. Keep every file in this folder together (Double Dragon II CRT.exe needs
+   the .dll files and the assets folder beside it).
+2. Double-click Double Dragon II CRT.exe.
 3. The first time, pick your ROM of
    Double Dragon II - The Revenge (USA) (Rev 1). It is checked before the
-   game starts. No game data is included in this download.
+   game starts. No ROM or original game data is included in this download.
 
 Settings (config.ini) and save states (saves\) are kept in this folder.
 

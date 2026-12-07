@@ -63,20 +63,20 @@ jobs:
         shell: bash
         run: |
           rm -f dd2.nes
-          out=DD2Recomp
+          out="Double Dragon II CRT"
           mkdir -p "$out"
-          cp build/Release/dd2recomp.exe build/Release/*.dll "$out/"
+          cp "build/Release/Double Dragon II CRT.exe" build/Release/*.dll "$out/"
           cp -R build/Release/assets "$out/"
           cp packaging/windows/README.txt "$out/"
           bash tools/release/collect_licenses.sh "$out/licenses"
           if find "$out" -iname '*.nes' | grep -q .; then echo "ROM in package" >&2; exit 1; fi
           ls -R "$out"
-          7z a -tzip DD2Recomp-Windows-x64.zip "$out"
+          7z a -tzip "Double Dragon II CRT-Windows-x64.zip" "$out"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DD2Recomp-Windows-x64
-          path: DD2Recomp-Windows-x64.zip
+          name: Double Dragon II CRT-Windows-x64
+          path: Double Dragon II CRT-Windows-x64.zip
 
   linux:
     # The oldest supported runner: the AppImage then runs on any distribution
@@ -191,6 +191,6 @@ jobs:
         run: |
           ls -l dist
           gh release create "${{ github.ref_name }}" \
-            --title "Double Dragon II Recompiled ${{ github.ref_name }}" \
+            --title "Double Dragon II CRT ${{ github.ref_name }}" \
             --notes-file packaging/RELEASE_NOTES.md \
-            dist/DD2Recomp-Windows-x64.zip dist/DD2Recomp-x86_64.AppImage
+            "dist/Double Dragon II CRT-Windows-x64.zip" dist/DD2Recomp-x86_64.AppImage
