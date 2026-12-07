@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
 project(DD2Recomp C CXX)
 
+if(WIN32)
+    enable_language(RC)
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
@@ -71,6 +75,21 @@ nesrecomp_add_cycle_game(dd2recomp
 # paths) as dd2recomp; only the produced executable is renamed.
 if(WIN32)
     set_target_properties(dd2recomp PROPERTIES OUTPUT_NAME "Double Dragon II CRT")
+endif()
+
+# Windows executable icon. Explorer, shortcuts, and SDL's window class all use
+# the first icon resource in the executable; this is the same icon the release
+# build compiles, with no runtime asset path to keep beside the program.
+if(WIN32)
+    set(_dd2_icon "${CMAKE_CURRENT_SOURCE_DIR}/assets/icons/cartucho_dragon_II.ico")
+    if(NOT EXISTS "${_dd2_icon}")
+        message(FATAL_ERROR "Missing Windows icon: ${_dd2_icon}")
+    endif()
+    file(TO_CMAKE_PATH "${_dd2_icon}" _dd2_icon_path)
+    set(_dd2_icon_rc "${CMAKE_CURRENT_BINARY_DIR}/dd2recomp_icon.rc")
+    file(WRITE "${_dd2_icon_rc}.in" "1 ICON \"${_dd2_icon_path}\"\n")
+    configure_file("${_dd2_icon_rc}.in" "${_dd2_icon_rc}" COPYONLY)
+    target_sources(dd2recomp PRIVATE "${_dd2_icon_rc}")
 endif()
 
 # The pinned persistence core uses std::system_error without including
