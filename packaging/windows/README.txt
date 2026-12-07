@@ -13,8 +13,8 @@ Settings (config.ini) and save states (saves\) are kept in this folder.
 Escape or the right shoulder button opens the menu. F11 fullscreen,
 F7 save states, F8 rewind, Tab fast forward.
 
-Project page, recommended settings and source code:
-https://github.com/gabbycat4/DD2Recomp
+Project page, recommended settings, downloads and source code:
+https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition
 
 Licences of this program and its parts are in the licenses folder.
 Double Dragon II: The Revenge is (c) Technos Japan / Arc System Works;
