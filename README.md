@@ -1,5 +1,9 @@
 # Double Dragon II Recompiled – CRT Edition
 
+<p align="center">
+  <img src="assets/images/dd2-cartucho.gif" alt="Double Dragon II: The Revenge cartridge" width="391">
+</p>
+
 A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced with [NESRecomp](https://github.com/mstan/nesrecomp). The game's 6502 program is statically recompiled to C; NESRecomp's cycle-accurate backend supplies the NES hardware around it.
 
 **Repository:** <https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition>
