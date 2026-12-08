@@ -8,7 +8,7 @@ Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), crea
 
 **Repositorio:** <https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition>
 
-> **La ROM no está incluida.** Debes aportar una copia de *Double Dragon II: The Revenge* (USA, Rev 1) obtenida legalmente. Consulta [Requisito de ROM](#requisito-de-rom).
+> **La ROM no está incluida.** Debes aportar una copia de *Double Dragon II: The Revenge* (USA, Rev 1).nes obtenida legalmente. Consulta [Requisito de ROM](#requisito-de-rom).
 
 | Elemento | Detalle |
 |---|---|
