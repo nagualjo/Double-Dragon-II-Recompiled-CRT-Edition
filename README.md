@@ -27,7 +27,6 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
 | License | PolyForm Noncommercial License 1.0.0 |
 | ROM | Required to build and play; not included |
 
-### First launch
 
 ### Installation & First Launch
 
@@ -313,7 +312,6 @@ Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), crea
 | Licencia | PolyForm Noncommercial License 1.0.0 |
 | ROM | Necesaria para compilar y jugar; no incluida |
 
-### Primer arranque
 
 ### Instalación y primer arranque
 
