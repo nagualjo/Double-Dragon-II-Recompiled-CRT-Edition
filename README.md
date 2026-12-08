@@ -36,7 +36,7 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
    ```
 
 2. The launcher opens on the Dashboard. If no ROM is cached, select your ROM "Double Dragon II: The Revenge (USA, Rev 1).nes". The launcher verifies the image and refuses **PLAY** for a mismatch.
-3. Open **Settings → Display** and choose a **Shader**. **None** is the default;
+3. Open **Settings → Display** and choose a **Shader CRT**. **None** is the default;
 4. Press **PLAY**.
 
 ### What this is
@@ -279,7 +279,7 @@ Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), crea
    ```
 
 2. El launcher se abre en el Dashboard. Si no hay ninguna ROM en caché, selecciona tu ROM "Double Dragon II: The Revenge* (USA, Rev 1).nes" El launcher verifica la imagen y rechaza **PLAY** si no coincide.
-3. Abre **Settings → Display** y elige un **Shader**. **None** es el valor predeterminado;
+3. Abre **Settings → Display** y elige un **Shader CRT**. **None** es el valor predeterminado;
 4. Pulsa **PLAY**.
 
 ### Qué es esto
