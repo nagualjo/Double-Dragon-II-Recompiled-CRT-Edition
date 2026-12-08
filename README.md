@@ -35,7 +35,7 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
    ".\Double Dragon II CRT.exe"
    ```
 
-2. The launcher opens on the Dashboard. If no ROM is cached, select your ROM, USA Rev 1 dump "Double Dragon II: The Revenge (USA, Rev 1).nes". The launcher verifies the image and refuses **PLAY** for a mismatch.
+2. The launcher opens on the Dashboard. If no ROM is cached, select your ROM "Double Dragon II: The Revenge (USA, Rev 1).nes". The launcher verifies the image and refuses **PLAY** for a mismatch.
 3. Open **Settings → Display** and choose a **Shader**. **None** is the default;
 4. Press **PLAY**.
 
