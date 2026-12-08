@@ -27,6 +27,18 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
 | License | PolyForm Noncommercial License 1.0.0 |
 | ROM | Required to build and play; not included |
 
+### First launch
+
+1. Start the executable:
+
+   ```
+   ".\Double Dragon II CRT.exe"
+   ```
+
+2. The launcher opens on the Dashboard. If no ROM is cached, select your ROM, USA Rev 1 dump "Double Dragon II: The Revenge (USA, Rev 1).nes". The launcher verifies the image and refuses **PLAY** for a mismatch.
+3. Open **Settings → Display** and choose a **Shader**. **None** is the default;
+4. Press **PLAY**.
+
 ### What this is
 
 *Double Dragon II Recompiled – CRT Edition* runs the NES game's own program on a PC. At build time, NESRecomp translates the ROM's 6502 instructions into native C that reproduces each CPU cycle's bus activity. At run time, NESRecomp's cycle-accurate PPU, APU, mapper, DMA and input code provide the rest of the console. This is static recompilation, not a source port and not a general-purpose ROM emulator.
@@ -90,21 +102,6 @@ The selection is stored in `config.ini` under `[Display] Shader` and restored on
 - Fullscreen, integer scaling, VSync and volume controls.
 - An in-game runtime menu for DD2's presentation settings, plus NESRecomp's Graphics, Audio, Controls and System sections.
 
-### First launch
-
-1. Start the executable:
-
-   ```powershell
-   & ".\Double Dragon II CRT.exe"
-   ```
-
-2. The launcher opens on the Dashboard. If no ROM is cached, select your USA Rev 1 dump. The launcher verifies the image and refuses **PLAY** for a mismatch.
-3. Open **Settings → Display** and choose a **Shader**. **None** is the default; the bundled presets are listed in [CRT display shaders](#crt-display-shaders). **Browse** selects a custom `.glsl` or `.glslp` file, **Folder** opens `assets/shaders`, and **Clear** returns to **None**.
-4. Press **PLAY**.
-
-The shader selection is stored in `config.ini` under `[Display] Shader` and restored on subsequent launches. It is not exposed in the in-game menu.
-
-Settings are saved in `config.ini` beside the executable. Save states live in `saves` beside the executable, and shader presets are staged to `assets/shaders` beside it.
 
 ### In-game settings
 
@@ -273,6 +270,18 @@ Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), crea
 | Licencia | PolyForm Noncommercial License 1.0.0 |
 | ROM | Necesaria para compilar y jugar; no incluida |
 
+### Primer arranque
+
+1. Inicia el ejecutable:
+
+   ```
+   ".\Double Dragon II CRT.exe"
+   ```
+
+2. El launcher se abre en el Dashboard. Si no hay ninguna ROM en caché, selecciona tu ROM "Double Dragon II: The Revenge* (USA, Rev 1).nes" El launcher verifica la imagen y rechaza **PLAY** si no coincide.
+3. Abre **Settings → Display** y elige un **Shader**. **None** es el valor predeterminado;
+4. Pulsa **PLAY**.
+
 ### Qué es esto
 
 *Double Dragon II Recompiled – CRT Edition* ejecuta en un PC el propio programa del juego de NES. En tiempo de compilación, NESRecomp traduce las instrucciones 6502 de la ROM a C nativo que reproduce la actividad del bus de cada ciclo de CPU. En tiempo de ejecución, el código de PPU, APU, mapper, DMA y entrada de NESRecomp, con precisión de ciclo, aporta el resto de la consola. Esto es recompilación estática, no un port del código fuente ni un emulador de ROM genérico.
@@ -336,21 +345,6 @@ La selección se guarda en `config.ini` bajo `[Display] Shader` y se restaura en
 - Pantalla completa, escala entera, VSync y control de volumen.
 - Menú en juego para los ajustes de presentación de DD2, además de las secciones Graphics, Audio, Controls y System de NESRecomp.
 
-### Primer arranque
-
-1. Inicia el ejecutable:
-
-   ```powershell
-   & ".\Double Dragon II CRT.exe"
-   ```
-
-2. El launcher se abre en el Dashboard. Si no hay ninguna ROM en caché, selecciona tu copia USA Rev 1. El launcher verifica la imagen y rechaza **PLAY** si no coincide.
-3. Abre **Settings → Display** y elige un **Shader**. **None** es el valor predeterminado; los presets incluidos se listan en [Shaders CRT](#shaders-crt). **Browse** selecciona un archivo `.glsl` o `.glslp` personalizado, **Folder** abre `assets/shaders` y **Clear** vuelve a **None**.
-4. Pulsa **PLAY**.
-
-La selección de shader se guarda en `config.ini` bajo `[Display] Shader` y se restaura en arranques posteriores. No está disponible en el menú en juego.
-
-Los ajustes se guardan en `config.ini` junto al ejecutable. Los save states se guardan en `saves` junto al ejecutable, y los presets de shaders se copian a `assets/shaders` a su lado.
 
 ### Ajustes en juego
 
