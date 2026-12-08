@@ -29,15 +29,36 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
 
 ### First launch
 
-1. Start the executable:
+### Installation & First Launch
+
+1. Download the latest release from [GitHub Releases](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases) and extract the contents of the archive into a folder of your choice.
+
+
+2. Start the executable:
 
    ```
    ".\Double Dragon II CRT.exe"
    ```
 
-2. The launcher opens on the Dashboard. If no ROM is cached, select your ROM "Double Dragon II: The Revenge (USA, Rev 1).nes". The launcher verifies the image and refuses **PLAY** for a mismatch.
-3. Open **Settings → Display** and choose a **Shader CRT**. **None** is the default;
-4. Press **PLAY**.
+3. The launcher opens on the Dashboard. If no ROM is cached, select your ROM "Double Dragon II: The Revenge (USA, Rev 1).nes". The launcher verifies the image and refuses **PLAY** for a mismatch.
+4. Open **Settings → Display** and choose a **Shader CRT**. **None** is the default;
+   ### CRT Shader Presets
+
+The launcher includes four CRT shader presets, each offering a different visual interpretation of a classic CRT display.
+
+| Preset | Description |
+|---|---|
+| **None** | Original image presentation, without CRT processing. |
+| **CRT Fast** | Lightweight preset featuring horizontal scanlines, an RGB mask and subtle glow. Prioritizes performance. |
+| **CRT Soft** | Softer image with wider phosphor diffusion, gentle scanlines and a warm tint. |
+| **CRT Warm** | Inspired by composite video signals, featuring chroma bleed and a warmer white point. |
+| **CRT Sharp** | Sharper image with well-defined pixels, thin high-contrast scanlines and a fine phosphor mask. |
+
+All CRT shaders affect visual presentation only. They do not modify the original game logic or emulation.
+
+A CRT shader is a visual filter that simulates the appearance of classic CRT televisions, recreating characteristics such as scanlines, phosphor glow, color blending and other subtle effects. The goal is to bring back some of the visual character of the original TVs on which these games were first played.
+
+6. Press **PLAY**.
 
 ### Why This Project?
 
@@ -296,15 +317,33 @@ Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), crea
 
 ### Primer arranque
 
-1. Inicia el ejecutable:
+### Instalación y primer arranque
+
+1. Descarga la última versión desde [GitHub Releases](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases) y descomprime el contenido del archivo en una carpeta de tu elección.
+
+
+2. Inicia el ejecutable:
 
    ```
    ".\Double Dragon II CRT.exe"
    ```
 
-2. El launcher se abre en el Dashboard. Si no hay ninguna ROM en caché, selecciona tu ROM "Double Dragon II: The Revenge* (USA, Rev 1).nes" El launcher verifica la imagen y rechaza **PLAY** si no coincide.
-3. Abre **Settings → Display** y elige un **Shader CRT**. **None** es el valor predeterminado;
-4. Pulsa **PLAY**.
+3. El launcher se abre en el Dashboard. Si no hay ninguna ROM en caché, selecciona tu ROM "Double Dragon II: The Revenge* (USA, Rev 1).nes" El launcher verifica la imagen y rechaza **PLAY** si no coincide.
+4. Abre **Settings → Display** y elige un **Shader CRT**. **None** es el valor predeterminado;
+
+Un shader CRT es un filtro visual que simula la apariencia de los antiguos televisores de tubo (CRT), recreando características como las líneas de exploración, el resplandor del fósforo, la mezcla de colores y otros efectos sutiles. Su objetivo es recuperar parte del aspecto visual de los televisores originales en los que se jugaban estos clásicos.
+
+| Perfil | Descripción |
+|---|---|
+| **None** | Imagen original, sin procesamiento CRT. |
+| **CRT Fast** | Perfil ligero con scanlines horizontales, máscara RGB y un ligero resplandor. Prioriza el rendimiento. |
+| **CRT Soft** | Imagen más suave, con difusión de fósforo más amplia, scanlines sutiles y tonalidad cálida. |
+| **CRT Warm** | Inspirado en las señales de vídeo compuesto, con mezcla cromática (*chroma bleed*) y un balance de blancos más cálido. |
+| **CRT Sharp** | Imagen más definida, píxeles nítidos, scanlines finas de alto contraste y máscara de fósforo sutil. |
+
+Todos los shaders CRT afectan exclusivamente a la presentación visual. No modifican la lógica original del juego ni su emulación.
+
+5. Pulsa **PLAY**.
 
 ### ¿Por qué este proyecto?
 
