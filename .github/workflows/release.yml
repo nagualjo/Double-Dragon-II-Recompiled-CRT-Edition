@@ -154,6 +154,7 @@ jobs:
           cp -L "$RUNNER_TEMP/sdl2/lib/libSDL2-2.0.so.0" "$app/usr/lib/"
           patchelf --set-rpath '$ORIGIN/../lib' "$app/usr/bin/dd2recomp"
           bash tools/release/collect_licenses.sh "$app/usr/share/doc/dd2recomp"
+          cp packaging/linux/README-Linux.txt "$app/usr/share/doc/dd2recomp/"
           cp packaging/linux/AppRun "$app/AppRun"
           chmod +x "$app/AppRun"
           cp packaging/linux/dd2recomp.desktop packaging/linux/dd2recomp.png "$app/"
@@ -190,7 +191,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -l dist
+          cp packaging/linux/README-Linux.txt dist/
           gh release create "${{ github.ref_name }}" \
             --title "Double Dragon II CRT ${{ github.ref_name }}" \
             --notes-file packaging/RELEASE_NOTES.md \
-            "dist/Double Dragon II CRT-Windows-x64.zip" dist/DD2Recomp-x86_64.AppImage
+            "dist/Double Dragon II CRT-Windows-x64.zip" dist/DD2Recomp-x86_64.AppImage \
+            dist/README-Linux.txt
