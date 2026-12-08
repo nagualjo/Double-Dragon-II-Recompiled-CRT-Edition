@@ -317,7 +317,17 @@ https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition
 Release downloads:
 https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases
 
-Built with NESRecomp and recomp-ui by Matthew Stanley (mstan).
+ACKNOWLEDGEMENTS
+----------------
+- Matthew Stanley (mstan) created NESRecomp, the static recompilation
+  engine and cycle-accurate NES backend this port is built on, and
+  recomp-ui, the launcher UI:
+  https://github.com/mstan/nesrecomp
+- gabbycat4 created DD2Recomp, the original Double Dragon II
+  recompilation project this fork is based on:
+  https://github.com/gabbycat4/DD2Recomp
+
+Thank you both.
 
 
 ================================================================================
@@ -658,4 +668,14 @@ https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition
 Descargas de la release:
 https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases
 
-Creado con NESRecomp y recomp-ui, de Matthew Stanley (mstan).
+AGRADECIMIENTOS
+---------------
+- Matthew Stanley (mstan) creó NESRecomp, el motor de recompilación
+  estática y backend NES con precisión de ciclo sobre el que se basa
+  este port, y recomp-ui, el launcher:
+  https://github.com/mstan/nesrecomp
+- gabbycat4 creó DD2Recomp, el proyecto original de recompilación de
+  Double Dragon II en el que se basa este fork:
+  https://github.com/gabbycat4/DD2Recomp
+
+Gracias a ambos.

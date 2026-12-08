@@ -222,8 +222,14 @@ Original code and shader presets in this repository are licensed under the [Poly
 
 NESRecomp is also licensed under PolyForm Noncommercial 1.0.0; recomp-ui is licensed under MIT. Other third-party components carry their own licenses. See `nesrecomp/`, `recomp-ui/` and their license files. The game ROM and in-game assets are not part of this project.
 
+## Acknowledgements
+
+- **Matthew Stanley ([mstan](https://github.com/mstan))** created [NESRecomp](https://github.com/mstan/nesrecomp), the static recompilation engine and cycle-accurate NES backend this port is built on, and [recomp-ui](https://github.com/mstan/recomp-ui), the launcher UI. This repository pins the official `nesrecomp` submodule at `3bf283f` and `recomp-ui` at `93e1bf6`; their licenses apply.
+- **gabbycat4** created [DD2Recomp](https://github.com/gabbycat4/DD2Recomp), the original Double Dragon II recompilation project this fork is based on.
+
+Thank you both.
+
 ## Credits
 
-- **NESRecomp** and **recomp-ui** by Matthew Stanley ([mstan](https://github.com/mstan)) provide the recompilation engine and launcher UI. This repository pins the official `nesrecomp` submodule at `3bf283f` and `recomp-ui` at `93e1bf6`; their licenses apply.
 - *Double Dragon II: The Revenge* was developed by Technōs Japan. Double Dragon and related marks belong to their respective owners.
 - This is an unofficial fan project, not affiliated with or endorsed by the rights holders.
