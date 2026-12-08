@@ -39,6 +39,19 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
 3. Open **Settings → Display** and choose a **Shader CRT**. **None** is the default;
 4. Press **PLAY**.
 
+### Why This Project?
+
+Double Dragon II was one of my favorite games growing up. Like many others, I have fond memories of playing it, and this project began with a simple personal goal: to find a way to experience it again as faithfully as possible to the original.
+
+Today, advances in artificial intelligence are opening up new possibilities for software preservation. AI-assisted code analysis, decompilation and recompilation are making it possible to revisit classic games, understand their inner workings, and bring them to modern hardware in ways that were once considerably more difficult.
+
+This project is also an opportunity to explore those possibilities: combining modern development tools with the work of people who have made these technologies available, while preserving the original game and its spirit.
+
+Ultimately, this is a personal tribute to a classic I have always enjoyed, and to all those games that deserve to remain playable for generations to come.
+
+Some games are worth playing again, not just remembering.
+
+
 ### What this is
 
 *Double Dragon II Recompiled – CRT Edition* runs the NES game's own program on a PC. At build time, NESRecomp translates the ROM's 6502 instructions into native C that reproduces each CPU cycle's bus activity. At run time, NESRecomp's cycle-accurate PPU, APU, mapper, DMA and input code provide the rest of the console. This is static recompilation, not a source port and not a general-purpose ROM emulator.
@@ -231,6 +244,17 @@ The presentation extras live in `src/dd2_extras.c` and `src/dd2_smooth.c` and us
 
 `notes.txt` records the timing measurements that informed the smoothing work.
 
+
+### AI-Assisted Development
+
+This project is also an opportunity to explore the potential of modern artificial intelligence in software engineering.
+
+Development has been carried out using free-access AI tools, primarily DeepSeek and ChatGPT, without relying on paid AI subscriptions or APIs.
+
+The goal is to put these technologies to the test in a real-world project, exploring their ability to assist with code analysis, decompilation, recompilation, debugging, and software development.
+
+Rather than simply discussing what AI might be capable of, this project offers a practical opportunity to discover what can actually be achieved with today's freely accessible AI tools.
+
 ### License
 
 Original code and shader presets in this repository are licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). This is a source-available license, not an OSI open-source license. It permits noncommercial use, modification and distribution under its terms; commercial use is not licensed. Redistributions must include the license terms and the Required Notice in [NOTICE](NOTICE).
@@ -240,7 +264,7 @@ NESRecomp is also licensed under PolyForm Noncommercial 1.0.0; recomp-ui is lice
 ### Acknowledgements
 
 - **Matthew Stanley ([mstan](https://github.com/mstan))** created [NESRecomp](https://github.com/mstan/nesrecomp), the static recompilation engine and cycle-accurate NES backend this port is built on, and [recomp-ui](https://github.com/mstan/recomp-ui), the launcher UI. This repository pins the official `nesrecomp` submodule at `3bf283f` and `recomp-ui` at `93e1bf6`; their licenses apply.
-- **gabbycat4** created [DD2Recomp](https://github.com/gabbycat4/DD2Recomp), the original Double Dragon II recompilation project this fork is based on.
+- **gabbycat4** created [DD2Recomp](https://github.com/gabbycat4/DD2Recomp), the original Double Dragon II recompilation project, which includes additional improvements and serves as the foundation for this fork.
 
 Thank you both.
 
@@ -281,6 +305,19 @@ Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), crea
 2. El launcher se abre en el Dashboard. Si no hay ninguna ROM en caché, selecciona tu ROM "Double Dragon II: The Revenge* (USA, Rev 1).nes" El launcher verifica la imagen y rechaza **PLAY** si no coincide.
 3. Abre **Settings → Display** y elige un **Shader CRT**. **None** es el valor predeterminado;
 4. Pulsa **PLAY**.
+
+### ¿Por qué este proyecto?
+
+Double Dragon II fue uno de mis juegos favoritos durante mi infancia. Como tantos otros, guardo muy buenos recuerdos de aquellas partidas, y este proyecto nació de un objetivo personal bastante sencillo: encontrar una forma de volver a disfrutarlo con la mayor fidelidad posible a la experiencia original.
+
+Hoy, los avances en inteligencia artificial están abriendo nuevas posibilidades para la preservación del software. El análisis de código, la descompilación y la recompilación asistidos por IA permiten abordar la recuperación de videojuegos clásicos y comprender su funcionamiento interno de formas que hasta hace poco resultaban mucho más difíciles.
+
+Este proyecto es también una oportunidad para explorar esas posibilidades: combinar las herramientas de desarrollo actuales con el trabajo de quienes han hecho posibles estas tecnologías, preservando al mismo tiempo el juego original y su esencia.
+
+En definitiva, es un pequeño homenaje personal a un clásico que siempre he disfrutado, y a todos aquellos videojuegos que merecen seguir siendo jugables para las próximas generaciones.
+
+Hay juegos que merecen volver a jugarse, no solo ser recordados.
+
 
 ### Qué es esto
 
@@ -474,6 +511,16 @@ Los extras de presentación están en `src/dd2_extras.c` y `src/dd2_smooth.c` y 
 
 `notes.txt` recoge las mediciones de tiempos que sirvieron de base para el trabajo de suavizado.
 
+### Desarrollo asistido por IA
+
+Este proyecto es también una oportunidad para explorar el potencial de la inteligencia artificial actual aplicada a la ingeniería de software.
+
+El desarrollo se ha llevado a cabo utilizando herramientas de IA con acceso gratuito, principalmente DeepSeek y ChatGPT, sin recurrir a suscripciones ni API de pago.
+
+El objetivo es poner estas tecnologías a prueba en un proyecto real, explorando su capacidad para ayudar en tareas de análisis de código, descompilación, recompilación, depuración y desarrollo de software.
+
+Más que hablar de lo que la IA podría llegar a hacer, este proyecto ofrece una oportunidad práctica para descubrir lo que realmente se puede conseguir con las herramientas de inteligencia artificial disponibles gratuitamente en la actualidad.
+
 ### Licencia
 
 El código original y los presets de shaders de este repositorio se distribuyen bajo la [PolyForm Noncommercial License 1.0.0](LICENSE). Es una licencia source-available, no una licencia de código abierto de la OSI. Permite el uso, la modificación y la distribución no comerciales según sus términos; el uso comercial no está licenciado. Las redistribuciones deben incluir los términos de la licencia y el aviso requerido (Required Notice) de [NOTICE](NOTICE).
@@ -483,7 +530,7 @@ NESRecomp también se distribuye bajo PolyForm Noncommercial 1.0.0; recomp-ui ba
 ### Agradecimientos
 
 - **Matthew Stanley ([mstan](https://github.com/mstan))** creó [NESRecomp](https://github.com/mstan/nesrecomp), el motor de recompilación estática y backend NES con precisión de ciclo sobre el que se basa este port, y [recomp-ui](https://github.com/mstan/recomp-ui), la interfaz del launcher. Este repositorio fija el submódulo oficial `nesrecomp` en `3bf283f` y `recomp-ui` en `93e1bf6`; se aplican sus licencias.
-- **gabbycat4** creó [DD2Recomp](https://github.com/gabbycat4/DD2Recomp), el proyecto original de recompilación de Double Dragon II en el que se basa este fork.
+- **gabbycat4** creó [DD2Recomp](https://github.com/gabbycat4/DD2Recomp), el proyecto original de recompilación de Double Dragon II con mejoras adicionales, en el que se basa este fork.
 
 Gracias a ambos.
 
