@@ -89,7 +89,7 @@ The selection is stored in `config.ini` under `[Display] Shader` and restored on
 1. Start the executable:
 
    ```powershell
-   & ".\build\Double Dragon II CRT.exe"
+   & ".\Double Dragon II CRT.exe"
    ```
 
 2. The launcher opens on the Dashboard. If no ROM is cached, select your USA Rev 1 dump. The launcher verifies the image and refuses **PLAY** for a mismatch.
