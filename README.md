@@ -69,7 +69,7 @@ No ROM is included. To build and play, you must supply a legally obtained dump o
 The launcher's **Settings → Display → Shader** row lists four single-pass GLSL presets staged from `assets/shaders`:
 
 <p align="center">
-  <img src="assets/images/launcher-display.jpg" alt="Double Dragon II CRT launcher, Display settings page" width="900"> 
+  <img src="assets/images/runtime-menu.jpg" alt="Double Dragon II CRT in-game menu, Smooth scrolling page" width="900">
 </p>
 
 *The launcher's **Settings → Display** page selects the shader, fullscreen mode, integer scaling and VSync. The four presets in the table are applied on top of the game picture.*
@@ -111,7 +111,7 @@ Settings are saved in `config.ini` beside the executable. Save states live in `s
 Open the runtime menu with **Escape** or the controller's right shoulder button (**RB**). DD2's rows appear under **Smooth scrolling** and **Picture**; NESRecomp adds **Graphics**, **Audio**, **Controls** and **System**.
 
 <p align="center">
-  <img src="assets/images/runtime-menu.jpg" alt="Double Dragon II CRT in-game menu, Smooth scrolling page" width="900">
+  <img src="assets/images/launcher-display.jpg" alt="Double Dragon II CRT launcher, Display settings page" width="900"> 
 </p>
 
 *The runtime menu opens with **Escape** or **RB**. Its **Smooth scrolling** page holds Camera smoothing, Character glide and Pictures per second; the screenshot shows 240 pictures/s.*
