@@ -42,9 +42,8 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
 
 3. The launcher opens on the Dashboard. If no ROM is cached, select your ROM "Double Dragon II: The Revenge (USA, Rev 1).nes". The launcher verifies the image and refuses **PLAY** for a mismatch.
 4. Open **Settings → Display** and choose a **Shader CRT**. **None** is the default;
-   ### CRT Shader Presets
-
-The launcher includes four CRT shader presets, each offering a different visual interpretation of a classic CRT display.
+ 
+   A CRT shader is a visual filter that simulates the appearance of classic CRT televisions, recreating characteristics such as scanlines, phosphor glow, color blending and other subtle effects. The goal is to bring back some of the visual character of the original TVs on which these games were first played.
 
 | Preset | Description |
 |---|---|
@@ -56,7 +55,6 @@ The launcher includes four CRT shader presets, each offering a different visual 
 
 All CRT shaders affect visual presentation only. They do not modify the original game logic or emulation.
 
-A CRT shader is a visual filter that simulates the appearance of classic CRT televisions, recreating characteristics such as scanlines, phosphor glow, color blending and other subtle effects. The goal is to bring back some of the visual character of the original TVs on which these games were first played.
 
 6. Press **PLAY**.
 
