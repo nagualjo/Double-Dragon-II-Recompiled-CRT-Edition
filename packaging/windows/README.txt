@@ -1,6 +1,6 @@
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition 2.0
+Double Dragon II Recompiled - CRT Edition 2.1
 
 
 WHAT THIS IS
@@ -339,7 +339,7 @@ tienes la misma información en español.
 
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition 2.0
+Double Dragon II Recompiled - CRT Edition 2.1
 
 
 QUÉ ES ESTO

@@ -1,6 +1,6 @@
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition 2.0
+Double Dragon II Recompiled - CRT Edition 2.1
 Linux x86_64 AppImage
 
 
@@ -17,7 +17,8 @@ Double Dragon II - The Revenge (USA) (Rev 1).
 
 WHAT THE RELEASE CONTAINS
 -------------------------
-DD2Recomp-x86_64.AppImage   The game, launcher, assets and bundled SDL2
+Double.Dragon.II.CRT-Linux-x86_64.AppImage
+                            The game, launcher, assets and bundled SDL2
 README-Linux.txt            This file
 
 The AppImage is a single self-contained file. It also includes the
@@ -32,20 +33,20 @@ folder.
 
 QUICK START
 -----------
-1. Download DD2Recomp-x86_64.AppImage.
+1. Download Double.Dragon.II.CRT-Linux-x86_64.AppImage.
 2. Make it executable:
-     chmod +x DD2Recomp-x86_64.AppImage
+     chmod +x Double.Dragon.II.CRT-Linux-x86_64.AppImage
    Or right-click it, open Properties, Permissions, and enable
    "Allow executing file as program".
 3. Run it by double-clicking it, or from a terminal:
-     ./DD2Recomp-x86_64.AppImage
+     ./Double.Dragon.II.CRT-Linux-x86_64.AppImage
 4. The first time, select your USA Rev 1 ROM. The launcher verifies the
    image and refuses to start if it is not the correct one.
 5. Press PLAY.
 
 If the AppImage does not start because FUSE 2 is missing, install it
 (sudo apt install libfuse2 on Ubuntu/Debian) or run:
-     ./DD2Recomp-x86_64.AppImage --appimage-extract-and-run
+     ./Double.Dragon.II.CRT-Linux-x86_64.AppImage --appimage-extract-and-run
 
 The AppImage is built on Ubuntu 22.04 and needs glibc 2.35 or newer.
 Settings are stored in ~/.local/share/DD2Recomp/bin/config.ini.
@@ -270,17 +271,18 @@ config.ini:
 A ROM path may also be supplied as the first non-option argument.
 
 Example:
-  ./DD2Recomp-x86_64.AppImage --present-rate 120 --smooth 2 --char-smooth 1
+  ./Double.Dragon.II.CRT-Linux-x86_64.AppImage \
+      --present-rate 120 --smooth 2 --char-smooth 1
 
 
 TROUBLESHOOTING
 ---------------
 The AppImage does not start
   Install FUSE 2 (sudo apt install libfuse2 on Ubuntu/Debian), or run
-  ./DD2Recomp-x86_64.AppImage --appimage-extract-and-run.
+  ./Double.Dragon.II.CRT-Linux-x86_64.AppImage --appimage-extract-and-run.
 
 "Permission denied" when running the AppImage
-  Make it executable: chmod +x DD2Recomp-x86_64.AppImage.
+  Make it executable: chmod +x Double.Dragon.II.CRT-Linux-x86_64.AppImage.
 
 "ROM does not match" or the game refuses to start
   Use a dump of Double Dragon II - The Revenge (USA) (Rev 1). Other
@@ -359,7 +361,7 @@ tienes la misma información en español.
 
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition 2.0
+Double Dragon II Recompiled - CRT Edition 2.1
 AppImage para Linux x86_64
 
 
@@ -376,7 +378,8 @@ Double Dragon II - The Revenge (USA) (Rev 1).
 
 QUÉ CONTIENE LA RELEASE
 -----------------------
-DD2Recomp-x86_64.AppImage   El juego, el launcher, los assets y SDL2
+Double.Dragon.II.CRT-Linux-x86_64.AppImage
+                            El juego, el launcher, los assets y SDL2
 README-Linux.txt            Este archivo
 
 El AppImage es un único archivo autocontenido. También incluye las
@@ -391,20 +394,20 @@ actualizaciones. Define DD2RECOMP_HOME para usar otra carpeta base.
 
 INICIO RÁPIDO
 -------------
-1. Descarga DD2Recomp-x86_64.AppImage.
+1. Descarga Double.Dragon.II.CRT-Linux-x86_64.AppImage.
 2. Dale permisos de ejecución:
-     chmod +x DD2Recomp-x86_64.AppImage
+     chmod +x Double.Dragon.II.CRT-Linux-x86_64.AppImage
    O haz clic derecho, abre Propiedades, Permisos y activa
    "Permitir ejecutar el archivo como programa".
 3. Ejecútalo con doble clic o desde una terminal:
-     ./DD2Recomp-x86_64.AppImage
+     ./Double.Dragon.II.CRT-Linux-x86_64.AppImage
 4. La primera vez, selecciona tu ROM USA Rev 1. El launcher verifica la
    imagen y se niega a iniciar si no es la correcta.
 5. Pulsa PLAY.
 
 Si el AppImage no arranca porque falta FUSE 2, instálalo
 (sudo apt install libfuse2 en Ubuntu/Debian) o ejecuta:
-     ./DD2Recomp-x86_64.AppImage --appimage-extract-and-run
+     ./Double.Dragon.II.CRT-Linux-x86_64.AppImage --appimage-extract-and-run
 
 El AppImage está compilado en Ubuntu 22.04 y necesita glibc 2.35 o
 posterior. Los ajustes se guardan en
@@ -639,17 +642,19 @@ También puedes pasar una ruta de ROM como primer argumento que no sea una
 opción.
 
 Ejemplo:
-  ./DD2Recomp-x86_64.AppImage --present-rate 120 --smooth 2 --char-smooth 1
+  ./Double.Dragon.II.CRT-Linux-x86_64.AppImage \
+      --present-rate 120 --smooth 2 --char-smooth 1
 
 
 SOLUCIÓN DE PROBLEMAS
 ---------------------
 El AppImage no arranca
   Instala FUSE 2 (sudo apt install libfuse2 en Ubuntu/Debian) o ejecuta
-  ./DD2Recomp-x86_64.AppImage --appimage-extract-and-run.
+  ./Double.Dragon.II.CRT-Linux-x86_64.AppImage --appimage-extract-and-run.
 
 "Permission denied" al ejecutar el AppImage
-  Dale permisos de ejecución: chmod +x DD2Recomp-x86_64.AppImage.
+  Dale permisos de ejecución:
+  chmod +x Double.Dragon.II.CRT-Linux-x86_64.AppImage.
 
 "ROM does not match" o el juego no arranca
   Usa una copia de Double Dragon II - The Revenge (USA) (Rev 1). Otras
