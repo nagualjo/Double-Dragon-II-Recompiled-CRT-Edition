@@ -318,3 +318,344 @@ Release downloads:
 https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases
 
 Built with NESRecomp and recomp-ui by Matthew Stanley (mstan).
+
+
+================================================================================
+VERSIÓN EN ESPAÑOL
+================================================================================
+
+La documentación en inglés está al principio de este archivo. A continuación
+tienes la misma información en español.
+
+Double Dragon II CRT
+====================
+Double Dragon II Recompiled - CRT Edition 2.0
+
+
+QUÉ ES ESTO
+-----------
+Un port nativo para PC de Double Dragon II: The Revenge (NES, USA Rev 1),
+creado con NESRecomp. El programa 6502 del juego se recompila estáticamente
+a C y el motor reproduce el hardware de NES ciclo a ciclo.
+
+No es un emulador genérico ni un port del código fuente. La ROM NO está
+incluida: debes aportar tu propia copia obtenida legalmente de
+Double Dragon II - The Revenge (USA) (Rev 1).
+
+
+CONTENIDO
+---------
+Double Dragon II CRT.exe
+SDL2.dll
+libc++.dll
+libunwind.dll
+libwinpthread-1.dll
+assets\          Shaders y recursos en tiempo de ejecución
+licenses\        Licencias del programa y de componentes de terceros
+README.txt       Este archivo
+
+Mantén todos los archivos y carpetas juntos. El ejecutable necesita las DLL
+y la carpeta assets a su lado. No ejecutes el juego desde dentro del ZIP.
+
+
+INICIO RÁPIDO
+-------------
+1. Extrae la carpeta completa en un lugar con permisos de escritura (por
+   ejemplo, Documentos o una carpeta de juegos). No lo ejecutes desde el ZIP.
+2. Haz doble clic en "Double Dragon II CRT.exe".
+3. La primera vez, selecciona tu ROM USA Rev 1. El launcher verifica la
+   imagen y se niega a iniciar si no es la correcta.
+4. Pulsa PLAY.
+
+Si Windows SmartScreen avisa de un editor desconocido, pulsa
+"Más información" y luego "Ejecutar de todas formas".
+
+Los ajustes se guardan en config.ini junto al ejecutable. Los save states
+se guardan en la carpeta saves junto al ejecutable. Los presets de shaders
+se copian a assets\shaders.
+
+
+CARACTERÍSTICAS PRINCIPALES
+---------------------------
+- Suavizado de cámara: Off, Scenery only o Scenery and characters.
+- Character glide entre las posiciones de 30 Hz del juego.
+- 60, 120, 180 o 240 imágenes por segundo del host.
+- Sin parpadeo de sprites y línea HUD estable.
+- Recorte de bordes: Off, Standard, More o Custom.
+- Cuatro shaders CRT: Crt Fast, Crt Soft, Crt Warm y Crt Sharp.
+- Doce ranuras de save state (F7) y navegador de rewind (F8).
+- Avance rápido, pantalla completa y capturas.
+- Dos jugadores locales, con teclado y mando configurables.
+- Ajustes del launcher para pantalla, audio y controles.
+
+Las funciones de presentación solo cambian lo que se muestra. No parchean
+la ROM ni modifican la lógica del juego. La NES sigue corriendo a su ritmo
+NTSC nativo de 60,0988 fotogramas por segundo.
+
+
+AJUSTES DEL LAUNCHER
+--------------------
+El launcher se abre en el Dashboard.
+
+  Dashboard ..... Selecciona o cambia la ROM. La imagen se verifica antes
+                  de jugar y PLAY se rechaza si no coincide.
+  Display ....... Shader, pantalla completa, escala entera y VSync.
+  Audio ......... Volumen.
+  Controller .... Asignación de teclado y mando para ambos jugadores.
+
+La selección de shader se explica más abajo. El resto de ajustes se guardan
+en config.ini y se restauran en futuros arranques.
+
+
+CÓMO CAMBIAR LOS AJUSTES PRINCIPALES
+------------------------------------
+Imágenes por segundo .. Escape/RB -> Smooth scrolling -> Pictures per second
+Character glide ....... Escape/RB -> Smooth scrolling -> Character glide
+Suavizado de cámara ... Escape/RB -> Smooth scrolling -> Camera smoothing
+Sin parpadeo .......... Escape/RB -> Picture -> No sprite flicker
+Línea HUD estable ..... Escape/RB -> Picture -> Steady HUD line
+Recorte de bordes ..... Escape/RB -> Picture -> Edge crop
+Shader CRT ............ Launcher -> Settings -> Display -> Shader
+Pantalla/VSync ........ Launcher -> Settings -> Display
+Volumen ............... Launcher -> Settings -> Audio
+Controles ............. Launcher -> Controller
+
+El launcher es la ventana que aparece antes del juego. El menú en juego se
+abre con Escape o con el botón derecho del mando (RB).
+
+
+CONTROLES POR DEFECTO
+---------------------
+Acción                   Teclado            Mando
+--------------------------------------------------------------------
+Mover                    Flechas            D-pad o stick izquierdo
+A                        Z                  A
+B                        X                  X
+Select                   \                  Back
+Start                    Enter              Start
+Menú en juego            Escape             RB (botón derecho)
+Navegador de save state  F7                 Back + L3
+Navegador de rewind      F8                 Back + R3
+Avance rápido (mantener) Tab                RT
+Pantalla completa        F11                -
+Captura                  F12                -
+
+El jugador 2 no tiene teclas asignadas por defecto. Conecta un segundo mando
+o asigna teclas en la página Controller del launcher.
+
+
+MENÚ EN JUEGO - ESCAPE O RB
+---------------------------
+Abre el menú con Escape o con el botón derecho del mando (RB).
+Los cambios se aplican al instante y se guardan en config.ini.
+
+Estas filas son específicas de este port:
+
+Smooth scrolling
+  Camera smoothing
+      Off / Scenery only (predeterminado) / Scenery and characters.
+      Suaviza el escenario entre los pasos de cámara del juego.
+      "Scenery and characters" también suaviza a los personajes.
+
+  Character glide
+      On/off (predeterminado On).
+      Mueve a Billy, Jimmy y los enemigos entre las posiciones de 30 Hz
+      del juego. Nunca los dibuja por delante del juego y se queda como
+      máximo una actualización de 30 Hz por detrás. También dibuja todos
+      los sprites, así que elimina el parpadeo por sí solo.
+
+  Pictures per second
+      60 (off) / 120 / 180 / 240 imágenes por segundo del host.
+      Es una frecuencia de presentación, no la velocidad del juego. La
+      NES sigue corriendo a su ritmo NTSC nativo de 60,0988 fotogramas
+      por segundo. A 240, el host presenta unas tres imágenes adicionales
+      entre fotogramas de la máquina. Usa un valor que coincida con la
+      frecuencia de tu monitor.
+
+Picture
+  No sprite flicker
+      On/off (predeterminado On).
+      Dibuja todos los sprites en cada fotograma en un orden fijo, en
+      lugar del límite de ocho por línea de la NES. Se fuerza a On
+      mientras Character glide está activado.
+
+  Steady HUD line
+      On/off (predeterminado On).
+      Evita que la muesca negra sobre el HUD tiemble.
+
+  Edge crop
+      Off / Standard (predeterminado) / More / Custom.
+      Oculta los bordes de pantalla donde la NES dibuja basura de scroll.
+      Standard recorta 8 px arriba y a los lados y 10 px abajo. More
+      recorta 12 px. Custom usa los valores OverscanTop, OverscanBottom,
+      OverscanLeft y OverscanRight de config.ini.
+
+El menú también incluye las secciones Graphics, Audio, Controls y System
+de NESRecomp.
+
+
+SHADERS CRT - LAUNCHER
+----------------------
+Los shaders se eligen en el launcher, no en el menú en juego:
+
+  Settings -> Display -> Shader
+
+  None ....... Presentación SDL normal.
+  Crt Fast ... Scanlines rápidas, máscara RGB y un poco de brillo.
+  Crt Soft ... Desenfoque de fósforo más amplio, scanlines suaves y un
+               tono cálido.
+  Crt Warm ... Sangrado de croma estilo composite con blanco cálido.
+  Crt Sharp .. Píxeles duros, scanlines finas de alto contraste y una
+               máscara fina.
+
+La selección se guarda en config.ini bajo [Display] Shader y se restaura
+en futuros arranques. Browse selecciona un archivo .glsl o .glslp
+personalizado. Folder abre assets\shaders. Clear vuelve a None.
+
+Si falta un preset, o el renderizador no tiene OpenGL 3.3 de escritorio,
+se usa la salida SDL. Las capturas y los menús no se filtran.
+
+Puntos de partida recomendados:
+  1080p / 60 Hz ........ Crt Sharp o Crt Fast
+  Monitor de alta tasa . 120, 180 o 240 imágenes por segundo + Crt Fast
+  Aspecto suave ........ Crt Soft
+  Aspecto composite .... Crt Warm
+  Máxima nitidez ....... Crt Sharp
+
+
+SAVE STATES, REWIND Y CAPTURAS
+------------------------------
+F7 abre el navegador de 12 ranuras de save state.
+F8 abre el navegador de rewind.
+Los save states se guardan en la carpeta saves junto al ejecutable.
+
+Mantén Tab (o RT) para avance rápido.
+F11 alterna pantalla completa.
+F12 guarda una captura.
+
+
+ARCHIVO DE AJUSTES - CONFIG.INI
+-------------------------------
+config.ini se crea junto al ejecutable. Las claves principales son:
+
+  [Display] Shader = assets/shaders/crt-fast.glslp
+      Preset CRT seleccionado. Vacío para None, o una ruta a un archivo
+      .glsl/.glslp personalizado.
+
+  [Display] Fullscreen = 0/1/2
+  [Display] IntegerScale = 0/1
+  [Display] VSync = 0/1
+  [Audio] Enabled = 0/1
+  [Audio] Volume = 0-100
+
+  [Game] SmoothCamera = 0/1/2
+      0 off, 1 scenery only, 2 scenery and characters.
+  [Game] CharSmooth = 0/1
+      Character glide off/on.
+  [Game] PresentRate = 60/120/180/240
+      Imágenes por segundo del host.
+  [Game] PresentScale = 1-6
+      Escala interna de la imagen.
+  [Game] NoSpriteLimit = 0/1
+      Dibuja todos los sprites en lugar del límite de ocho por línea.
+  [Game] HudSplitFix = 0/1
+      Línea HUD estable.
+  [Game] SmoothMargin = 1-12
+      Margen de suavizado de cámara en píxeles.
+  [Game] SmoothEase = 0/1
+      Suaviza la entrada y salida de velocidad de la cámara.
+  [Game] OverscanTop = píxeles
+  [Game] OverscanBottom = píxeles
+  [Game] OverscanLeft = píxeles
+  [Game] OverscanRight = píxeles
+
+Edita el archivo solo con el juego cerrado. Borra config.ini para volver a
+los valores predeterminados. El launcher reescribe el archivo al cambiar
+ajustes.
+
+
+OPCIONES DE LÍNEA DE COMANDOS
+-----------------------------
+Estas opciones se aplican a una sola ejecución y no se escriben en
+config.ini:
+
+  --smooth <0-2>          Suavizado de cámara: 0 off, 1 scenery only,
+                          2 scenery and characters.
+  --char-smooth <0-1>     Character glide.
+  --present-rate <N>      Imágenes por segundo del host. 0 presenta una
+                          imagen por fotograma de la máquina.
+  --present-scale <K>     Escala interna de la imagen, 1-6
+                          (predeterminado 4).
+  --no-sprite-limit <0-1> Dibuja los sprites que descarta el límite de
+                          ocho por línea.
+  --hud-split-fix <0-1>   Línea HUD estable.
+  --overscan <T,B,L,R>    Recorta píxeles arriba, abajo, izquierda y
+                          derecha.
+  --smooth-margin <N>     Margen de suavizado en píxeles, 1-12
+                          (predeterminado 3).
+  --smooth-ease <0-1>     Suaviza la velocidad de la cámara al entrar y
+                          salir.
+
+También puedes pasar una ruta de ROM como primer argumento que no sea una
+opción.
+
+Ejemplo:
+  "Double Dragon II CRT.exe" --present-rate 120 --smooth 2 --char-smooth 1
+
+
+SOLUCIÓN DE PROBLEMAS
+---------------------
+Aviso de SmartScreen
+  Pulsa "Más información" y luego "Ejecutar de todas formas".
+
+"ROM does not match" o el juego no arranca
+  Usa una copia de Double Dragon II - The Revenge (USA) (Rev 1). Otras
+  regiones y revisiones no son compatibles con este port.
+
+No aparece el shader, pantalla negra o fallos gráficos
+  Elige None en Settings -> Display -> Shader. Los shaders CRT necesitan
+  OpenGL 3.3 de escritorio.
+
+No se detecta el mando
+  Conecta el mando antes de iniciar el juego y reasigna los controles en
+  la página Controller del launcher.
+
+No se guardan los ajustes o los save states
+  Asegúrate de que la carpeta del juego tiene permisos de escritura y no
+  está dentro del ZIP ni en una ubicación de solo lectura.
+
+La imagen en un monitor de alta frecuencia se ve irregular
+  Pon Pictures per second en 120, 180 o 240 según tu pantalla y activa
+  VSync en el launcher.
+
+El juego va demasiado rápido o demasiado lento
+  Pictures per second solo cambia la presentación. La velocidad de la NES
+  es fija a 60,0988 Hz. Comprueba que VSync está activado y que el monitor
+  funciona a su frecuencia nativa.
+
+
+ROM Y LEGAL
+-----------
+No se incluye ninguna ROM ni datos originales del juego. Debes aportar tu
+propia copia obtenida legalmente de
+Double Dragon II - The Revenge (USA) (Rev 1).
+
+Double Dragon II: The Revenge es (c) Technos Japan / Arc System Works.
+Este es un proyecto fan no oficial, sin relación ni respaldo de los
+titulares de los derechos.
+
+El código original y los presets de shaders se distribuyen bajo la
+PolyForm Noncommercial License 1.0.0. El uso comercial no está licenciado.
+Las licencias de este programa y sus componentes están en la carpeta
+licenses.
+
+
+PROYECTO
+--------
+Página del proyecto, ajustes recomendados, descargas y código fuente:
+https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition
+
+Descargas de la release:
+https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases
+
+Creado con NESRecomp y recomp-ui, de Matthew Stanley (mstan).
