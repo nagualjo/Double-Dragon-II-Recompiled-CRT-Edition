@@ -56,7 +56,7 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
 All CRT shaders affect visual presentation only. They do not modify the original game logic or emulation.
 
 
-6. Press **PLAY**.
+5. Press **PLAY**.
 
 ### Why This Project?
 
