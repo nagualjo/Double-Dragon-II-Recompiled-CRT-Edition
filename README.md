@@ -1,7 +1,7 @@
 # Double Dragon II Recompiled – CRT Edition
 
 <p align="center">
-  <img src="assets/images/dd2-cartucho.gif" alt="Double Dragon II: The Revenge cartridge" width="391">
+  <img src="assets/images/Cartucho_Dragon_II_efectos.gif" alt="Double Dragon II: The Revenge cartridge" width="391">
 </p>
 
 [English](#english) | [Español](#español)
