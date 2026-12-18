@@ -36,9 +36,12 @@ para retomar el trabajo sin perder contexto ni cambios.
   la tarea. Respeta `.gitignore`.
 - Los archivos sin seguimiento que ya estén en el árbol de trabajo son del
   usuario: no los borres, muevas ni añadas por iniciativa propia.
-- En la raíz no se ha detectado una suite de pruebas automatizada; la validación
-  es manual (configuración, compilación y ejecución). Si la tarea es documental,
-  no compiles ni ejecutes el juego.
+- Para cambios en controles o MODs, compila el host y ejecuta
+  `python tools/test_fixed_attacks.py "build-fixed-mod/Release/Double Dragon II CRT.exe"`
+  con la ruta de tu compilación y, si procede, `--rom <ruta>`. Consulta
+  `docs/fixed-controls.md` y valida el menú con un perfil temporal. No sustituyas
+  la referencia original de 3.000 fotogramas por el resultado de una prueba fallida.
+  Si la tarea es documental, no compiles ni ejecutes el juego.
 - Haz cambios mínimos y coherentes con el estilo existente. `README.md` es el
   documento mantenido; `README.en.md` y `README.es.md` pueden estar desfasados
   (ver `PROGRESS.md`).
@@ -68,6 +71,9 @@ para retomar el trabajo sin perder contexto ni cambios.
   Noncommercial 1.0.0; los componentes de terceros conservan sus licencias.
 - Objetivo validado: Windows x64. Linux y macOS no están validados para este
   port según el README.
+- El MOD de ataques es opcional. Conserva juntos el ejecutable y los manifiestos
+  de `mods/packages`. No distribuyas `mods/state.toml`, diagnósticos ni partidas.
+  La lógica del MOD vive en `mods/fixed_attacks.c`, separada de la presentación CRT.
 - La ROM es necesaria para configurar/compilar y para jugar, pero no está en el
   repositorio y nunca debe añadirse. En CI se restaura desde secretos, que no
   deben imprimirse ni copiarse a archivos del repositorio.

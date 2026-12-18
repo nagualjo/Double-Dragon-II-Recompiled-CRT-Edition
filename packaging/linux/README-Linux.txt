@@ -1,6 +1,6 @@
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition 2.1
+Double Dragon II Recompiled - CRT Edition
 Linux x86_64 AppImage
 
 
@@ -42,7 +42,10 @@ QUICK START
      ./Double.Dragon.II.CRT-Linux-x86_64.AppImage
 4. The first time, select your USA Rev 1 ROM. The launcher verifies the
    image and refuses to start if it is not the correct one.
-5. Press PLAY.
+5. Optional: in Mods, enable Fixed attack buttons. NES A (Z) punches
+   and NES B (X) kicks backward for both local players. Use A while
+   rising for the uppercut. A+B still jumps. Off by default.
+6. Press PLAY.
 
 If the AppImage does not start because FUSE 2 is missing, install it
 (sudo apt install libfuse2 on Ubuntu/Debian) or run:
@@ -361,7 +364,7 @@ tienes la misma información en español.
 
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition 2.1
+Double Dragon II Recompiled - CRT Edition
 AppImage para Linux x86_64
 
 
@@ -403,7 +406,11 @@ INICIO RÁPIDO
      ./Double.Dragon.II.CRT-Linux-x86_64.AppImage
 4. La primera vez, selecciona tu ROM USA Rev 1. El launcher verifica la
    imagen y se niega a iniciar si no es la correcta.
-5. Pulsa PLAY.
+5. Opcional. En Mods, activa Fixed attack buttons para los dos jugadores
+   locales. A (Z) da un puñetazo y B (X) una patada hacia atrás. Pulsa A
+   al levantarte para el uppercut. A+B mantiene el salto. La opción viene
+   desactivada y también se puede cambiar en Escape > Mods.
+6. Pulsa PLAY.
 
 Si el AppImage no arranca porque falta FUSE 2, instálalo
 (sudo apt install libfuse2 en Ubuntu/Debian) o ejecuta:

@@ -2,3 +2,11 @@
 output_prefix = "dd2"
 name = "Double Dragon II"
 cycle_accurate = true
+
+# USA Rev 1, left-facing attack path, after loading the player's new presses.
+# Signature covers the mask, store and return at PRG offset 0x186FF.
+[[mod_function_hook]]
+id = "dd2.fixed-attacks"
+addr = 0x86FF
+length = 6
+crc32 = 0x2C53EB49

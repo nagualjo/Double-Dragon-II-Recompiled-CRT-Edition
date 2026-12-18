@@ -10,10 +10,12 @@ DATA="${DD2RECOMP_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/DD2Recomp}"
 VERSION="$(cat "$HERE/VERSION")"
 
 if [ "$(cat "$DATA/VERSION" 2>/dev/null)" != "$VERSION" ] || [ ! -x "$DATA/bin/dd2recomp" ]; then
-    mkdir -p "$DATA/bin" || exit 1
+    mkdir -p "$DATA/bin/mods" || exit 1
     rm -rf "$DATA/bin/assets" "$DATA/lib"
     cp -R "$HERE/usr/lib" "$DATA/lib" &&
     cp -R "$HERE/usr/bin/assets" "$DATA/bin/assets" &&
+    # Merge bundled packages without replacing state.toml or user mods.
+    cp -R "$HERE/usr/bin/mods/packages" "$DATA/bin/mods/" &&
     cp -f "$HERE/usr/bin/dd2recomp" "$DATA/bin/dd2recomp.new" &&
     mv -f "$DATA/bin/dd2recomp.new" "$DATA/bin/dd2recomp" &&
     cp -f "$HERE/VERSION" "$DATA/VERSION" || exit 1

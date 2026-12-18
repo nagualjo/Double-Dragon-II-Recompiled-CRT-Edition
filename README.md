@@ -6,6 +6,8 @@
 
 [English](#english) | [Español](#español)
 
+**Windows v2.2** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/v2.2/Double.Dragon.II.CRT-Windows-x64.v2.2.zip) · [Fixed attack buttons](#fixed-attack-buttons) · [Cómo activar el MOD](#botones-de-ataque-fijos)
+
 ---
 
 ## English
@@ -175,6 +177,30 @@ These are the defaults. Rebind them in the launcher's **Controller** page.
 
 Player 2 is unbound on the keyboard by default. Connect a second controller or assign keyboard keys in the launcher. The title screen's 2-player mode uses the second player's assigned input.
 
+### Fixed attack buttons
+
+New in **Windows v2.2**. In the original game, turning around swaps the punch and kick buttons. With this optional mod, **A always punches and B always kicks backward**, whichever way you face. Both local players use the same setting.
+
+#### How to enable it
+
+During play, press **Escape → Mods → Fixed attack buttons → On**.
+
+<p align="center">
+  <img src="assets/images/fixed-attack-buttons.png" alt="In-game Mods menu with Fixed attack buttons set to On" width="640">
+</p>
+
+You can also choose **Mods → Fixed attack buttons** in the launcher before **PLAY**. The setting starts **Off** and persists between sessions. Switch it back to **Off** for the original directional controls.
+
+| With the mod on | NES button | Default keyboard | Default gamepad |
+|---|---|---|---|
+| Punch in the direction you face | A | Z | A |
+| Kick behind you | B | X | X |
+| Jump | A+B | Z+X | A+X |
+
+Tap **A** while rising after a jump or knockdown for the powerful uppercut. The timing and contextual moves still come from the game. We change how it reads a new attack press while facing left. Your bindings, ROM and saves stay in place.
+
+Keep this build's executable and `mods/packages` together. The manifest selects compiled behavior that older releases lack. The selection is saved in `mods/state.toml`. See our [design and verification notes](docs/fixed-controls.md).
+
 ### Command-line overrides
 
 A ROM path may be supplied as the first non-option argument; without one, the launcher uses its cached path or you select an image on the Dashboard. The image is verified before play. These options apply to a single run and are not written back to `config.ini`:
@@ -235,7 +261,13 @@ If you cloned without `--recursive`, initialize the submodules before configurin
 git submodule update --init --recursive
 ```
 
-The current Windows build was validated with CMake 4.5, Ninja 1.13.2 and llvm-mingw Clang 23.1.4 (UCRT, x86_64). Other compilers and generators may work, but they are not validated here.
+We tested the original Windows build with CMake 4.5, Ninja 1.13.2 and llvm-mingw Clang 23.1.4 (UCRT, x86_64). For the controls mod we used Visual Studio 2026 Build Tools x64. To reproduce our checks with Python 3.9+ and the local USA Rev 1 ROM, run
+
+```powershell
+cmake -S . -B build-fixed-mod -G "Visual Studio 18 2026" -A x64
+cmake --build build-fixed-mod --config Release --target dd2recomp --parallel 4
+python tools/test_fixed_attacks.py "build-fixed-mod/Release/Double Dragon II CRT.exe"
+```
 
 #### Optional: fully native RAM code
 
@@ -469,6 +501,30 @@ Estos son los valores predeterminados. Reasígnalos en la página **Controller**
 
 El jugador 2 no tiene teclas asignadas por defecto. Conecta un segundo mando o asigna teclas en el launcher. El modo para 2 jugadores de la pantalla de título usa la entrada asignada al segundo jugador.
 
+### Botones de ataque fijos
+
+Novedad de **Windows v2.2**. En el juego original, el puñetazo y la patada cambian de botón al girar. Con este MOD opcional, **A siempre da un puñetazo y B una patada hacia atrás**, mires a la derecha o a la izquierda. El ajuste se aplica a los dos jugadores locales.
+
+#### Cómo activarlo
+
+Durante la partida, pulsa **Escape → Mods → Fixed attack buttons → On**.
+
+<p align="center">
+  <img src="assets/images/fixed-attack-buttons.png" alt="Menú Mods durante la partida con Fixed attack buttons en On" width="640">
+</p>
+
+También puedes elegir **Mods → Fixed attack buttons** en el launcher antes de pulsar **PLAY**. La opción viene desactivada y recuerda tu elección al cerrar el juego. Vuelve a **Off** para recuperar los controles direccionales originales.
+
+| Con el MOD activado | Botón NES | Teclado predeterminado | Mando predeterminado |
+|---|---|---|---|
+| Puñetazo hacia delante | A | Z | A |
+| Patada hacia atrás | B | X | X |
+| Salto | A+B | Z+X | A+X |
+
+Pulsa **A** justo al levantarte después de un salto o un derribo para ejecutar el uppercut potente. El juego sigue decidiendo el momento válido y los movimientos contextuales. Solo cambiamos la lectura de los ataques nuevos al mirar a la izquierda. Se conservan las asignaciones, la ROM y las partidas guardadas.
+
+Mantén juntos el ejecutable de esta compilación y la carpeta `mods/packages`. El manifiesto selecciona una función que las versiones anteriores no incluyen. La elección se guarda en `mods/state.toml`. Consulta las [notas de diseño y verificación](docs/fixed-controls.md).
+
 ### Opciones de línea de comandos
 
 Puedes pasar una ruta de ROM como primer argumento que no sea una opción; sin ella, el launcher usa su ruta en caché o seleccionas una imagen en el Dashboard. La imagen se verifica antes de jugar. Estas opciones se aplican a una sola ejecución y no se escriben de vuelta en `config.ini`:
@@ -529,7 +585,13 @@ Si clonaste sin `--recursive`, inicializa los submódulos antes de configurar:
 git submodule update --init --recursive
 ```
 
-La compilación actual de Windows se validó con CMake 4.5, Ninja 1.13.2 y llvm-mingw Clang 23.1.4 (UCRT, x86_64). Otros compiladores y generadores pueden funcionar, pero no están validados aquí.
+Validamos la versión original de Windows con CMake 4.5, Ninja 1.13.2 y llvm-mingw Clang 23.1.4 (UCRT, x86_64). Para el MOD usamos Visual Studio 2026 Build Tools x64. Puedes repetir las pruebas con Python 3.9 o posterior y la ROM local USA Rev 1.
+
+```powershell
+cmake -S . -B build-fixed-mod -G "Visual Studio 18 2026" -A x64
+cmake --build build-fixed-mod --config Release --target dd2recomp --parallel 4
+python tools/test_fixed_attacks.py "build-fixed-mod/Release/Double Dragon II CRT.exe"
+```
 
 #### Opcional: código de RAM totalmente nativo
 

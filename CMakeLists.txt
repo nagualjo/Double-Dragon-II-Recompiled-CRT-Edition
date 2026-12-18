@@ -22,7 +22,7 @@ if(NOT EXISTS "${NESRECOMP_ROOT}/runner/cyc/project.cmake")
 endif()
 
 # Release/version identity shown in diagnostics and the launcher.
-set(NESRECOMP_GAME_VERSION "1.1.0" CACHE STRING "Game release version")
+set(NESRECOMP_GAME_VERSION "v2.2" CACHE STRING "Game release version")
 option(NESRECOMP_STARTUP_DIAGNOSTICS "Record startup logs and Windows crash dumps" ON)
 
 set(DD2_ROM "${CMAKE_CURRENT_SOURCE_DIR}/dd2.nes" CACHE FILEPATH "Double Dragon II (USA) (Rev 1) ROM")
@@ -68,8 +68,20 @@ nesrecomp_add_cycle_game(dd2recomp
     PLAYERS      2
     REGION       NTSC
     ${dd2_boxart}
-    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c"
+    MODS
+    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "mods/fixed_attacks.c"
     ${dd2_options})
+
+# Stage only the bundled feature, even on manifest-only rebuilds. Never
+# replace the user's mods/state.toml or third-party packages.
+set(dd2_controls_dir "mods/packages/dd2.controls/1.0.0")
+add_custom_target(dd2_controls_package
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:dd2recomp>/${dd2_controls_dir}"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/${dd2_controls_dir}/manifest.toml"
+        "$<TARGET_FILE_DIR:dd2recomp>/${dd2_controls_dir}/manifest.toml"
+    VERBATIM)
+add_dependencies(dd2recomp dd2_controls_package)
 
 # Player-facing Windows name. Keep the CMake target (and its mod staging
 # paths) as dd2recomp; only the produced executable is renamed.
@@ -94,14 +106,16 @@ endif()
 
 # The pinned persistence core uses std::system_error without including
 # <system_error>; libc++ does not pull that header in transitively. Keep the
-# submodule clean and force-include the header for that one target.
+# submodule clean. Visual Studio can apply target-level CXX options to C
+# sources as well, so scope the workaround to the one C++ file that needs it.
 if(TARGET recomp_persistence_core)
+    get_target_property(_persistence_dir recomp_persistence_core SOURCE_DIR)
     if(MSVC)
-        target_compile_options(recomp_persistence_core PRIVATE
-            $<$<COMPILE_LANGUAGE:CXX>:/FI> $<$<COMPILE_LANGUAGE:CXX>:system_error>)
+        set_property(SOURCE "${_persistence_dir}/src/worker.cpp" TARGET_DIRECTORY recomp_persistence_core
+            APPEND PROPERTY COMPILE_OPTIONS /FIsystem_error)
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-        target_compile_options(recomp_persistence_core PRIVATE
-            $<$<COMPILE_LANGUAGE:CXX>:-include> $<$<COMPILE_LANGUAGE:CXX>:system_error>)
+        set_property(SOURCE "${_persistence_dir}/src/worker.cpp" TARGET_DIRECTORY recomp_persistence_core
+            APPEND PROPERTY COMPILE_OPTIONS -include system_error)
     endif()
 endif()
 

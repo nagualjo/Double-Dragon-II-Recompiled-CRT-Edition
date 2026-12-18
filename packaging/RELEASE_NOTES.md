@@ -5,11 +5,25 @@ These downloads contain no ROM or original game data; the game asks for your
 ROM the first time it starts and checks that it is the right one.
 
 ### Windows
-1. Download **Double.Dragon.II.CRT-Windows-x64.v2.1.zip** and extract it
-   anywhere (right-click, *Extract All*). Don't run it from inside the zip.
-2. Double-click **Double Dragon II CRT.exe**. If Windows SmartScreen warns
-   about an unknown publisher, click *More info*, then *Run anyway*.
-3. Pick your ROM when asked. Settings and saves are kept in the same folder.
+1. Download the **Windows x64 ZIP** from this release and extract the entire folder.
+2. Keep the executable, DLLs, `assets` and `mods` together. Start **Double Dragon II CRT.exe**.
+3. Select your USA Rev 1 ROM when asked. Settings and saves stay in the same folder.
+
+### Fixed attack buttons
+
+During play, press **Escape → Mods → Fixed attack buttons → On**. For both
+local players, A punches and B kicks backward whether you face left or right.
+Press A as you rise after landing or getting knocked down for the uppercut.
+A+B still jumps. The game remembers your choice. Turn the mod off for the
+original directional controls.
+
+### Cómo activar el MOD
+
+Durante la partida, pulsa **Escape → Mods → Fixed attack buttons → On**.
+Para ambos jugadores locales, A da un puñetazo y B una patada hacia atrás
+en los dos sentidos. Pulsa A al levantarte para el uppercut. A+B mantiene
+el salto. El juego recuerda tu elección. Vuelve a Off para recuperar los
+controles originales.
 
 ### Linux
 1. Download **Double.Dragon.II.CRT-Linux-x86_64.AppImage**.

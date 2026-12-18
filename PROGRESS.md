@@ -1,120 +1,80 @@
 # PROGRESS.md
 
-Estado actual del repositorio. Observación: 2026-12-17. Protocolo de
-continuidad incorporado el 2026-12-18 en el commit inmediatamente posterior a
-`d7861c3`. Registro histórico de la migración: `MIGRATION_PROGRESS.md`.
+Checkpoint del 18 de diciembre de 2026. Consulta `AGENTS.md` antes de editar.
+El historial de migración sigue en `MIGRATION_PROGRESS.md`.
 
-## Propósito y estado actual
+## Estado de la rama
 
-- Propósito: port nativo para PC de *Double Dragon II: The Revenge* (NES, USA
-  Rev 1) mediante NESRecomp (recompilación estática 6502 y backend de ciclo) con
-  una capa de presentación CRT (suavizado, glide, imágenes extra, recorte de
-  bordes y shaders). La capa CRT no altera la lógica del juego. Windows x64 es
-  el objetivo validado; licencia PolyForm Noncommercial 1.0.0; la ROM no está
-  incluida.
-- Git: el commit de continuidad se creó sobre `main` en `d7861c3` (`Use CRT
-  effects GIF in README header`, 2026-12-11), que estaba sincronizado con
-  `origin/main` (0/0 según Git local; la API de GitHub informaba `main` =
-  `d7861c3`). El HEAD vigente debe comprobarse con `git log -1`.
-- Árbol de trabajo: sin modificaciones rastreadas ni preparadas antes de esta
-  tarea. `AGENTS.md` y `PROGRESS.md` se incorporan en el commit de continuidad;
-  los archivos sin seguimiento preexistentes se preservan.
-- Archivos sin seguimiento preexistentes que deben preservarse:
-  `Launcher II.jpg`, `Menu Options.jpg`, `double dragon II.jpg` y `release/`.
-- `dd2.nes` existe en la copia local y está ignorado por Git; `git ls-files
-  '*.nes'` no devuelve nada. No se leyó ni modificó.
-- Release publicada observada: `v2.1` (2026-12-08) con
-  `Double.Dragon.II.CRT-Linux-x86_64.AppImage`,
-  `Double.Dragon.II.CRT-Windows-x64.v2.1.zip` y `README-Linux.txt`; el tag
-  `v2.1` apunta a `3ca2378`. También existe `v2.0` (2026-12-07). La carpeta
-  local `release/` contiene artefactos `V2.0` sin seguimiento.
+- Rama de desarrollo `feat/mod-fixed-punch-kick` creada desde `main` en
+  `1834788`. Hito de publicación autorizado para Windows x64 v2.2.
+  La referencia de distribución es la [versión en GitHub](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/v2.2).
+  Consultar la etiqueta y el activo en GitHub para verificar el estado de publicación.
+- Submódulos sin cambios, `nesrecomp` en `3bf283f` y `recomp-ui` en `93e1bf6`.
+- Preservar los archivos sin seguimiento anteriores `Launcher II.jpg`,
+  `Menu Options.jpg`, `double dragon II.jpg` y `release/`.
+- La ROM local `dd2.nes` sigue ignorada y sin cambios. Se comprobó el mismo
+  SHA-256 antes y después. Ninguna ROM rastreada ni en el ZIP.
 
-## Funcionalidades y fases
+## Producto y decisiones
+
+Port nativo de Double Dragon II para NES USA Rev 1 con NESRecomp y presentación
+CRT para Windows x64. Licencia PolyForm Noncommercial 1.0.0. La capa CRT
+permanece separada del nuevo MOD de controles.
 
 | Área | Estado | Evidencia |
 |---|---|---|
-| Recompilación y backend NESRecomp | Registrado como completado y validado en ejecuciones previas; no re-ejecutado en esta observación | `CMakeLists.txt`, submódulos fijados, `MIGRATION_PROGRESS.md` (etapas 1, 2 y 4) |
-| Launcher y ajustes en `config.ini` | Registrado como completado y verificado en etapa previa; no re-ejecutado | `README.md`, `MIGRATION_PROGRESS.md` (etapa 3), `build_release/assets` y DLLs presentes |
-| Presentación DD2 (suavizado de cámara, glide, imágenes/s, sin límite de sprites, línea HUD, recorte) | Implementado en fuentes; verificado en ejecuciones previas según registro; pendiente de reverificar | `src/dd2_extras.c`, `src/dd2_smooth.c`, `src/dd2_smooth.h`, `tools/smooth_sim.c`, `README.md`, `MIGRATION_PROGRESS.md` (etapa 4) |
-| Shaders CRT | Implementado; presets presentes; verificado en ejecuciones previas según registro; no re-ejecutado | `assets/shaders/crt-{fast,soft,warm,sharp}.glslp`, `assets/shaders/_passes/`, `assets/shaders/README.md` |
-| Guardado/rebobinado, 2P y controles | Documentado en `README.md`; 2P y pad virtual figuran en el registro de migración; no re-ejecutado | `README.md`, `MIGRATION_PROGRESS.md` (etapa 4) |
-| Migración a NESRecomp oficial | Completada según registro histórico; no re-verificada | `MIGRATION_PROGRESS.md` (etapas 0–5) |
-| CI de release | Workflow presente; últimas ejecuciones fallidas en Windows | `.github/workflows/release.yml`, API de GitHub (ver Problemas) |
-| Artefactos locales | Presentes; no ejecutados en esta observación | `build/dd2recomp.exe`; `build_release/Double Dragon II CRT.exe` (12.550.656 bytes), DLLs y `assets/` |
+| Fixed attack buttons | IMPLEMENTADO y VERIFICADO en Windows x64 | `game.toml`, `mods/fixed_attacks.c`, `mods/packages/dd2.controls/1.0.0/manifest.toml`, `tools/test_fixed_attacks.py` |
+| Menú de pausa y persistencia | VERIFICADO | Escape → Mods, [captura](assets/images/fixed-attack-buttons.png) y tres arranques de v2.2 extraída del ZIP |
+| Launcher previo a PLAY | Integración revisada en código, PENDIENTE DE VERIFICAR visualmente | `cyc_ui_launcher.c` recibe el mismo proveedor de MODs. No se navegó por esa pantalla |
+| Compilación con Visual Studio | VERIFICADO en local | Se reprodujo STL1003 del [job Windows](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/actions/runs/47953726118/job/147098194619). CMake ahora limita la inclusión de `system_error` a `worker.cpp` |
+| ZIP local Windows | VERIFICADO | Ejecución y pruebas en una extracción temporal con PATH limitado al sistema. Incluye los dos manifiestos y 25 archivos de licencias y avisos |
+| CI y Linux | IMPLEMENTADO, PENDIENTE DE VERIFICAR en destino | `.github/workflows/release.yml` incluye los paquetes y prueba Windows. `packaging/linux/AppRun` pasó la comprobación de sintaxis con Bash. No se ejecutó Actions ni AppImage |
+| CRT, shaders, suavizado y rewind | Validaciones históricas, sin repetir en este hito | `MIGRATION_PROGRESS.md`, `src/dd2_extras.c`, `src/dd2_smooth.c` y `assets/shaders/` |
 
-## Trabajo en curso y próximas tareas
+La [investigación, decisión y evidencia](docs/fixed-controls.md) explica el punto
+`$86FF` y la prueba de identidad. El MOD es local, opcional y desactivado por
+defecto. A da puñetazo y B patada hacia atrás. El juego conserva su elección de
+acciones contextuales y su ventana del uppercut. Un manifiesto aislado no añade
+la función a un ejecutable previo. Se necesita la compilación de esta rama.
 
-- En curso: ninguno en código. Esta tarea añadió la documentación de
-  continuidad (`AGENTS.md` y `PROGRESS.md`).
-- Próximas tareas propuestas, ninguna iniciada:
-  1. Reconciliar `README.en.md` y `README.es.md` con `README.md`, o marcar
-     oficialmente su estado obsoleto. Criterio de aceptación: ambos documentos
-     coinciden con el contenido mantenido o queda registrada la decisión;
-     requiere autorización por afectar documentación no solicitada.
-  2. Investigar el fallo del job `windows` en el CI de release y decidir si se
-     corrige en el proyecto. Criterio de aceptación: ejecución del workflow en
-     verde con artefacto Windows, o bloqueo documentado con evidencia de logs;
-     requiere autorización.
-  3. Verificar la release `v2.1` publicada en un entorno limpio (descompresión,
-     comprobación de que no incluye ROM, arranque). Criterio de aceptación:
-     pasos y resultados registrados. No realizado aquí.
-  4. Opcional (registrado en `MIGRATION_PROGRESS.md`): prueba de sesión con dos
-     mandos físicos. Criterio de aceptación: ejecución documentada.
+## Reproducción del checkpoint
 
-## Problemas, limitaciones e incertidumbres
+Desde la raíz, con la ROM local y Visual Studio 2026 Build Tools x64
+(MSVC 19.52.37029.0 en la prueba).
 
-- CI: las tres últimas ejecuciones de `Release builds` figuran como `failure`
-  (2026-12-07, dos veces sobre `5fa762a`; 2026-12-08 sobre `3ca2378`). En la
-  última, el job `windows` falló en el paso `Build`, `linux` terminó con éxito
-  y `release` quedó omitido. La causa exacta del fallo de Windows está
-  **Pendiente de comprobar** (no se consultaron los logs del paso en esta
-  sesión). La release `v2.1` sí está publicada; cómo se generó y publicó es
-  **Desconocido**.
-- Documentación desfasada: `README.en.md` y `README.es.md` fueron tocados por
-  última vez en `fd727c2` (2026-12-07) y difieren de `README.md`; por ejemplo,
-  aún referencian `assets/images/dd2-cartucho.gif` y pasos anteriores del
-  launcher. No se modificaron.
-- Pruebas: no se detectó suite automatizada en la raíz (sin referencias a
-  `add_test`/`ctest` en `CMakeLists.txt` ni en el workflow; sin directorio de
-  pruebas propio). La validación observada es manual y de ejecución.
-- Plataformas: Linux y macOS no están validados para este port según el README.
-- Las verificaciones de runtime de `MIGRATION_PROGRESS.md` son evidencia previa
-  y no se re-ejecutaron en esta observación. El segundo mando físico no estaba
-  disponible en esa prueba.
-- `capture.txt` no existe; sin él, el bloque de código que el juego copia a RAM
-  usa el intérprete de NESRecomp (según README y `CMakeLists.txt`).
-- El árbol contiene artefactos y archivos sin seguimiento del usuario; no deben
-  incluirse en cambios ni commits.
+```powershell
+cmake -S . -B build-v22-windows -G "Visual Studio 18 2026" -A x64 -DNESRECOMP_GAME_VERSION=v2.2 -DNESRECOMP_BUILD_REVISION=v2.2 -DNESRECOMP_BUILD_INPUT_PATHS=OFF "-DCMAKE_EXE_LINKER_FLAGS=/PDBALTPATH:%_PDB%"
+cmake --build build-v22-windows --config Release --target dd2recomp --parallel 4
+python tools/test_fixed_attacks.py "build-v22-windows/Release/Double Dragon II CRT.exe"
+```
 
-## Verificaciones y comandos ejecutados (2026-12-17, antes del commit de continuidad)
+- El ejecutable previo de `build_release/` y una compilación de referencia
+  coincidieron en 3.000 fotogramas de `route.txt`. El perfil nuevo y el perfil
+  explícitamente desactivado reprodujeron esa misma traza.
+- Pasaron las combinaciones de dos jugadores, cambios de sentido, pulsación
+  mantenida, salto simultáneo, escalonado y en movimiento, ataque aéreo, carga
+  de partida, 60 casos de tiempo al aterrizar y uppercut tras dos derribos.
+  La prueba de la ruta SDL usó teclado simulado y un mando virtual. No se
+  probaron mandos físicos, netplay, todas las armas ni todos los agarres.
+- El operador confirmó el funcionamiento con teclado. La suite se repitió
+  correctamente sobre el ZIP de Windows v2.2 extraído en un directorio temporal.
+- Activo de distribución `Double.Dragon.II.CRT-Windows-x64.v2.2.zip` en
+  `build-v22-dist/`. SHA-256 del ZIP
+  `f59ebeb84ba68ffcd8b6028f4d2aa5ab6b8b137973f4f23430d78a2f130bcd7e`.
+  El paquete omite ROM, preferencias, diagnósticos y partidas. Los directorios
+  `build-*` son locales e ignorados. No incluirlos en Git.
 
-| Comprobación | Resultado observado |
-|---|---|
-| `git rev-parse --show-toplevel` | `C:/DD2-MIGRATION/04-DD2-WORK` |
-| `git status --short --branch` | `## main...origin/main`; sin cambios rastreados; sin seguimiento: los cuatro archivos preexistentes y los dos documentos nuevos (antes de prepararlos) |
-| `git diff --stat` y `git diff --cached --stat` | Vacíos (sin cambios rastreados; los documentos nuevos no están rastreados) |
-| `git log -1` | `d7861c3` — `Use CRT effects GIF in README header` — 2026-12-11 22:24:50 -0300 |
-| `git log -1 -- MIGRATION_PROGRESS.md` | `ee7fa56` — `Migrate to official NESRecomp and add display shaders` — 2026-12-02 |
-| `git rev-list --left-right --count origin/main...HEAD` | `0 0` |
-| `git submodule status` | `3bf283f` `nesrecomp` (`v0.2.0-968-g3bf283f`) y `93e1bf6` `recomp-ui` (`coverage-20261018-252-g93e1bf6`), sin modificaciones |
-| `git ls-files -- '*.md'` | Documentos rastreados: `README.md`, `README.en.md`, `README.es.md`, `MIGRATION_PROGRESS.md`, `assets/shaders/README.md`, `packaging/RELEASE_NOTES.md`; no existían `AGENTS.md` ni `PROGRESS.md` en la raíz |
-| `git ls-files -- '*.nes'` | Vacío: ninguna ROM rastreada |
-| Comprobación de archivos | Existen los 4 `.glslp`, `_passes/`, las imágenes y rutas de empaquetado citadas por el workflow; `build_release/Double Dragon II CRT.exe` y `build/dd2recomp.exe` presentes (solo existencia, no ejecutados) |
-| API de GitHub (lectura) | Repo `main`; rama `main` en `d7861c3`; ejecuciones y releases descritas arriba |
-| `git diff --check` | Sin errores en cambios rastreados; `AGENTS.md` y `PROGRESS.md` se revisaron aparte y no tienen espacios finales ni tabulaciones |
+## Recuperación y pendientes
 
-No se ejecutaron compilación, pruebas ni el juego/launcher. No se modificó
-código, configuración, submódulos, shaders ni recursos.
-
-## Último punto estable y primera acción recomendada
-
-- Último punto estable previo a este commit: `main` en `d7861c3`, publicado en
-  `origin/main`, con el árbol rastreado limpio y los cambios locales
-  preexistentes preservados. La última validación de ejecución registrada en
-  `MIGRATION_PROGRESS.md` (última edición `ee7fa56`, 2026-12-02) es anterior a
-  los commits de documentación; no se re-ejecutó aquí.
-- Primera acción recomendada: leer `AGENTS.md` y `PROGRESS.md`, comprobar
-  `git status` y acordar con el usuario la siguiente tarea. Si se continúa con
-  documentación, no compilar ni ejecutar el juego. Prioridad sugerida: aclarar
-  el desfase de `README.en.md`/`README.es.md` o investigar el fallo Windows del
-  CI.
+1. Comparar la huella del ZIP de GitHub con la anterior y verificar que
+   `git log -1 v2.2` contiene los cambios del MOD. La etiqueta v2.2 se excluye
+   del flujo automático de dos plataformas para no duplicar la publicación
+   manual de Windows. La versión anterior de Linux se conserva en v2.1.
+2. Si se cambia el código, repetir la suite. Pendientes para futuras versiones
+   incluyen el launcher interactivo, mandos físicos, agarres, armas y las
+   compilaciones remotas.
+3. Se mantienen las tareas anteriores de reconciliar `README.en.md` y
+   `README.es.md` con el `README.md` bilingüe mantenido y revisar por separado
+   la release histórica v2.1 (`3ca2378`). No se modificaron esos dos README
+   antiguos ni los artefactos publicados. `capture.txt` sigue ausente, por lo
+   que el bloque copiado a RAM se ejecuta en el intérprete del motor.

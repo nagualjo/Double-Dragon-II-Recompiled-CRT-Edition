@@ -10,3 +10,4 @@ build-*/
 *.log
 capture.txt
 !packaging/**/*.png
+!assets/images/fixed-attack-buttons.png

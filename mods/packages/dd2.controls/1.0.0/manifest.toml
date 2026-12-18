@@ -1,0 +1,24 @@
+format_version = 1
+id = "dd2.controls"
+version = "1.0.0"
+name = "Double Dragon II Controls"
+author = "WEB PRIME BRASIL"
+description = "Optional attack controls for both local players."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "stock"
+
+[[target]]
+game_id = "double-dragon-2"
+rom_crc32 = "8a640aef"
+
+[[feature]]
+id = "fixed-attacks"
+name = "Fixed attack buttons"
+description = "A punches and B kicks backward in either direction. Press A while rising for the uppercut. A+B still jumps. Applies to both local players."
+group = "Controls"
+default_enabled = false
+
+[[plugin]]
+feature = "fixed-attacks"
+id = "dd2.fixed-attacks"

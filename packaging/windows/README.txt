@@ -1,6 +1,6 @@
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition 2.1
+Double Dragon II Recompiled - CRT Edition v2.2 for Windows x64
 
 
 WHAT THIS IS
@@ -18,10 +18,9 @@ CONTENTS
 --------
 Double Dragon II CRT.exe
 SDL2.dll
-libc++.dll
-libunwind.dll
-libwinpthread-1.dll
+Runtime DLLs for this Windows build
 assets\          Shaders and runtime assets
+mods\packages\   Bundled mod manifests
 licenses\        Licenses for this program and third-party components
 README.txt       This file
 
@@ -36,7 +35,11 @@ QUICK START
 2. Double-click "Double Dragon II CRT.exe".
 3. The first time, select your USA Rev 1 ROM. The launcher verifies the
    image and refuses to start if it is not the correct one.
-4. Press PLAY.
+4. Optional: in Mods, enable Fixed attack buttons. NES A (Z) punches
+   and NES B (X) kicks backward for both local players. Use A while
+   rising for the uppercut. A+B still jumps. Off by default.
+   During play, press Escape and choose Mods > Fixed attack buttons > On.
+5. Press PLAY.
 
 If Windows SmartScreen warns about an unknown publisher, click
 "More info", then "Run anyway".
@@ -339,7 +342,7 @@ tienes la misma información en español.
 
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition 2.1
+Double Dragon II Recompiled - CRT Edition v2.2 para Windows x64
 
 
 QUÉ ES ESTO
@@ -357,10 +360,9 @@ CONTENIDO
 ---------
 Double Dragon II CRT.exe
 SDL2.dll
-libc++.dll
-libunwind.dll
-libwinpthread-1.dll
+DLL adicionales de esta compilación de Windows
 assets\          Shaders y recursos en tiempo de ejecución
+mods\packages\   Manifiestos de los MODs incluidos
 licenses\        Licencias del programa y de componentes de terceros
 README.txt       Este archivo
 
@@ -375,7 +377,11 @@ INICIO RÁPIDO
 2. Haz doble clic en "Double Dragon II CRT.exe".
 3. La primera vez, selecciona tu ROM USA Rev 1. El launcher verifica la
    imagen y se niega a iniciar si no es la correcta.
-4. Pulsa PLAY.
+4. Opcional. En Mods, activa Fixed attack buttons para los dos jugadores
+   locales. A (Z) da un puñetazo y B (X) una patada hacia atrás. Pulsa A
+   al levantarte para el uppercut. A+B mantiene el salto. La opción viene
+   desactivada y también se puede cambiar en Escape > Mods.
+5. Pulsa PLAY.
 
 Si Windows SmartScreen avisa de un editor desconocido, pulsa
 "Más información" y luego "Ejecutar de todas formas".
