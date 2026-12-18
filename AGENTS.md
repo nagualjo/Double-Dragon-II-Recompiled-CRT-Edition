@@ -1,0 +1,75 @@
+# AGENTS.md
+
+Guía para agentes de IA que trabajen en este repositorio. Las instrucciones del
+usuario en la conversación tienen prioridad; este archivo fija el mínimo común
+para retomar el trabajo sin perder contexto ni cambios.
+
+## Al iniciar una sesión
+
+1. Lee `AGENTS.md` y `PROGRESS.md`. Consulta `README.md` (documento bilingüe
+   mantenido) y, para el contexto histórico de la migración,
+   `MIGRATION_PROGRESS.md`.
+2. Comprueba el estado real antes de editar: rama, `git status`, `git diff`,
+   `git diff --cached` y `git submodule status`. No supongas que coincide con
+   `PROGRESS.md`; si difiere, actualízalo.
+3. Distingue el código propio (`src/`, `assets/`, `packaging/`, `tools/`,
+   `CMakeLists.txt`, `game.toml`, documentación) de los componentes de terceros
+   fijados como submódulos (`nesrecomp/`, `recomp-ui/`). No modifiques los
+   submódulos ni sus propios archivos de instrucciones salvo que la tarea lo
+   pida explícitamente.
+4. Si vas a trabajar dentro de un submódulo, lee también sus instrucciones
+   locales; por ejemplo, `nesrecomp/AGENTS.md`.
+
+## Reglas de trabajo
+
+- Preserva el trabajo existente, incluidos los archivos sin seguimiento. No uses
+  comandos destructivos (`git reset --hard`, `git clean`, `git checkout --`,
+  `git restore` sobre cambios ajenos, borrados forzados) para limpiar o revertir.
+- Trabaja en incrementos pequeños y comprobables. Distingue siempre entre
+  implementado, verificado, pendiente, fallido y bloqueado. No afirmes que algo
+  funciona solo porque lo diga la documentación o un commit: aporta evidencia
+  (archivo, comando, salida o ejecución).
+- No ejecutes commit, push, merge, rebase, tag ni despliegue sin autorización
+  explícita del usuario.
+- No añadas ni incluyas en cambios o commits: ROMs (`*.nes`), secretos, builds
+  (`build*`, `release/`, etc.), cachés, capturas temporales ni archivos ajenos a
+  la tarea. Respeta `.gitignore`.
+- Los archivos sin seguimiento que ya estén en el árbol de trabajo son del
+  usuario: no los borres, muevas ni añadas por iniciativa propia.
+- En la raíz no se ha detectado una suite de pruebas automatizada; la validación
+  es manual (configuración, compilación y ejecución). Si la tarea es documental,
+  no compiles ni ejecutes el juego.
+- Haz cambios mínimos y coherentes con el estilo existente. `README.md` es el
+  documento mantenido; `README.en.md` y `README.es.md` pueden estar desfasados
+  (ver `PROGRESS.md`).
+
+## Mantenimiento de la continuidad
+
+- Actualiza `PROGRESS.md` en checkpoints útiles, sobre todo al completar o
+  interrumpir una tarea. Refleja el estado actual, no un historial completo:
+  cambios, evidencia, pendientes, bloqueos y siguiente acción.
+- No dupliques el historial de migración: ese detalle vive en
+  `MIGRATION_PROGRESS.md`.
+- Si falta un dato o una comprobación, escribe «Desconocido» o «Pendiente de
+  comprobar» en lugar de inventarlo.
+
+## Al cerrar un bloque de trabajo
+
+1. Revisa `git status` y `git diff` (y `git diff --check` si aplica).
+2. Confirma que solo cambiaste los archivos autorizados.
+3. Actualiza `PROGRESS.md` con lo verificado y lo que queda pendiente.
+4. Informa qué cambió, qué se comprobó y qué falta; no hagas commit ni push sin
+   autorización.
+
+## Datos clave del proyecto
+
+- Port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1)
+  basado en NESRecomp; la capa CRT es solo de presentación. Licencia PolyForm
+  Noncommercial 1.0.0; los componentes de terceros conservan sus licencias.
+- Objetivo validado: Windows x64. Linux y macOS no están validados para este
+  port según el README.
+- La ROM es necesaria para configurar/compilar y para jugar, pero no está en el
+  repositorio y nunca debe añadirse. En CI se restaura desde secretos, que no
+  deben imprimirse ni copiarse a archivos del repositorio.
+- Las releases se generan desde `.github/workflows/release.yml`; no publiques
+  nada sin autorización.
