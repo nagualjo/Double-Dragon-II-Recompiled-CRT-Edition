@@ -31,7 +31,16 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
 | License | PolyForm Noncommercial License 1.0.0 |
 | ROM | Required to build and play; not included |
 
+### 💡 Suggestions & Feedback
 
+Have an idea to improve the game? Found a bug or would like to suggest a new feature?
+
+Contributions, suggestions and feedback are always welcome!
+
+- [Request a Feature](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new/choose)
+- [Report a Bug](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new/choose)
+- [Browse Existing Issues](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues)
+- 
 ### Installation & First Launch
 
 1. Download the latest release from [GitHub Releases](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases) and extract the contents of the archive into a folder of your choice.
@@ -337,15 +346,7 @@ Thank you both.
 - *Double Dragon II: The Revenge* was developed by Technōs Japan. Double Dragon and related marks belong to their respective owners.
 - This is an unofficial fan project, not affiliated with or endorsed by the rights holders.
 
-### 💡 Suggestions & Feedback
 
-Have an idea to improve the game? Found a bug or would like to suggest a new feature?
-
-Contributions, suggestions and feedback are always welcome!
-
-- [Request a Feature](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new/choose)
-- [Report a Bug](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new/choose)
-- [Browse Existing Issues](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues)
 
 ---
 
@@ -368,6 +369,17 @@ Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), crea
 | Licencia | PolyForm Noncommercial License 1.0.0 |
 | ROM | Necesaria para compilar y jugar; no incluida |
 
+
+### 💡 Sugerencias y comentarios
+
+¿Tienes alguna idea para mejorar el juego? ¿Has encontrado un error o te gustaría proponer una nueva funcionalidad?
+
+¡Todas las contribuciones, sugerencias y comentarios son bienvenidos!
+
+- [Proponer una mejora](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new)
+- [Informar de un error](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new)
+- [Consultar propuestas existentes](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues)
+  
 
 ### Instalación y primer arranque
 
@@ -670,16 +682,7 @@ Gracias a ambos.
 - *Double Dragon II: The Revenge* fue desarrollado por Technōs Japan. Double Dragon y las marcas relacionadas pertenecen a sus respectivos propietarios.
 - Este es un proyecto fan no oficial, sin relación ni respaldo de los titulares de los derechos.
 
-### 💡 Sugerencias y comentarios
 
-¿Tienes alguna idea para mejorar el juego? ¿Has encontrado un error o te gustaría proponer una nueva funcionalidad?
-
-¡Todas las contribuciones, sugerencias y comentarios son bienvenidos!
-
-- [Proponer una mejora](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new)
-- [Informar de un error](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new)
-- [Consultar propuestas existentes](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues)
-- 
 ---
 
 [English](#english) | [Español](#español)
