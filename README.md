@@ -6,6 +6,8 @@
 
 [English](#english) | [Español](#español)
 
+---
+
 **Windows v2.3** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/v2.3/Double.Dragon.II.CRT-Windows-x64.v2.3.zip) · [Level select](#level-select) · [Selector de niveles](#selector-de-niveles)
 
 [Architecture / Arquitectura](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons](#fixed-attack-buttons)
