@@ -5,7 +5,8 @@
 El selector jugable asigna a los seis personajes la historia original.
 La primera versión permite reordenar misiones intermedias, insertar una
 secuencia del juego en otra área, sustituirla u omitirla. El prólogo, el
-final, los textos y las ilustraciones se conservan.
+final, los textos y las ilustraciones se conservan en los perfiles incluidos.
+Los perfiles de autor pueden añadir tarjetas de texto en esas transiciones.
 
 **Esc → Mods → Character select** activa la integración de historias
 automáticamente. La opción independiente **Story routes** empieza apagada y
@@ -100,51 +101,51 @@ en la ROM objetivo mediante registros de RAM durante la ejecución.
 
 El selector conserva los ID de P1 y P2 en `$0438` y `$0439`. Continuar y
 cargar un estado mantienen los personajes. Los estados anteriores sin firma
-usan los originales. La búsqueda de perfil ocurre en cada transición. Si en
-el futuro se distribuyen varias versiones de una trama habrá que guardar su
-versión junto al ID para que una actualización respete las partidas antiguas.
+usan los originales. La partida guarda la clave de la versión de
+la historia de P1 en `$0444`. **Continuar** y las partidas guardadas conservan
+esa clave. La compilación debe registrar las versiones publicadas anteriores.
+Si la clave es cero, como en v2.4, o la versión dejó de estar disponible,
+se usa la ruta común. P2 conserva su política de desbloqueo.
 
-## Escenas y presentación propias
+## Tarjetas de historia
 
-La base actual permite cambiar el orden y elegir qué secuencia original aparece
-en cada área. El ejemplo experimental también inserta una secuencia original
-en un área que no tenía ninguna. El texto, el arte y las duraciones de esas
-secuencias pertenecen al juego y permanecen iguales.
+El perfil puede incluir una tarjeta para cada área de destino y una para el
+epílogo. Se usa texto original del autor en un panel superpuesto durante
+la presentación de la misión. El juego sigue su curso mientras la tarjeta se
+muestra. **Select** la oculta desde cualquiera de los mandos activos.
+El temporizador se congela con la pausa y se guarda en `$0445`. Al cargar
+se reconstruye la misma tarjeta y el tiempo que quedaba.
 
-Para una historia con diálogo o ilustraciones nuevos queda prevista una
-ampliación del reproductor de escenas.
+La duración admite entre 1 y 240 fotogramas del juego. Cada tarjeta tiene
+un título y hasta tres líneas de 26 caracteres. El formato acepta ASCII y
+las letras acentuadas del español, incluida ñ, además de ¿ y ¡. Los datos
+inválidos se omiten para que la transición pueda continuar. El arte, la
+música, las condiciones de salida y la inicialización siguen la ruta nativa.
 
-1. Definir escenas con identificadores estables y una lista ordenada de eventos
-   de presentación, texto, sonido, espera y cierre. Asociar la escena a una
-   transición del perfil. Mantener las escenas nativas como opción válida.
-2. Preparar la entrada y salida desde el punto de transición. El juego debe
-   conservar el área de destino, su música, sus enemigos y su inicialización.
-   Definir cómo se confirma o se omite la escena con los controles de ambos
-   jugadores y qué ocurre si se pausa o se carga una partida.
-3. Elegir el método de dibujo después de medir el espacio gráfico disponible y
-   revisar los recursos. Los recursos nuevos deberán tener licencia adecuada.
-4. Probar una escena mínima, su cancelación, la carga de la siguiente área y
-   los finales. Guardar identificadores de historia y versión antes de admitir
-   perfiles distintos en partidas persistentes.
+### Añadir una historia durante el desarrollo
 
-Estos pasos están diseñados para la siguiente etapa. Aún no existe un formato
-ejecutable de diálogo o arte nuevo. Las escenas inicial y final conservan el
-comportamiento original hasta validar esa ampliación.
+1. Define un `Dd2StoryRoute` en `mods/story_profiles.c`, o en un archivo
+   configurable con `DD2_STORY_PROFILES`. Dale un identificador descriptivo.
+2. Ordena las misiones intermedias y asigna las escenas. Mantén las áreas
+   de cada misión juntas. La primera y la última misión conservan su
+   posición y sus escenas nativas. Puedes añadir tarjetas al prólogo de
+   misión y al epílogo sin sustituir estas secuencias.
+3. Define un array de `DD2_STORY_END + 1` tarjetas. El índice 0 es la
+   presentación inicial y el índice `DD2_STORY_END` es el epílogo.
+   Deja en cero las entradas en las que no quieras texto.
+4. Asigna al perfil una clave numérica libre del 1 al 255. Añádelo a la
+   búsqueda por clave y devuélvelo desde `dd2_story_for_character` para el
+   personaje que deba usarlo en partidas nuevas.
+5. Si publicas cambios de ruta o texto, asigna una clave nueva y conserva
+   la definición anterior para partidas guardadas. Comprueba el perfil
+   nuevo, su presentación, la carga y el regreso al juego.
 
-## Añadir una ruta durante el desarrollo
-
-1. Copiar `dd2_story_stock` como una constante nueva en `mods/story_profiles.c`
-   y darle un identificador propio.
-2. Ordenar las nueve misiones y elegir las escenas por área. Conservar los
-   límites indicados arriba y validar la ruta con `dd2_story_valid`.
-3. Devolver el perfil para la constante de personaje de `mods/characters.h`
-   desde `dd2_story_for_character`, manteniendo la opción original como reserva.
-4. Compilar y comprobar las transiciones y el final con los controles normales.
-
-`tools/fixtures/story_profiles_test.c` contiene un ejemplo experimental con las
-misiones 2, 3 y 4 reordenadas y escenas reutilizadas u omitidas. Es exclusivo de
-pruebas. El archivo se puede elegir con `DD2_STORY_PROFILES` durante la
-configuración de CMake. La compilación normal usa `mods/story_profiles.c`.
+`tools/fixtures/story_profiles_test.c` contiene un perfil experimental
+con cuatro tarjetas originales, las misiones 2, 3 y 4 reordenadas y escenas
+nativas reutilizadas u omitidas. La compilación habitual usa
+`mods/story_profiles.c` y los seis personajes comparten la trama original.
+La presentación actual cubre texto. El autor puede incorporar ilustraciones
+propias en una extensión del formato.
 
 ## Pruebas y recuperación
 
@@ -174,10 +175,11 @@ python -B tools/test_story_runtime.py "build-story/Release/Double Dragon II CRT.
 python -B tools/test_story_menu.py "build-story/Release/Double Dragon II CRT.exe"
 ```
 
-La prueba de ejecución fuerza la finalización de áreas para comprobar las
-transiciones. No sustituye una partida completa con controles normales. No
-distribuir el ejecutable experimental. Los puntos de control más recientes
-se registran en [PROGRESS.md](../PROGRESS.md).
+La prueba de ejecución verifica introducción, escena intermedia, cierre con
+Select, orden de áreas, epílogo, guardado, Continuar y versiones ausentes. Fuerza
+la finalización de algunas áreas para aislar las transiciones. Las partidas
+completas con mandos se verifican por separado. El ejecutable experimental se
+usa únicamente para pruebas locales. Consulta [PROGRESS.md](../PROGRESS.md).
 
 Para investigar una progresión que se detiene, el siguiente diagnóstico crea
 un perfil temporal y registra área, paso, modo y banderas. Compara la historia
@@ -210,8 +212,7 @@ separar la progresión de las muertes.
    las compilaciones son locales y quedan fuera del repositorio.
 3. Ejecutar las pruebas de rutas, menú y ejecución indicadas arriba. Si cambió
    el código, reconstruir el host antes de interpretar los resultados.
-4. Retomar primero la validación de finales y dificultad con controles normales.
-   Registrar la primera divergencia y los datos del diagnóstico en `PROGRESS.md`.
-5. Para definir una historia propia, conservar la asociación por ID estable,
-   versionar la trama y probar los guardados y la continuación en cooperativo.
-   Validar primero una escena con texto propio y su regreso al juego.
+4. Para definir una historia propia, registra su perfil y su versión y revisa
+   el texto y el orden de las misiones con el autor.
+5. Prueba los finales y la dificultad con controles normales. Registra en
+   `PROGRESS.md` la primera divergencia y la forma de reproducirla.

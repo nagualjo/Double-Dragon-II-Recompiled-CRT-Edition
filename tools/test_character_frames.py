@@ -55,6 +55,9 @@ def expected_pose(fighter, state, raw):
         return Pose(state, raw, 2, "idle")
     if fighter == 3 and state == 0x31 and raw == 0x15:
         return Pose(state, raw, 2, "empty")
+    if state == 0x39 and 0x1F <= raw <= 0x22:
+        strike = (0, 0x15, 0x10, 0x10, 0x15, 0x0D, 0x11)[fighter]
+        return Pose(state, raw, strike if raw in (0x20, 0x22) else 6, "cyclone")
     if state in (0x35, 0x39, 0x3A, 0x3B) and raw >= 0x0C:
         return Pose(state, raw, 0x0D if fighter == 2 else 0x0F, "player-only")
     if state in (0, 0x12, 0x13) and raw >= 0x0C:
@@ -218,7 +221,11 @@ def pose_stream(ram, poses, actor, wrong=False):
             data[0x43+i] = 128 | (pose.state if i < ENEMY else 0)
             data[0x63+i] = 128 ^ flip
             data[0xC7+i] = 127
-        data[0xC7+actor] = flip | (pose.native if actor == ENEMY else pose.raw)
+        if actor == ENEMY:
+            mirror = 128 if pose.reason == "cyclone" and pose.raw in (0x21, 0x22) else 0
+            data[0xC7+actor] = (flip ^ mirror) | pose.native
+        else:
+            data[0xC7+actor] = flip | pose.raw
         block = "".join(f"@ POKE {a:04X} {v:02X}\n" for a, v in data.items())
         start = SAVE + 1 + j*HOLD
         for frame in range(start, start + HOLD):
@@ -293,6 +300,8 @@ def check(exe, rom, tmp, cases=CASES):
         fighter = case[0]
         name = NAMES[fighter]
         observed, sprites, locations = observe(fighter, select, play, tmp)
+        expect({(0x39, phase) for phase in range(0x1F, 0x23)} <= observed["spin"],
+               True, name + " cyclone activated all four phases by controller")
         resumed = verify_resume(fighter, play, tmp)
         pointers = table(data, fighter, case[3])
         # The first ground action permits direct lookup of every non-null

@@ -144,7 +144,13 @@ el recorte de `$EA7B` y respeta el límite de la lista. Dibuja la segunda
 figura antes o después del cuerpo según su posición en la tabla, siempre
 fuera del intervalo al que se aplica la paleta especial. `interaction_pose`
 elige el gesto del luchador sin intervenir en el cálculo de contacto.
-Se conserva el formato de guardado de H7.
+En el alcance de H9, se corrige la posición de las piezas en la fase
+de alcance del bastón y en el agarre sostenido. Las correcciones se expresan
+en píxeles y se reflejan al girar. El recorte usa las mismas coordenadas y
+reglas que las demás piezas. La prueba `--edges` comprueba ambos bordes
+laterales, el límite vertical del área visible y planos con distinta altura.
+La animación del segundo objeto y el cálculo de contacto conservan sus datos
+del juego.
 
 `tools/test_character_pairs.py` contrasta las piezas adicionales con las de
 Billy y Jimmy. La opción `--campaigns` verifica la progresión por eventos
@@ -158,6 +164,15 @@ Las pruebas de menú arrancan con un perfil temporal y el catálogo completo.
 
 ## Story routes · rutas de historia
 
+Un perfil de P1 selecciona una clave de versión al empezar una partida.
+La clave y el temporizador de presentación viajan en el estado del juego.
+`mods/story_progression.c` activa la tarjeta al entrar en un área o en
+el epílogo. `src/dd2_story_card.c` compone el panel sobre la presentación,
+con el mismo buffer que usan la ventana y las capturas. La tecla Select
+oculta el panel. La presentación se recompone a partir de la clave, el
+área y el tiempo restantes al cargar. El fondo y la simulación conservan su
+flujo. [Reproductor, formato y pruebas](story-routes.md).
+
 `mods/story_routes.c` valida el orden de las misiones y las decisiones de
 escena por área. `mods/story_profiles.c` asocia cada identificador de personaje
 con una ruta. `mods/story_progression.c` interviene en el avance natural y el
@@ -169,3 +184,13 @@ El selector habilita la integración de rutas automáticamente. Se consulta
 el ID guardado de P1 para la historia compartida y ambos perfiles para
 liberar el recorrido. El [diseño de historias](story-routes.md) recoge los
 límites, las fuentes y los pasos para añadir rutas y escenas propias.
+
+## Presentación de combate · H11–H12
+
+`mods/characters.c` distingue el lanzamiento ordinario del bastón y elige
+poses nativas de Abobo según la fase. Durante el agarre de Burnov, el
+renderizador usa la pose de daño de Abobo y evita la figura enlazada del
+jugador original. La patada giratoria alterna poses del luchador en las
+cuatro fases y refleja su dibujo cuando corresponde. Se conservan los tiempos
+y las colisiones del motor. Las [pruebas de combate](character-select.md)
+describen la cobertura de ambos puestos y sentidos.

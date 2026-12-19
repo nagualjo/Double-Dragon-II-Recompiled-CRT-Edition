@@ -61,6 +61,24 @@ int main(void)
     CHECK(!dd2_story_valid(&route));
     route = dd2_story_stock; route.scenes[0] = DD2_SCENE_NONE;
     CHECK(!dd2_story_valid(&route));
-    puts("PASS story routes, scene choices and invalid profiles");
+    Dd2StoryCard cards[DD2_STORY_END + 1] = {{ "Field notes", { "Keep watch." }, 180 }};
+    Dd2StoryProfile profile = { &dd2_story_stock, DD2_STORY_DIFFICULTY_ROUTE, 7, cards };
+    CHECK(dd2_story_card_for_area(&profile, 0) == cards);
+    CHECK(!dd2_story_card_for_area(&profile, 1));
+    CHECK(!dd2_story_card_for_area(&profile, 16));
+    CHECK(!dd2_story_card_for_area(&dd2_story_standard_profile, 0));
+    cards[0].frames = 241;
+    CHECK(!dd2_story_card_for_area(&profile, 0));
+    cards[0].frames = 180;
+    cards[0].lines[1] = "A caption line longer than the allowed width";
+    CHECK(!dd2_story_card_for_area(&profile, 0));
+    cards[0].lines[1] = "No control characters\t";
+    CHECK(!dd2_story_card_for_area(&profile, 0));
+    cards[0].lines[1] = "\xC2\xA1" "Cuidado, ni" "\xC3\xB1" "a!";
+    CHECK(dd2_story_card_for_area(&profile, 0) == cards);
+    cards[0].lines[1] = "Broken \xC3";
+    CHECK(!dd2_story_card_for_area(&profile, 0));
+    CHECK(!dd2_story_profile_by_key(7));
+    puts("PASS story routes, scene choices, captions and invalid profiles");
     return 0;
 }

@@ -262,6 +262,11 @@ stunned opponents. In **2P B**, attacks can hurt your partner. The game
 keeps the original colours of each fighter, held item and opponent.
 Some moves use an adapted pose, so hand placement can vary.
 
+**Combat presentation, H11–H12.** Abobo shows a throwing pose when releasing
+an item and retains his appearance when Burnov grabs him. All six fighters
+show alternating poses during the aerial spin kick. Jump and press attack
+near the top of the jump. See the [movement tests](docs/character-select.md)
+and [architecture](docs/architecture.md) for the implementation and limits.
 [Release notes](packaging/RELEASE_NOTES_v2.4.md) · [Architecture](docs/architecture.md) · [Movement tests](docs/character-select.md) · [Story profiles](docs/story-routes.md) · [Research](docs/character-select-research.md)
 
 ### Command-line overrides
@@ -637,6 +642,11 @@ aturdidos. En **2P B** puedes dañar a tu compañero. Se conservan los colores
 originales del luchador, del objeto y del rival. Algunas acciones usan
 poses adaptadas y la posición de la mano puede variar.
 
+**Presentación del combate, H11–H12.** Abobo muestra el gesto de lanzamiento
+al soltar un objeto y conserva su aspecto cuando Burnov lo agarra. Los seis
+personajes alternan poses durante la patada giratoria aérea. Salta y pulsa
+ataque cerca del punto más alto. Consulta las [pruebas de movimientos](docs/character-select.md)
+y la [arquitectura](docs/architecture.md).
 [Notas de la versión](packaging/RELEASE_NOTES_v2.4.md#español) · [Arquitectura](docs/architecture.md) · [Pruebas de movimientos](docs/character-select.md) · [Perfiles de historia](docs/story-routes.md) · [Investigación](docs/character-select-research.md)
 
 ### Opciones de línea de comandos

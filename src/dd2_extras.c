@@ -49,6 +49,8 @@
 #include "cyc_render.h"
 #include "dd2_smooth.h"
 #include "../mods/characters.h"
+#include "../mods/story_runtime.h"
+#include "dd2_story_card.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -523,7 +525,8 @@ static const uint32_t *present(void *ctx, int *width, int *height)
     bool fix = s_split && s_hud_steady >= s_hud;
     bool glide = s_charsmooth && s_cs_valid && s_have_layers;
     bool layers = s_have_layers && (kx || ky || fix || s_unlimit || glide || dd2_character_has_sprites());
-    if (!layers && k == 1 && !c.top && !c.bottom && !c.left && !c.right) return NULL;   /* host default */
+    if (!layers && k == 1 && !c.top && !c.bottom && !c.left && !c.right &&
+        !dd2_story_active_card()) return NULL;   /* host default */
 
     int ow = (NES_W - c.left - c.right) * k, oh = (NES_H - c.top - c.bottom) * k;
     if (ow <= 0 || oh <= 0) return NULL;
@@ -567,6 +570,7 @@ static const uint32_t *present(void *ctx, int *width, int *height)
         }
     }
     if (glide) char_draw(s_big, s_big_op, ow, oh, k, c, fx, fy, s_top, last);
+    dd2_story_draw_card(s_big, ow, oh, k);
     *width = ow;
     *height = oh;
     return s_big;
@@ -664,6 +668,7 @@ static int wrap_step(int d, int span) { d %= span; if (d < 0) d += span; return 
 static void frame_end(void *ctx)
 {
     (void)ctx;
+    dd2_story_tick_card();
     long f = s_frame++;
 
     static bool capture_on;

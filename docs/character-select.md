@@ -180,6 +180,7 @@ cmake --build build-characters --config Release --target dd2recomp dd2_story_tes
 $exe = "build-characters/Release/Double Dragon II CRT.exe"
 & "build-characters/Release/dd2_story_tests.exe"
 python -B tools/test_characters.py $exe --gallery build-characters/verified.png
+python -B tools/test_abobo_interactions.py $exe
 python -B tools/test_character_palettes.py $exe
 python -B tools/test_character_frames.py $exe --report build-characters/H7-cobertura.json
 python -B tools/test_character_pairs.py $exe --campaigns --report build-characters/H8-parejas.json
@@ -199,3 +200,23 @@ En H8, `--p1 4` limita la prueba a la pareja de Abobo y Burnov. Sin
 Usa un nombre de informe distinto al limitar la prueba. El informe completo
 contiene cifras y referencias de poses. Los datos gráficos proceden de la
 ROM privada indicada con `--rom` o de `dd2.nes` en la raíz.
+
+### Lanzamientos, agarre de Burnov y patada giratoria · H11–H12
+
+En H11, Abobo muestra una pose de alcance al soltar objetos. El bastón usa
+una preparación, un alcance y una recuperación propios. Al ser agarrado por
+Burnov se muestra la pose de daño de Abobo y se evita dibujar la figura
+enlazada de Billy o Jimmy. El cambio afecta a la presentación.
+
+En H12, los seis personajes alternan poses recogidas y extendidas durante
+la patada giratoria. Salta y pulsa ataque cerca del punto más alto del salto.
+El motor mantiene sus tiempos y colisiones. Las poses proceden de las tablas
+nativas de cada luchador y se reflejan según el sentido de movimiento.
+
+`tools/test_abobo_interactions.py` comprueba el lanzamiento de cuchillo y
+bastón y el agarre de Burnov en ambos puestos y sentidos. La prueba de
+fotogramas comprueba las cuatro fases de la patada desde los botones del
+mando y compara las piezas y sus atributos con las poses nativas. La
+validación de parejas incluye bordes, armas y agarres. Las campañas largas
+de esa suite simulan cierres de área y mantienen las vidas. Sigue pendiente
+una campaña completa con mandos reales sin esas ayudas.

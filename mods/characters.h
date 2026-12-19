@@ -24,7 +24,6 @@ bool dd2_character_has_sprites(void);
 void dd2_character_restore_sprites(void);
 uint8_t dd2_character_sprite_byte(unsigned slot, uint16_t pattern);
 uint32_t dd2_character_color(unsigned slot, unsigned palette, unsigned value);
-void dd2_story_enable_character_routes(void);
 
 #ifdef __cplusplus
 }

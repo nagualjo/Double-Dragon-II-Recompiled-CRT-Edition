@@ -74,7 +74,7 @@ nesrecomp_add_cycle_game(dd2recomp
     REGION       NTSC
     ${dd2_boxart}
     MODS
-    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "mods/fixed_attacks.c" "mods/level_select.c"
+    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "src/dd2_story_card.c" "mods/fixed_attacks.c" "mods/level_select.c"
                  "mods/story_routes.c" "mods/story_progression.c" "mods/characters.c" "${DD2_STORY_PROFILES}"
     ${dd2_options})
 

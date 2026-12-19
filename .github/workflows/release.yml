@@ -76,7 +76,8 @@ jobs:
           python -B tools/test_characters.py "build/Release/Double Dragon II CRT.exe"
           python -B tools/test_character_palettes.py "build/Release/Double Dragon II CRT.exe"
           python -B tools/test_character_frames.py "build/Release/Double Dragon II CRT.exe"
-          python -B tools/test_character_pairs.py "build/Release/Double Dragon II CRT.exe"
+          python -B tools/test_character_pairs.py "build/Release/Double Dragon II CRT.exe" --edges
+          python -B tools/test_abobo_interactions.py "build/Release/Double Dragon II CRT.exe"
           python -B tools/test_character_menu.py "build/Release/Double Dragon II CRT.exe"
           python -B tools/test_story_menu.py "build/Release/Double Dragon II CRT.exe"
 

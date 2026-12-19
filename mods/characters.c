@@ -1,5 +1,6 @@
 /* Local character selection for USA Rev 1. See docs/character-select.md. */
 #include "characters.h"
+#include "story_runtime.h"
 #include "cyc_mod.h"
 #include "cyc_render.h"
 #include "mod_function_hooks.h"
@@ -76,6 +77,10 @@ static int start_game(uint16_t pc)
 {
     /* At the RTS of player selection, before level select can set bit 6. */
     if (cyc_mod_prg_offset(pc) != 0x1F47C || (cyc_mod_peek(FLAGS) & CONTINUE_BIT)) return 0;
+    if (!enabled) {
+        dd2_story_start_new_game();
+        return 0;
+    }
     for (unsigned player = 0; player < 2; ++player) {
         char value[8] = {0};
         const char *key = player ? "player-2" : "player-1";
@@ -88,6 +93,7 @@ static int start_game(uint16_t pc)
     }
     cyc_mod_poke(SAVE_MAGIC, 0xD2);
     cyc_mod_poke(SAVE_MAGIC2, 0x2D);
+    dd2_story_start_new_game();
     return 0;
 }
 
@@ -248,6 +254,27 @@ static int sprite_position(unsigned lo, unsigned hi)
     return cyc_mod_peek((uint16_t)lo) | cyc_mod_peek((uint16_t)hi) << 8;
 }
 
+typedef struct { int8_t x, y; } SpriteOffset;
+
+/* Screen-space corrections measured from the grip pixel of the native
+ * attachment to the hand of each fighter, in the right-facing reach pose.
+ * Only the drawing moves. The second object keeps its collision position. */
+static SpriteOffset linked_offset(uint8_t fighter, uint8_t state, uint8_t pose)
+{
+    static const SpriteOffset baton[DD2_CHARACTER_COUNT] = {
+        { 0, 0 }, { 13, -10 }, { 10, -8 }, { 12, -10 },
+        { 21, -12 }, { 20, -15 }, { 17, -14 }
+    };
+    static const SpriteOffset hold[DD2_CHARACTER_COUNT] = {
+        { 0, 0 }, { 5, -9 }, { 1, -5 }, { 4, -9 },
+        { 12, -11 }, { 11, -13 }, { 8, -12 }
+    };
+    if (state == 0x43 && pose == 0x13) return baton[fighter];
+    if ((state == 0x4E && pose == 0x23) || (state == 0x57 && pose == 0x24))
+        return hold[fighter];
+    return (SpriteOffset){ 0, 0 };
+}
+
 static void draw_linked_sprite(unsigned actor, bool first)
 {
     uint8_t link = cyc_mod_peek((uint16_t)(0x044A + actor));
@@ -268,6 +295,10 @@ static void draw_linked_sprite(unsigned actor, bool first)
     int y = sprite_position(0x92 + actor, 0x9B + actor) + sprite_position(0xAD + actor, 0xB6 + actor)
           - sprite_position(0xD2, 0xD3) + 19;
     bool flip = (anim & 0x80) != 0;
+    SpriteOffset grip = linked_offset(actor_tag, cyc_mod_peek((uint16_t)(STATE + actor)) & 0x7F,
+                                      anim & 0x7F);
+    x += flip ? grip.x : -grip.x;
+    y -= grip.y;
     uint8_t next = cyc_mod_peek(OAM_NEXT);
     for (unsigned i = 0; i < count && next >= 4; ++i) {
         int dx = (int8_t)xy[2 * i];
@@ -336,6 +367,22 @@ static uint8_t interaction_pose(uint8_t id, unsigned state, uint8_t raw)
     }
 }
 
+/* Burnov draws a held player as a linked piece while the player's own
+ * animation is hidden. Identify the active link without touching combat RAM. */
+static bool burnov_holds_abobo(unsigned holder, unsigned victim)
+{
+    if (holder < 2 || holder >= 4 || victim >= 2 ||
+        dd2_character_selected(victim) != DD2_CHARACTER_ABOBO)
+        return false;
+    unsigned state = cyc_mod_peek((uint16_t)(STATE + holder)) & 0x7F;
+    return cyc_mod_peek((uint16_t)(0x3C + holder)) & 0x80 &&
+           cyc_mod_peek((uint16_t)(0xBF + holder)) == 7 &&
+           (state == 0x54 || state == 0x55) &&
+           cyc_mod_peek((uint16_t)(0x044A + holder)) == (0x80 | victim) &&
+           (cyc_mod_peek((uint16_t)(STATE + victim)) & 0x7F) == 0x7F &&
+           (cyc_mod_peek((uint16_t)(0xC7 + victim)) & 0x7F) == 0x7F;
+}
+
 static int animation(uint16_t pc)
 {
     if (cyc_mod_prg_offset(pc) != 0x1E847 || !actor_tag) return 0;
@@ -343,12 +390,36 @@ static int animation(uint16_t pc)
     CycModRegs r;
     cyc_mod_regs(&r);
     unsigned a = r.a & 0x7F;
-    if (a == 0x7F) return 0;
-    unsigned state = cyc_mod_peek((uint16_t)(STATE + cyc_mod_peek(ACTOR))) & 0x7F;
+    unsigned actor = cyc_mod_peek(ACTOR);
+    if (a == 0x7F) {
+        if (burnov_holds_abobo(2, actor) || burnov_holds_abobo(3, actor)) {
+            r.a = (uint8_t)((r.a & 0x80) | 7); /* native stagger pose */
+            cyc_mod_set_regs(&r);
+        }
+        return 0;
+    }
+    unsigned state = cyc_mod_peek((uint16_t)(STATE + actor)) & 0x7F;
     uint8_t pose = attack_pose(c, state, (uint8_t)a);
     if (actor_tag == DD2_CHARACTER_NINJA && state == 0 && pose < 2) pose = 2;
-    /* Player-only moves need a valid pose even on a shorter enemy table. */
-    if (state != c->punch && state != c->kick && state != c->special && pose >= 0x0C) {
+    if (state == 0x39 && a >= 0x1F && a <= 0x22) {
+        static const uint8_t reach[DD2_CHARACTER_COUNT] = {
+            0, 0x15, 0x10, 0x10, 0x15, 0x0D, 0x11
+        };
+        /* Alternate the tucked jump and the extended attack on each
+         * side. $1B holds the sprite flip, separate from combat facing. */
+        unsigned phase = a - 0x1F;
+        pose = (phase & 1) ? reach[actor_tag] : 6;
+        if (phase >= 2) cyc_mod_poke(0x1B, cyc_mod_peek(0x1B) ^ 0x40);
+    } else if (actor_tag == DD2_CHARACTER_ABOBO && state == 0x5C) {
+        /* The baton uses a separate throw state. Pose $11 is the release
+         * frame for both it and the ordinary projectile branch. */
+        if (a == 0x12) pose = 0x0C;
+        else if (a == 0x11 || a == 0x13) pose = 0x0D;
+        else if (a == 0x14) pose = 0x0F;
+    } else if (actor_tag == DD2_CHARACTER_ABOBO && state == 0x42 && a == 0x11) {
+        pose = 0x0D;
+    } else if (state != c->punch && state != c->kick && state != c->special && pose >= 0x0C) {
+        /* Other player-only moves still need a valid native pose. */
         pose = interaction_pose(actor_tag, state, pose);
     }
     uint16_t table = cyc_mod_peek(0x2B) | (uint16_t)cyc_mod_peek(0x2C) << 8;
@@ -393,7 +464,10 @@ static int palette(uint16_t pc)
  * The player's own secondary pieces are emitted separately above. */
 static int skip_npc_link(uint16_t pc)
 {
-    if (cyc_mod_prg_offset(pc) != 0x1E938 || !actor_tag) return 0;
+    if (cyc_mod_prg_offset(pc) != 0x1E938) return 0;
+    unsigned holder = cyc_mod_peek(ACTOR);
+    if (!actor_tag && !burnov_holds_abobo(holder, 0) && !burnov_holds_abobo(holder, 1))
+        return 0;
     CycModRegs r;
     cyc_mod_regs(&r);
     r.a = 0xFF;
@@ -507,6 +581,11 @@ uint32_t dd2_character_color(unsigned slot, unsigned palette_index, unsigned val
     uint8_t id = slot < 64 && dd2_character_has_sprites() ? displayed[slot] : 0;
     unsigned index = (palette_index & 3u) * 4u + (value & 3u);
     return id ? cyc_render_color_value(colors[id][index]) : cyc_render_color(16 + (int)index);
+}
+
+void dd2_character_story_start_enabled(bool on)
+{
+    nes_mod_set_function_hook_enabled(START_ID, enabled || on);
 }
 
 static void hooks(int on)

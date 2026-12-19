@@ -1,5 +1,89 @@
 # PROGRESS.md
 
+## H11 y H12 · correcciones de combate vistas en partida
+
+- **H11.** Con Abobo, la salida del proyectil coincide con una pose nativa
+  de puñetazo. El bastón tiene su propia secuencia de preparación, alcance
+  y recuperación. El agarre de Burnov oculta la copia enlazada del jugador
+  original y muestra a Abobo en su pose de daño. La reproducción anterior
+  mostró la ausencia de una pose de lanzamiento al soltar el arma y el intervalo vacío de OAM
+  del jugador agarrado.
+- **H12.** Se comprobó que el mando activaba las cuatro fases de la patada
+  giratoria, aunque el renderizador las reducía a una pose fija. Ahora
+  alternan la pose recogida y la de alcance del propio luchador en ambos
+  sentidos. El cambio actúa sobre el dibujo. Se mantienen el tiempo de
+  ejecución, las colisiones y la lógica de salto.
+- **Reproducción.** `tools/test_abobo_interactions.py` ejecuta cuchillo,
+  bastón y agarre de Burnov en los dos puestos y sentidos. La prueba
+  del agarre prepara el contacto y deja al juego ejecutar el ataque. La
+  prueba de lanzamiento recoge el arma y pulsa los botones en juego.
+  `tools/test_character_frames.py` verifica las cuatro fases desde el mando
+  y contrasta sus piezas, atributos y PNG con las poses nativas.
+- **Recuperación.** Paquetes locales H11 y H12 en `build-characters-dist/`.
+  Sobre H9 y H10, aplicar los archivos del respaldo `H12-fuentes.zip`.
+  La campaña completa con mandos reales queda pendiente de la nueva
+  grabación. Para jugar y grabar localmente, usar `build-characters-dist/Jugar-H12-y-grabar.cmd`. El lanzador y los paquetes de prueba son locales.
+
+## H9 y H10 · agarres, armas e historias por perfil · 19 de diciembre de 2026
+
+Base `v2.4` (`60cf73f`), rama local `work/v2.4`. Se aplicó el ciclo de
+diseño, construcción y auditoría de Principal Engineer v3.0. Los criterios
+fueron verificar las piezas al girar y llegar al borde, reproducir la progresión
+con mandos normales y demostrar que una historia mantiene su versión al guardar.
+
+### H9 · Ajuste visual verificado y validación de campaña en curso
+
+- Se midieron las poses de alcance de los seis personajes y se ajustó el
+  punto de contacto del bastón y del agarre sostenido. El alcance del cambio
+  es la presentación. El motor conserva la geometría de colisiones y el
+  comportamiento de los objetos al soltarlos. Otras fases usan sus posiciones
+  ya verificadas en H8.
+- El ensayo comparativo frente a v2.4 reproduce la separación del bastón de
+  Abobo. En la revisión intermedia se detectó un desplazamiento al lado
+  contrario. Se corrigió la relación con el bit de volteo y se revisaron
+  las capturas antes y después.
+- El paquete local pasó 240 secuencias de combate, 888 comparaciones de
+  piezas al centro y 3.552 en los bordes. Se comprobaron las coordenadas
+  y todos los atributos OAM, además de 456 comparaciones de poses,
+  24 recargas en plena acción y las 2.104 comparaciones visuales de H7.
+- Los seis recorridos asistidos vuelven a alcanzar las 15 áreas, los
+  créditos y el título. La validación de principio a fin solo con mandos
+  permanece abierta. Los ensayos de mandos, su último punto y la forma de
+  reproducirlos están en el informe local. Se repitió desde el arranque
+  hasta el fotograma 13.296 usando solo botones. Abobo y Right Arm
+  alcanzaron el paso 12 del tejado con 4 y 3 vidas, respectivamente.
+
+### H10 · Presentación y versiones de historia verificadas
+
+- Los perfiles permiten anexar tarjetas de texto originales a la introducción,
+  las transiciones y el epílogo. P1 elige la versión al iniciar, y se guarda
+  junto con el temporizador. La versión común sigue activa para los seis
+  personajes de la distribución.
+- El perfil experimental verifica el cambio de orden, escenas originales
+  reutilizadas u omitidas, texto en español, arte intacto de la escena
+  anfitriona, ocultación desde P2, expiración, guardado, Continuar y
+  epílogo. La salida de la tarjeta se comprobó en las capturas. Los estados
+  v2.4 sin clave y las claves no disponibles caen en la ruta común.
+- **Aceptado con observaciones.** El panel es una superposición temporal.
+  Puede cubrir una parte del texto original hasta que expira o se oculta
+  con Select. El fixture contiene texto de prueba. Las tramas definitivas
+  y el soporte de ilustraciones propias se podrán abordar al definir
+  su contenido. Consulta [formato y pruebas](docs/story-routes.md) y
+  [arquitectura](docs/architecture.md).
+
+### Recuperación y continuación
+
+- `build-characters-dist/Double.Dragon.II.CRT-Windows-x64.H10-local.zip`
+  es el paquete de desarrollo probado desde su extracción.
+- Verificar `H9-H10-SHA256.txt` junto al paquete, el respaldo de fuentes
+  `H9-H10-fuentes.zip` y el informe `H9-H10-resultados.json`. Para retomar
+  ambos cambios en limpio, extraer las fuentes sobre una copia de `v2.4`
+  con sus submódulos. El ZIP contiene solo los archivos de este incremento.
+- Continuar primero la partida de mandos desde el último punto registrado.
+  Cerrar la verificación de campaña sin simular cierres ni mantener vidas.
+  Para autoría, seguir la guía del perfil y registrar cada nueva versión que
+  necesite coexistir con las partidas anteriores.
+
 ## Windows v2.4 · selector de personajes · 19 de diciembre de 2026
 
 La entrega de H8 se integra sobre `9a9bacd` de `main`, conservando las

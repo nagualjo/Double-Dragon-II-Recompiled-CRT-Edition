@@ -166,11 +166,11 @@ def combat(case, select, play, tmp):
 LINKS = [(obj, state, pose) for obj, (_, state, _) in WEAPONS.items()
          for pose in (2, {0x42: 0x10, 0x43: 0x13, 0x45: 0x5E}[state])]
 LINKS += [(obj, state, pose) for obj in (2, 3, 4, 10, 12)
-          for state, pose in ((0x57, 0x24), (0x4F, 0x25), (0x50, 0x26), (0x50, 0x27))]
+          for state, pose in ((0x4E, 0x23), (0x57, 0x24), (0x4F, 0x25), (0x50, 0x26), (0x50, 0x27))]
 HOLD = 8
 
 
-def link_samples(player, play, tmp):
+def link_samples(player, play, tmp, x=110, y=64):
     route = [FIGHT]
     frame = 1040
     for obj, state, pose in LINKS:
@@ -182,7 +182,8 @@ def link_samples(player, play, tmp):
                 scene.update({0x3C+target: 129, 0xBF+target: obj, 0x43+target: 127,
                               0xC7+target: 127, 0x44A+player: target | enabled,
                               0x43+player: state | 128, 0xC7+player: pose | flip,
-                              0x63+player: flip ^ 128, 0x77+player: 110, 0x92+player: 64,
+                              0x63+player: flip ^ 128, 0x77+player: x & 255, 0x80+player: x >> 8,
+                              0x92+player: y & 255, 0x9B+player: y >> 8,
                               0xAD+player: 0, 0xB6+player: 0})
                 for _ in range(HOLD):
                     route.append(pokes(frame, scene))
@@ -207,6 +208,30 @@ def link_samples(player, play, tmp):
     return samples
 
 
+# Native edges are based on the tile's origin, the same rule used in
+# $EA7B. Compare all four OAM bytes even if some tiles are clipped.
+LINK_EDGES = ((8, 64), (251, 64), (110, 30), (110, 141))
+
+def expected_link(index, native, fighter, x=110, y=64):
+    _, state, _ = LINKS[index // 2]
+    direction = 1 if index % 2 else -1
+    # Measured grip offsets for the baton reach and stationary grab.
+    baton = ((13, -10), (10, -8), (12, -10), (21, -12), (20, -15), (17, -14))
+    hold = ((5, -9), (1, -5), (4, -9), (12, -11), (11, -13), (8, -12))
+    dx, dy = (0, 0)
+    if state == 0x43 and LINKS[index // 2][2] == 0x13:
+        dx, dy = baton[fighter - 1]
+    if state in (0x4E, 0x57):
+        dx, dy = hold[fighter - 1]
+    result = Counter()
+    for (sy, tile, attr, sx), count in native.items():
+        sx += x - 110 + direction * dx
+        sy += 64 - y + dy
+        if 0 <= sx <= 255 and 0 <= sy <= 183:
+            result[bytes((sy, tile, attr, sx))] += count
+    return result
+
+
 def verify_bodies(fighter, select, play, tmp):
     """The attachment stays native. Check adapted fighter poses in isolation."""
     case = CASES[fighter - 1]
@@ -214,7 +239,7 @@ def verify_bodies(fighter, select, play, tmp):
     strike = (0, 21, 16, 16, 21, 14, 17)[fighter]
     # Ordered by the original move's animation sequence.
     sequences = {
-        0x42: [(0x10, ready), (0x11, finish)],
+        0x42: [(0x10, ready), (0x11, reach if fighter == 4 else finish)],
         0x43: [(0x12, ready), (0x13, reach), (0x14, finish)],
         0x45: [(0x10, ready), (0x5E, reach), (0x5F, finish), (0x11, finish)],
         0x4E: [(0x23, reach)],
@@ -231,7 +256,7 @@ def verify_bodies(fighter, select, play, tmp):
     return 4*len(poses)
 
 
-def check(exe, rom, tmp, cases, campaigns):
+def check(exe, rom, tmp, cases, campaigns, edges=False):
     expect(sha256(rom.read_bytes()).hexdigest(), ROM_SHA256, "DD2 USA Rev 1")
     select, play = harness(exe, rom, tmp)
     select(0, 0)
@@ -250,12 +275,19 @@ def check(exe, rom, tmp, cases, campaigns):
         for player in (0, 1):
             samples = link_samples(player, play, tmp)
             expect(len(samples), len(native[player]), key + " link coverage")
-            for i, sample in enumerate(samples):
-                label = f"{key} P{player+1} {LINKS[i//2]} flip={i%2}"
-                expect(sample, native[player][i], label + " linked tiles, attributes and positions")
-        print(f"PASS {key} native linked sprites in both slots and directions", flush=True)
+            positions = [(110, 64, samples)]
+            if edges:
+                positions.extend((x, y, link_samples(player, play, tmp, x, y)) for x, y in LINK_EDGES)
+            for x, y, series in positions:
+                for i, sample in enumerate(series):
+                    label = f"{key} P{player+1} {LINKS[i//2]} flip={i%2} at {x},{y}"
+                    target = expected_link(i, native[player][i], case[player], x, y)
+                    expect(sample, target, label + " linked tiles, attributes and positions")
+        print(f"PASS {key} linked sprites in both slots and directions", flush=True)
         bodies = verify_bodies(case[0], select, play, tmp)
         report[key] = dict(actions=moves, links=4*len(LINKS), restores=4, bodies=bodies)
+        if edges:
+            report[key]["edge_links"] = len(LINK_EDGES) * 4 * len(LINKS)
         if campaigns:
             report[key]["campaign"] = campaign(case, select, play)
     return report
@@ -267,11 +299,12 @@ if __name__ == "__main__":
     parser.add_argument("--rom", type=Path, default=ROOT / "dd2.nes")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--p1", type=int, choices=range(1, 7), help="One mixed pair by P1 ID")
+    parser.add_argument("--edges", action="store_true", help="Compare clipping at four edge positions")
     parser.add_argument("--campaigns", action="store_true", help="Also test all 15 area transitions and credits")
     args = parser.parse_args()
     cases = [c for c in PAIRS if not args.p1 or c[0] == args.p1]
     with tempfile.TemporaryDirectory(prefix="dd2-pairs-") as work:
         report = check(args.exe.resolve(strict=True), args.rom.resolve(strict=True),
-                       Path(work), cases, args.campaigns)
+                       Path(work), cases, args.campaigns, args.edges)
     if args.report:
         args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -1,5 +1,5 @@
 /* Optional DD2 USA Rev 1 story routes. See docs/story-routes.md. */
-#include "story_routes.h"
+#include "story_runtime.h"
 #include "characters.h"
 #include "cyc_mod.h"
 #include "mod_function_hooks.h"
@@ -18,14 +18,58 @@ enum {
     COUNT_PC = 0xFABB, COUNT_PRG = 0x1FABB,
     SCENE_PC = 0xFB06, SCENE_PRG = 0x1FB06,
     AREA = 0x0422, DIFFICULTY = 0x0435, FLAGS = 0x0035, PROLOGUE = 0x02,
-    EMPTY_SCENE_AREA = 4
+    EMPTY_SCENE_AREA = 4, SAVED_PROFILE = 0x0444, CARD_TIMER = 0x0445,
+    BUTTON_PRESS = 0xE0, SELECT = 0x20, PAUSED = 0x80,
+    CARD_DISMISSED = 0xFF
 };
 
-/* Player 1 owns the shared route in cooperative play. */
-static const Dd2StoryRoute *current_route(void)
+static bool story_enabled;
+
+/* Player 1 chooses the shared route at the start of a new game. Existing
+ * saves with no key or an unavailable version use the original route. */
+static const Dd2StoryProfile *current_profile(void)
 {
+    uint8_t key = cyc_mod_peek(SAVED_PROFILE);
+    const Dd2StoryProfile *profile = key ? dd2_story_profile_by_key(key) : NULL;
+    if (profile && profile->save_key == key && dd2_story_valid(profile->route))
+        return profile;
+    return dd2_character_selected(0) ? &dd2_story_all_paths_profile : &dd2_story_standard_profile;
+}
+
+void dd2_story_start_new_game(void)
+{
+    if (!story_enabled) return;
     const Dd2StoryProfile *profile = dd2_story_for_character(dd2_character_selected(0));
-    return profile ? profile->route : NULL;
+    uint8_t key = profile && dd2_story_valid(profile->route) ? profile->save_key : 0;
+    if (key && dd2_story_profile_by_key(key) != profile) key = 0;
+    if (key || cyc_mod_peek(SAVED_PROFILE)) cyc_mod_poke(SAVED_PROFILE, key);
+    if (cyc_mod_peek(CARD_TIMER)) cyc_mod_poke(CARD_TIMER, 0);
+}
+
+static void arm_card(uint8_t area)
+{
+    if (cyc_mod_peek(CARD_TIMER)) return;
+    const Dd2StoryCard *card = dd2_story_card_for_area(current_profile(), area);
+    if (card) cyc_mod_poke(CARD_TIMER, card->frames);
+}
+
+const Dd2StoryCard *dd2_story_active_card(void)
+{
+    if (!story_enabled) return NULL;
+    uint8_t timer = cyc_mod_peek(CARD_TIMER);
+    if (!timer || timer > DD2_STORY_CARD_MAX_FRAMES) return NULL;
+    const Dd2StoryCard *card = dd2_story_card_for_area(current_profile(), cyc_mod_peek(AREA));
+    return card && timer <= card->frames ? card : NULL;
+}
+
+void dd2_story_tick_card(void)
+{
+    if (!dd2_story_active_card() || (cyc_mod_peek(FLAGS) & PAUSED)) return;
+    uint8_t timer = cyc_mod_peek(CARD_TIMER);
+    bool dismiss = (cyc_mod_peek(BUTTON_PRESS) & SELECT) != 0;
+    if (cyc_mod_peek(0x34) & 0x80)
+        dismiss = dismiss || (cyc_mod_peek(BUTTON_PRESS + 1) & SELECT) != 0;
+    cyc_mod_poke(CARD_TIMER, dismiss || timer == 1 ? CARD_DISMISSED : timer - 1);
 }
 
 static int advance(uint16_t pc)
@@ -33,17 +77,19 @@ static int advance(uint16_t pc)
     uint8_t area, next;
     if (cyc_mod_prg_offset(pc) != ADVANCE_PRG) return 0;
     area = cyc_mod_peek(AREA);
-    if (dd2_story_next_area(current_route(), area, &next) && next != area + 1)
-        /* The original INC immediately follows. It then loads the destination
-         * using its normal initialization, checkpoints and music. */
-        cyc_mod_poke(AREA, (uint8_t)(next - 1));
+    if (cyc_mod_peek(CARD_TIMER)) cyc_mod_poke(CARD_TIMER, 0);
+    if (dd2_story_next_area(current_profile()->route, area, &next)) {
+        /* The original INC immediately follows and loads the destination. */
+        if (next != area + 1) cyc_mod_poke(AREA, (uint8_t)(next - 1));
+        if (next == DD2_STORY_END) arm_card(next);
+    }
     return 0;
 }
 
 static int difficulty_limit(uint16_t pc)
 {
     if (cyc_mod_prg_offset(pc) != LIMIT_PRG) return 0;
-    const Dd2StoryProfile *profile = dd2_story_for_character(dd2_character_selected(0));
+    const Dd2StoryProfile *profile = current_profile();
     uint8_t difficulty = cyc_mod_peek(DIFFICULTY), last;
     if (!profile || !dd2_story_valid(profile->route) || difficulty > 2) return 0;
     const Dd2StoryProfile *partner = dd2_story_for_character(dd2_character_selected(1));
@@ -68,14 +114,16 @@ static int difficulty_limit(uint16_t pc)
 static int scene_override(uint8_t *scene)
 {
     if (cyc_mod_peek(FLAGS) & PROLOGUE) return 0;
-    return dd2_story_scene(current_route(), cyc_mod_peek(AREA), scene) &&
+    return dd2_story_scene(current_profile()->route, cyc_mod_peek(AREA), scene) &&
            *scene != DD2_SCENE_NATIVE;
 }
 
 static int scene_count(uint16_t pc)
 {
     uint8_t scene;
-    if (cyc_mod_prg_offset(pc) != COUNT_PRG || !scene_override(&scene)) return 0;
+    if (cyc_mod_prg_offset(pc) != COUNT_PRG) return 0;
+    arm_card(cyc_mod_peek(AREA));
+    if (!scene_override(&scene)) return 0;
     CycModRegs regs;
     cyc_mod_regs(&regs);
     /* Area 4 has no native scene. Its zero count makes the dispatcher return. */
@@ -99,6 +147,8 @@ static int scene_index(uint16_t pc)
 
 static void story_hooks(int enabled)
 {
+    story_enabled = enabled != 0;
+    dd2_character_story_start_enabled(story_enabled);
     nes_mod_set_function_hook_enabled(ADVANCE_ID, enabled);
     nes_mod_set_function_hook_enabled(LIMIT_ID, enabled);
     nes_mod_set_function_hook_enabled(COUNT_ID, enabled);
