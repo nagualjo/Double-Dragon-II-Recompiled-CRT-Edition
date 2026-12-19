@@ -40,7 +40,7 @@ Contributions, suggestions and feedback are always welcome!
 - [Request a Feature](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new/choose)
 - [Report a Bug](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues/new/choose)
 - [Browse Existing Issues](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/issues)
-- 
+  
 ### Installation & First Launch
 
 1. Download the latest release from [GitHub Releases](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases) and extract the contents of the archive into a folder of your choice.
