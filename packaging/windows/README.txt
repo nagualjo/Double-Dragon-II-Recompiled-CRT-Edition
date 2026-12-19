@@ -1,6 +1,6 @@
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition v2.2 for Windows x64
+Double Dragon II Recompiled - CRT Edition v2.3 for Windows x64
 
 
 WHAT THIS IS
@@ -40,6 +40,10 @@ QUICK START
    rising for the uppercut. A+B still jumps. Off by default.
    During play, press Escape and choose Mods > Fixed attack buttons > On.
 5. Press PLAY.
+
+Before starting a new game, press Escape > Mods, turn Level select On
+and open Starting mission. Choose with Up/Down and Enter or click a
+mission. Escape returns to the game. Your choice is saved for new games.
 
 If Windows SmartScreen warns about an unknown publisher, click
 "More info", then "Run anyway".
@@ -342,7 +346,7 @@ tienes la misma información en español.
 
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition v2.2 para Windows x64
+Double Dragon II Recompiled - CRT Edition v2.3 para Windows x64
 
 
 QUÉ ES ESTO
@@ -382,6 +386,10 @@ INICIO RÁPIDO
    al levantarte para el uppercut. A+B mantiene el salto. La opción viene
    desactivada y también se puede cambiar en Escape > Mods.
 5. Pulsa PLAY.
+
+Antes de empezar una partida, pulsa Escape > Mods, activa Level select
+y abre Starting mission. Elige con las flechas y Enter o haz clic en una
+misión. Vuelve con Escape. La elección se guarda para partidas nuevas.
 
 Si Windows SmartScreen avisa de un editor desconocido, pulsa
 "Más información" y luego "Ejecutar de todas formas".

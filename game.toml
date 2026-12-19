@@ -10,3 +10,10 @@ id = "dd2.fixed-attacks"
 addr = 0x86FF
 length = 6
 crc32 = 0x2C53EB49
+
+# USA Rev 1, Start confirmed on the player selection screen (PRG 0x1ED7C).
+[[mod_function_hook]]
+id = "dd2.level-select"
+addr = 0xED7C
+length = 8
+crc32 = 0xBFE88625

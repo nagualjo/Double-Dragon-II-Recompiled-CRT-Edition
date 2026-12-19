@@ -47,6 +47,10 @@ QUICK START
    rising for the uppercut. A+B still jumps. Off by default.
 6. Press PLAY.
 
+Before starting a new game, press Escape > Mods, turn Level select On
+and open Starting mission. Choose with Up/Down and Enter or click a
+mission. Escape returns to the game. Your choice is saved for new games.
+
 If the AppImage does not start because FUSE 2 is missing, install it
 (sudo apt install libfuse2 on Ubuntu/Debian) or run:
      ./Double.Dragon.II.CRT-Linux-x86_64.AppImage --appimage-extract-and-run
@@ -411,6 +415,10 @@ INICIO RÁPIDO
    al levantarte para el uppercut. A+B mantiene el salto. La opción viene
    desactivada y también se puede cambiar en Escape > Mods.
 6. Pulsa PLAY.
+
+Antes de empezar una partida, pulsa Escape > Mods, activa Level select
+y abre Starting mission. Elige con las flechas y Enter o haz clic en una
+misión. Vuelve con Escape. La elección se guarda para partidas nuevas.
 
 Si el AppImage no arranca porque falta FUSE 2, instálalo
 (sudo apt install libfuse2 en Ubuntu/Debian) o ejecuta:

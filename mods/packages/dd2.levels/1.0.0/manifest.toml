@@ -1,0 +1,68 @@
+format_version = 1
+id = "dd2.levels"
+version = "1.0.0"
+name = "Double Dragon II Missions"
+author = "WEB PRIME BRASIL"
+description = "Choose a starting mission for local games."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "stock"
+
+[[target]]
+game_id = "double-dragon-2"
+rom_crc32 = "8a640aef"
+
+[[feature]]
+id = "level-select"
+name = "Level select"
+description = "Start a new game on the selected mission. Saves and continues keep their own progress."
+group = "Gameplay"
+default_enabled = false
+
+[[option]]
+feature = "level-select"
+id = "mission"
+label = "Starting mission"
+description = "Choose before pressing Start on the player select screen."
+type = "choice"
+default = "1"
+
+[[option.choice]]
+value = "1"
+label = "1 - Rooftops"
+
+[[option.choice]]
+value = "2"
+label = "2 - Heliport"
+
+[[option.choice]]
+value = "3"
+label = "3 - Chopper"
+
+[[option.choice]]
+value = "4"
+label = "4 - Undersea Base"
+
+[[option.choice]]
+value = "5"
+label = "5 - Forest of Death"
+
+[[option.choice]]
+value = "6"
+label = "6 - Mansion of Terror"
+
+[[option.choice]]
+value = "7"
+label = "7 - Trap Room"
+
+[[option.choice]]
+value = "8"
+label = "8 - Double Illusion"
+
+[[option.choice]]
+value = "9"
+label = "9 - Final Confrontation"
+
+[[plugin]]
+feature = "level-select"
+id = "dd2.level-select"

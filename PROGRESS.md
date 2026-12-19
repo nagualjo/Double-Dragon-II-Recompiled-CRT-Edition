@@ -5,17 +5,57 @@ El historial de migración sigue en `MIGRATION_PROGRESS.md`.
 
 ## Estado de la rama
 
-- Rama de desarrollo `feat/mod-fixed-punch-kick` creada desde `main` en
-  `1834788`. Hito de publicación autorizado para Windows x64 v2.2.
-  La referencia de distribución es la [versión en GitHub](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/v2.2).
-  Consultar la etiqueta y el activo en GitHub para verificar el estado de publicación.
+- Rama de trabajo `feat/mod-fixed-punch-kick`, basada en `main` en
+  `288e6c8`. Entrega Windows x64 [v2.3](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/v2.3)
+  con el selector de niveles.
 - Submódulos sin cambios, `nesrecomp` en `3bf283f` y `recomp-ui` en `93e1bf6`.
 - Preservar los archivos sin seguimiento anteriores `Launcher II.jpg`,
   `Menu Options.jpg`, `double dragon II.jpg` y `release/`.
 - La ROM local `dd2.nes` sigue ignorada y sin cambios. Se comprobó el mismo
   SHA-256 antes y después. Ninguna ROM rastreada ni en el ZIP.
 
-## Producto y decisiones
+## Selector de niveles · entrega local
+
+- Base `288e6c8` en la rama de desarrollo. El selector se prepara para
+  Windows v2.3. El acuerdo es elegir cualquiera de las
+  nueve misiones en ESC → Mods antes de iniciar una partida, conservando las
+  partidas en curso, la carga y la opción de continuar.
+- Implementado en `mods/level_select.c`, `game.toml`, paquete `dd2.levels`,
+  `src/dd2_level_menu.cpp` y CMake. Los dos submódulos siguen intactos.
+  [Uso](README.md#selector-de-niveles) y [diseño y pruebas](docs/level-select.md).
+- Compilación Windows x64 local en Visual Studio 2026 con MSVC 19.52.
+  La entrega v2.3 se construyó en `build-level-select/Release`. El ZIP
+  `build-v23-dist/Double.Dragon.II.CRT-Windows-x64.v2.3.zip` tiene SHA-256
+  `86b77c4c0cfacb1ae891f53128222466a015dc80561c1fc3899a75d8c4b3395e`.
+  Contiene los tres manifiestos, licencias y manual. Excluye ROM, preferencias,
+  diagnósticos y partidas. El ejecutable extraído coincide con la compilación
+  de SHA-256 `6980671d6d8a2e48198ae33a8af8c59a9224a81cb40a3bb9940f18562d7461d2`.
+
+```powershell
+cmake -S . -B build-level-select -G "Visual Studio 18 2026" -A x64 "-DNESRECOMP_GAME_VERSION=v2.3" "-DNESRECOMP_BUILD_REVISION=v2.3" -DNESRECOMP_BUILD_INPUT_PATHS=OFF "-DCMAKE_EXE_LINKER_FLAGS=/PDBALTPATH:%_PDB%"
+cmake --build build-level-select --config Release --target dd2recomp --parallel 6
+```
+
+**Dictamen de autorrevisión · aceptado con observaciones.** Pasaron los tres
+scripts de la guía en la compilación v2.3. Los perfiles nuevo, desactivado con misión 9 y activado
+con misión 1 reprodujeron la referencia de 3.000 fotogramas. Se verificaron
+las nueve áreas, dos jugadores con ataques fijos, carga, Game Over en la 6,
+continuar en la 6 o empezar en la 8 y transición de 2 a 3 con el indicador
+de fin de misión simulado. Se corrigió la primera lista que recortaba la última
+opción y la escala duplicada en pantallas grandes. La prueba de teclado usa
+dos ciclos por pulsación porque el anfitrión descuenta uno antes de leer ESC.
+Pasó dos veces desde un perfil temporal. Evidencia local ignorada en
+`build-level-checks/` (keylist.png, keysel.png, keymission.png y registros
+missions.log y combat.log).
+
+La lista se revisó con el controlador SDL de vídeo simulado. Las nueve opciones
+caben en 769×720 y 1280×960. En 512×480 la lista se desplaza. A 320×300 el
+menú base deja poco espacio y recorta la fila detrás del desplegable.
+No se probaron ratón físico, mando físico, launcher interactivo, juego en
+red, Linux ni CI remota. Si se prepara otra distribución, repetir las pruebas
+sobre el paquete limpio, sin ROM, perfiles, partidas ni diagnósticos.
+
+## Producto y decisiones de v2.2
 
 Port nativo de Double Dragon II para NES USA Rev 1 con NESRecomp y presentación
 CRT para Windows x64. Licencia PolyForm Noncommercial 1.0.0. La capa CRT
@@ -37,9 +77,9 @@ defecto. A da puñetazo y B patada hacia atrás. El juego conserva su elección 
 acciones contextuales y su ventana del uppercut. Un manifiesto aislado no añade
 la función a un ejecutable previo. Se necesita la compilación de esta rama.
 
-## Reproducción del checkpoint
+## Reproducción del checkpoint anterior de v2.2
 
-Desde la raíz, con la ROM local y Visual Studio 2026 Build Tools x64
+Desde la raíz de la revisión `288e6c8`, con la ROM local y Visual Studio 2026 Build Tools x64
 (MSVC 19.52.37029.0 en la prueba).
 
 ```powershell

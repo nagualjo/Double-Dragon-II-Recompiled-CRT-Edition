@@ -2,8 +2,8 @@
 #
 # - "Run workflow" on the Actions tab: test build; the files appear as
 #   artifacts at the bottom of the run's page.
-# - Version tags normally publish both platforms. v2.2 is a Windows-only
-#   release with a separately verified ZIP, published directly on GitHub.
+# - Version tags normally publish both platforms. v2.2 and v2.3 are Windows-only
+#   releases with separately verified ZIPs, published directly on GitHub.
 #
 # The ROM comes from the DD2_ROM_* repository secrets
 # (tools/release/upload-rom-secret.sh). It is needed only to generate the
@@ -13,7 +13,7 @@ name: Release builds
 on:
   workflow_dispatch:
   push:
-    tags: ['v*', '!v2.2']
+    tags: ['v*', '!v2.2', '!v2.3']
 
 permissions:
   contents: read
@@ -62,6 +62,12 @@ jobs:
       - name: Verify stock and fixed attack controls
         run: python tools/test_fixed_attacks.py "build/Release/Double Dragon II CRT.exe"
 
+      - name: Verify starting missions
+        run: python -B tools/test_level_select.py "build/Release/Double Dragon II CRT.exe"
+
+      - name: Verify the mission dropdown in SDL
+        run: python -B tools/test_level_menu.py "build/Release/Double Dragon II CRT.exe"
+
       - name: Package
         shell: bash
         run: |
@@ -71,6 +77,7 @@ jobs:
           cp "build/Release/Double Dragon II CRT.exe" build/Release/*.dll "$out/"
           cp -R build/Release/assets "$out/"
           test -f build/Release/mods/packages/dd2.controls/1.0.0/manifest.toml
+          test -f build/Release/mods/packages/dd2.levels/1.0.0/manifest.toml
           mkdir -p "$out/mods"
           cp -R build/Release/mods/packages "$out/mods/"
           cp packaging/windows/README.txt "$out/"
@@ -159,6 +166,7 @@ jobs:
           strip "$app/usr/bin/dd2recomp"
           cp -R build/assets "$app/usr/bin/"
           test -f build/mods/packages/dd2.controls/1.0.0/manifest.toml
+          test -f build/mods/packages/dd2.levels/1.0.0/manifest.toml
           mkdir -p "$app/usr/bin/mods"
           cp -R build/mods/packages "$app/usr/bin/mods/"
           cp -L "$RUNNER_TEMP/sdl2/lib/libSDL2-2.0.so.0" "$app/usr/lib/"

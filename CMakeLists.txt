@@ -69,19 +69,32 @@ nesrecomp_add_cycle_game(dd2recomp
     REGION       NTSC
     ${dd2_boxart}
     MODS
-    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "mods/fixed_attacks.c"
+    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "mods/fixed_attacks.c" "mods/level_select.c"
     ${dd2_options})
 
-# Stage only the bundled feature, even on manifest-only rebuilds. Never
+# Extend the pinned menu at its two call sites. Keep the renderer-independent
+# model, mod provider and every other consumer on their original functions.
+if(NESRECOMP_CYC_RECOMP_UI_ROOT AND NOT NESRECOMP_HEADLESS)
+    target_sources(dd2recomp PRIVATE src/dd2_level_menu.cpp)
+    set_property(SOURCE "${NESRECOMP_CYC_RECOMP_UI_ROOT}/src/common/backends/imgui/runtime_ui_imgui.cpp"
+        APPEND PROPERTY COMPILE_DEFINITIONS recomp_runtime_ui_page_entry=dd2_draw_entry)
+    set_property(SOURCE "${NESRECOMP_ROOT}/runner/cyc/cyc_ui_menu.c"
+        APPEND PROPERTY COMPILE_DEFINITIONS
+        recomp_runtime_ui_handle_input=dd2_menu_input recomp_runtime_ui_close=dd2_menu_close)
+endif()
+
+# Stage only the bundled features, even on manifest-only rebuilds. Never
 # replace the user's mods/state.toml or third-party packages.
-set(dd2_controls_dir "mods/packages/dd2.controls/1.0.0")
-add_custom_target(dd2_controls_package
-    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:dd2recomp>/${dd2_controls_dir}"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/${dd2_controls_dir}/manifest.toml"
-        "$<TARGET_FILE_DIR:dd2recomp>/${dd2_controls_dir}/manifest.toml"
-    VERBATIM)
-add_dependencies(dd2recomp dd2_controls_package)
+foreach(package IN ITEMS controls levels)
+    set(package_dir "mods/packages/dd2.${package}/1.0.0")
+    add_custom_target(dd2_${package}_package
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:dd2recomp>/${package_dir}"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/${package_dir}/manifest.toml"
+            "$<TARGET_FILE_DIR:dd2recomp>/${package_dir}/manifest.toml"
+        VERBATIM)
+    add_dependencies(dd2recomp dd2_${package}_package)
+endforeach()
 
 # Player-facing Windows name. Keep the CMake target (and its mod staging
 # paths) as dd2recomp; only the produced executable is renamed.

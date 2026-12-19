@@ -6,7 +6,9 @@
 
 [English](#english) | [Español](#español)
 
-**Windows v2.2** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/v2.2/Double.Dragon.II.CRT-Windows-x64.v2.2.zip) · [Fixed attack buttons](#fixed-attack-buttons) · [Cómo activar el MOD](#botones-de-ataque-fijos)
+**Windows v2.3** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/v2.3/Double.Dragon.II.CRT-Windows-x64.v2.3.zip) · [Level select](#level-select) · [Selector de niveles](#selector-de-niveles)
+
+[Architecture / Arquitectura](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons](#fixed-attack-buttons)
 
 ---
 
@@ -200,6 +202,18 @@ You can also choose **Mods → Fixed attack buttons** in the launcher before **P
 Tap **A** while rising after a jump or knockdown for the powerful uppercut. The timing and contextual moves still come from the game. We change how it reads a new attack press while facing left. Your bindings, ROM and saves stay in place.
 
 Keep this build's executable and `mods/packages` together. The manifest selects compiled behavior that older releases lack. The selection is saved in `mods/state.toml`. See our [design and verification notes](docs/fixed-controls.md).
+
+### Level select
+
+Available in Windows v2.3 for local play. The feature starts off.
+
+![Level select showing all nine missions in the Mods menu](assets/images/level-select.png)
+
+1. Before you confirm **1P PLAY** or **2P PLAY**, press **Escape → Mods → Level select → On**.
+2. Open **Starting mission** with **Enter** or **A**. Highlight one of the nine missions with the arrows or D-pad and confirm. You can also click a mission. **Escape** or **Backspace** cancels the open list.
+3. Close the menu with **Escape** and press **Start** on the player selection screen. For example, **5 - Forest of Death** starts in the forest.
+
+The default is **Off**. The choice stays in `mods/state.toml` and applies to new games. Changing it mid-game leaves your current run, saves and continues alone. The game keeps its difficulty rules. Keep the rebuilt executable and `mods/packages` together. See [implementation and tests](docs/level-select.md).
 
 ### Command-line overrides
 
@@ -524,6 +538,16 @@ También puedes elegir **Mods → Fixed attack buttons** en el launcher antes de
 Pulsa **A** justo al levantarte después de un salto o un derribo para ejecutar el uppercut potente. El juego sigue decidiendo el momento válido y los movimientos contextuales. Solo cambiamos la lectura de los ataques nuevos al mirar a la izquierda. Se conservan las asignaciones, la ROM y las partidas guardadas.
 
 Mantén juntos el ejecutable de esta compilación y la carpeta `mods/packages`. El manifiesto selecciona una función que las versiones anteriores no incluyen. La elección se guarda en `mods/state.toml`. Consulta las [notas de diseño y verificación](docs/fixed-controls.md).
+
+### Selector de niveles
+
+Disponible en Windows v2.3 para partidas locales. El MOD viene desactivado.
+
+1. Antes de confirmar **1P PLAY** o **2P PLAY**, pulsa **ESC → Mods → Level select → On**.
+2. Abre **Starting mission** con **Enter** o **A**. Elige una de las nueve misiones con las flechas o la cruceta y confirma. También puedes hacer clic en una misión. **ESC** o **Retroceso** cancelan la lista abierta.
+3. Cierra el menú con **ESC** y pulsa **Start** en la pantalla de selección de jugadores. Por ejemplo, **5 - Forest of Death** empieza en el bosque.
+
+El MOD viene desactivado. La elección se guarda en `mods/state.toml` para las partidas nuevas. Cambiarla durante una partida conserva el nivel actual, las partidas guardadas y la opción de continuar. Se mantienen las reglas de dificultad del juego. Conserva el ejecutable recompilado junto a `mods/packages`. Consulta las [notas de implementación y pruebas](docs/level-select.md).
 
 ### Opciones de línea de comandos
 
