@@ -216,3 +216,14 @@ separar la progresión de las muertes.
    el texto y el orden de las misiones con el autor.
 5. Prueba los finales y la dificultad con controles normales. Registra en
    `PROGRESS.md` la primera divergencia y la forma de reproducirla.
+
+## Investigación de introducciones
+
+El [inventario de pantallas y diseño propuesto](story-intro-research.md)
+explica cómo ampliar las historias con secuencias de imágenes propias.
+
+## Guías narrativas
+
+La [guía Six Paths of Revenge](Personajes%20Especiales/README.md) conecta las
+seis campañas propuestas y la continuidad de Abobo con este sistema. Incluye
+las equivalencias pendientes, los estados de aprobación y los hitos de adaptación.

@@ -1,5 +1,32 @@
 # PROGRESS.md
 
+## H13–H15 · auditoría visual de combate
+
+- H13 corrige las poses de lanzamiento para los seis personajes. Se verifican
+  barra y cuchillo en ambos puestos y sentidos con `tools/test_throw_poses.py`.
+- H14 queda pendiente del agarre y golpe del primer jefe para cada personaje.
+- H15 queda pendiente de las poses de espalda al subir escaleras.
+- [Plan y criterios](docs/combat-visual-audit.md). La revisión visual usa
+  poses nativas y capturas comparativas locales.
+
+## Integración de la biblia narrativa
+
+Las dos fuentes originales se conservan en `docs/Personajes Especiales/`.
+La [guía de trabajo](docs/Personajes%20Especiales/README.md) registra las seis
+campañas, las decisiones de Abobo y las equivalencias pendientes. Se verificaron
+las huellas de las copias. Quedan pendientes las capturas originales y el diseño
+del prototipo visual. No se modificó el ejecutable.
+
+## Investigación · introducciones por personaje
+
+- [Inventario y diseño](docs/story-intro-research.md) identifica nueve pantallas
+  nativas del prólogo, sus tiempos y los límites del sistema H10.
+- `tools/inspect_story_intro.py` reproduce el inventario leyendo únicamente
+  metadatos de la ROM local verificada. No modifica el juego.
+- Pendiente prototipo de secuencias propias, validación visual de las
+  pantallas y pruebas de pausa, carga y controles. No hay cambios jugables en
+  este bloque de investigación.
+
 ## H11 y H12 · correcciones de combate vistas en partida
 
 - **H11.** Con Abobo, la salida del proyectil coincide con una pose nativa

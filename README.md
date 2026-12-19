@@ -267,7 +267,7 @@ an item and retains his appearance when Burnov grabs him. All six fighters
 show alternating poses during the aerial spin kick. Jump and press attack
 near the top of the jump. See the [movement tests](docs/character-select.md)
 and [architecture](docs/architecture.md) for the implementation and limits.
-[Release notes](packaging/RELEASE_NOTES_v2.4.md) · [Architecture](docs/architecture.md) · [Movement tests](docs/character-select.md) · [Story profiles](docs/story-routes.md) · [Research](docs/character-select-research.md)
+[Release notes](packaging/RELEASE_NOTES_v2.4.md) · [Architecture](docs/architecture.md) · [Movement tests](docs/character-select.md) · [Story profiles](docs/story-routes.md) · [Six Paths of Revenge](docs/Personajes%20Especiales/README.md) · [Research](docs/character-select-research.md)
 
 ### Command-line overrides
 
@@ -647,7 +647,7 @@ al soltar un objeto y conserva su aspecto cuando Burnov lo agarra. Los seis
 personajes alternan poses durante la patada giratoria aérea. Salta y pulsa
 ataque cerca del punto más alto. Consulta las [pruebas de movimientos](docs/character-select.md)
 y la [arquitectura](docs/architecture.md).
-[Notas de la versión](packaging/RELEASE_NOTES_v2.4.md#español) · [Arquitectura](docs/architecture.md) · [Pruebas de movimientos](docs/character-select.md) · [Perfiles de historia](docs/story-routes.md) · [Investigación](docs/character-select-research.md)
+[Notas de la versión](packaging/RELEASE_NOTES_v2.4.md#español) · [Arquitectura](docs/architecture.md) · [Pruebas de movimientos](docs/character-select.md) · [Perfiles de historia](docs/story-routes.md) · [Six Paths of Revenge](docs/Personajes%20Especiales/README.md) · [Investigación](docs/character-select-research.md)
 
 ### Opciones de línea de comandos
 

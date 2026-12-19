@@ -410,14 +410,18 @@ static int animation(uint16_t pc)
         unsigned phase = a - 0x1F;
         pose = (phase & 1) ? reach[actor_tag] : 6;
         if (phase >= 2) cyc_mod_poke(0x1B, cyc_mod_peek(0x1B) ^ 0x40);
-    } else if (actor_tag == DD2_CHARACTER_ABOBO && state == 0x5C) {
-        /* The baton uses a separate throw state. Pose $11 is the release
-         * frame for both it and the ordinary projectile branch. */
-        if (a == 0x12) pose = 0x0C;
-        else if (a == 0x11 || a == 0x13) pose = 0x0D;
-        else if (a == 0x14) pose = 0x0F;
-    } else if (actor_tag == DD2_CHARACTER_ABOBO && state == 0x42 && a == 0x11) {
-        pose = 0x0D;
+    } else if (state == 0x5C || state == 0x42) {
+        /* Throws use player-only animation indices. Select complete native
+         * poses for each fighter while leaving the projectile timing intact. */
+        static const uint8_t throws[DD2_CHARACTER_COUNT][3] = {
+            { 0, 0, 0 }, { 0x0E, 0x0D, 0x0C }, { 0x0F, 0x0E, 0x0D },
+            { 0x0E, 0x0D, 0x0C }, { 0x0C, 0x0D, 0x0F },
+            { 0x0C, 0x0D, 0x0F }, { 0x0E, 0x0D, 0x0C }
+        };
+        if (a == 0x10 || a == 0x12) pose = throws[actor_tag][0];
+        else if (a == 0x11 || a == 0x13) pose = throws[actor_tag][1];
+        else if (a == 0x14) pose = throws[actor_tag][2];
+        else if (a >= 0x0C) pose = interaction_pose(actor_tag, state, (uint8_t)a);
     } else if (state != c->punch && state != c->kick && state != c->special && pose >= 0x0C) {
         /* Other player-only moves still need a valid native pose. */
         pose = interaction_pose(actor_tag, state, pose);
