@@ -47,6 +47,30 @@ a starting mission.
 
 ## Design decisions and maintenance
 
+The local [character selector](character-select.md) latches both choices at
+player confirmation, before level selection. The game keeps its two original
+player objects. The adapter selects a fighter's attack states and contact
+tables, tags its sprite slots through OAM reversal and DMA, then draws only
+those slots with graphics and palettes from the player's verified cartridge.
+If an NMI arrives during sprite assembly, DMA repeats the previous complete
+list with its original owners. The interrupted list resumes on return from NMI.
+Save states keep both the visible ranges and the unfinished actor's identity
+and starting slot. [Frame tests](character-select.md)
+cover both player slots, facing directions and mid-build saves.
+
+During a grab or pickup the game hides the linked object's own animation.
+The adapter reads the original player's secondary sprite from PRG bank 03
+and emits it outside the fighter's owned slots. Weapons and restrained
+enemies keep the scene graphics and palette. The fighter uses native poses
+for each phase of the action. The mixed-pair regression compares both
+parts independently.
+
+[Story profiles](story-routes.md) determine mission order, transitions and
+difficulty limits. P1 owns the shared route. Either special fighter unlocks
+all paths. All six profiles currently use the original scenes and story.
+
+### Level select and packaging
+
 - The hook runs at the player confirmation boundary. This lets the original
   game initialize the selected area and preserves its difficulty rules.
 - The dropdown extends the pinned ImGui renderer at the DD2 call sites in
@@ -78,3 +102,70 @@ entrada, la correspondencia entre misiones y áreas y las pruebas. El
 [README](../README.md#selector-de-niveles) contiene los pasos de uso. Tras
 actualizar los submódulos, hay que revisar las llamadas del menú y repetir
 las pruebas de misiones y de interfaz.
+
+## Selector de personajes
+
+El [selector local](character-select.md) captura las dos opciones en `$F47C`
+antes de que el selector de niveles modifique las banderas. Los espacios
+humanos mantienen sus identificadores en `$BF/$C0`. El perfil añade acciones
+y tablas de contacto. La presentación asocia los sprites con cada actor al
+construir la lista OAM, sigue su inversión y conserva la asociación hasta la
+transferencia a vídeo. Cada pieza usa el banco y la paleta de su personaje.
+Tanto el dibujo normal como el suavizado comparten esas funciones.
+
+Los estados guardan la firma, las identidades y los intervalos de sprites
+en `$0436–$0441`. Mientras se construye una lista para personajes especiales,
+`$0442` guarda el bit de actividad y el ID del actor especial en curso.
+`$0443` conserva su posición inicial en bytes. Se limpian al terminar.
+Al cargar se reconstruyen tanto la lista visible como el trabajo pendiente.
+
+Entre `$E7A2` y `$E867` una interrupción de vídeo puede encontrar el dibujo
+a medias. En `$FE59` se conserva temporalmente la página de trabajo
+`$0200–$02FF` y la transferencia DMA repite la última lista completa. La
+inversión en `$D0E2` deja intactos los intervalos pendientes. En `$EC21`
+se repone la página antes de salir de la interrupción. El juego ejecuta
+sus rutinas originales y conserva los tiempos de transferencia. La prueba
+`tools/test_character_frames.py` cubre el guardado dentro de esa construcción.
+
+### Armas y rivales agarrados
+
+La animación de Billy o Jimmy puede contener una orden `$06` que dibuja el
+segundo objeto asociado a `$044A + jugador`. Durante el agarre, la animación
+propia del rival pasa a `$7F`. Al reemplazar el cuerpo se perdía también el
+rival. Algunas tablas de los enemigos solo contienen dos variantes de esa
+orden. Linda podía consultar fuera de la lista al llevar ciertas armas.
+
+En `$E938`, solo para un actor especial, se omite la referencia de la tabla
+del enemigo con el valor nativo `$FF`. `linked_sprite` consulta la orden
+del jugador en el banco PRG 03 del cartucho, aun cuando esté activo el
+banco de Chin. Valida el índice, la longitud de la orden y los punteros.
+`draw_linked_sprite` interpreta los formatos 1 y 2, aplica el volteo y
+el recorte de `$EA7B` y respeta el límite de la lista. Dibuja la segunda
+figura antes o después del cuerpo según su posición en la tabla, siempre
+fuera del intervalo al que se aplica la paleta especial. `interaction_pose`
+elige el gesto del luchador sin intervenir en el cálculo de contacto.
+Se conserva el formato de guardado de H7.
+
+`tools/test_character_pairs.py` contrasta las piezas adicionales con las de
+Billy y Jimmy. La opción `--campaigns` verifica la progresión por eventos
+de cierre simulados, la secuencia final y el reinicio. Los puntos de control
+y las capturas se crean en un perfil temporal.
+
+### Menús
+
+Los tres desplegables comparten la navegación, con un único propietario por lista.
+Las pruebas de menú arrancan con un perfil temporal y el catálogo completo.
+
+## Story routes · rutas de historia
+
+`mods/story_routes.c` valida el orden de las misiones y las decisiones de
+escena por área. `mods/story_profiles.c` asocia cada identificador de personaje
+con una ruta. `mods/story_progression.c` interviene en el avance natural y el
+despacho de escenas. La inicialización de escenarios, música y puntos de control
+permanece en el juego original. El paquete opcional `dd2.story` viene
+desactivado y los perfiles incluidos conservan la historia original.
+
+El selector habilita la integración de rutas automáticamente. Se consulta
+el ID guardado de P1 para la historia compartida y ambos perfiles para
+liberar el recorrido. El [diseño de historias](story-routes.md) recoge los
+límites, las fuentes y los pasos para añadir rutas y escenas propias.

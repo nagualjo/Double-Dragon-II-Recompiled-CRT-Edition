@@ -1,0 +1,24 @@
+format_version = 1
+id = "dd2.story"
+version = "1.0.0"
+name = "Double Dragon II Story Routes"
+author = "WEB PRIME BRASIL"
+description = "Optional local story routes and native scene selection."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "stock"
+
+[[target]]
+game_id = "double-dragon-2"
+rom_crc32 = "8a640aef"
+
+[[feature]]
+id = "story-routes"
+name = "Story routes"
+description = "Use the bundled story route for the active character. The current profiles all use the original story."
+group = "Gameplay"
+default_enabled = false
+
+[[plugin]]
+feature = "story-routes"
+id = "dd2.story"

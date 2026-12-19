@@ -1,9 +1,160 @@
 # PROGRESS.md
 
-Checkpoint del 18 de diciembre de 2026. Consulta `AGENTS.md` antes de editar.
-El historial de migración sigue en `MIGRATION_PROGRESS.md`.
+## Windows v2.4 · selector de personajes · 19 de diciembre de 2026
 
-## Estado de la rama
+La entrega de H8 se integra sobre `9a9bacd` de `main`, conservando las
+mejoras de la portada y la guía bilingüe de controles. El respaldo de
+desarrollo está en `2daf0bd` de `feat/mod-fixed-punch-kick`. Los apartados
+anteriores describen el estado local al cerrar cada hito.
+
+- [Notas e instalación de v2.4](packaging/RELEASE_NOTES_v2.4.md) y
+  [movimientos en español](README.md#selector-de-personajes).
+- [Matriz de validación y comandos](docs/character-select.md).
+  Las pruebas de progresión activan el cierre de las áreas y mantienen
+  las vidas. Queda pendiente jugar las campañas completas sin ayudas.
+- La referencia para retomar el trabajo es la etiqueta `v2.4` y sus
+  submódulos fijados. La ROM USA Rev 1 se obtiene por separado. Los ZIP
+  de respaldo y los perfiles temporales citados en los hitos son locales.
+- Próximo hito de pruebas. Revisar agarres y armas en bordes y plataformas
+  con parejas mixtas, y registrar las desviaciones de contacto antes de
+  ajustar nuevas poses. Los seis personajes comparten todavía la historia
+  original. Mantener las historias alternativas para una fase posterior.
+
+## Hito H8 · armas, agarres y progresión en pareja · 19 de diciembre de 2026
+
+**Aceptado con observaciones.** Compilación local de Windows x64 en
+`feat/mod-fixed-punch-kick` sobre `21afc51`. Se mantienen los respaldos H6 y
+H7. Sin commit, push ni publicación. [Guía y pruebas](docs/character-select.md)
+y [arquitectura](docs/architecture.md).
+
+- **Hallazgo y corrección.** En una acción compartida el juego oculta el
+  segundo objeto y lo dibuja desde la animación del jugador. Al sustituir
+  el cuerpo se podían perder el arma y el rival agarrado. Además, Linda
+  podía quedarse sin ejecutar el lanzamiento al recoger un cuchillo o una
+  granada. `mods/characters.c` y `game.toml` conservan las piezas del segundo
+  objeto desde las tablas de jugador de USA Rev 1, fuera del intervalo de
+  color especial. Las nuevas fases de combate usan poses nativas del
+  luchador. Las paletas del cartucho, las colisiones y el formato de
+  guardado se mantienen.
+- **Control comparativo.** En H7 se reprodujeron 62 diferencias en 64
+  casos de referencias gráficas de Abobo en P1 y los tres fallos de
+  lanzamiento de Linda (objetos `12`, `14`, `16` en hexadecimal). En H8
+  se repitieron esos casos sin diferencias ni fallos.
+- **Comprobado desde el ZIP extraído.** `tools/test_character_pairs.py`
+  pasó 240 secuencias con seis armas y cuatro acciones de agarre,
+  768 comparaciones de la segunda figura, 456 comparaciones del cuerpo
+  con su pose original y 24 recargas durante una acción. La opción
+  `--campaigns` comprobó las 15 áreas, los créditos y el reinicio con
+  Start en seis parejas mixtas. Se simularon los cierres de área y se
+  mantuvieron las vidas. La validación Windows previa al empaquetado
+  incorpora la prueba de parejas sin los recorridos largos.
+- **Regresión.** Se repitieron las 2.104 comparaciones y 32.328 observaciones
+  de H7, las 21 poses de H6 y los 18 ataques. La galería coincide con el
+  README. Pasaron también los controles, los tres menús, niveles, rutas,
+  Continuar y las referencias de 3.000 y 10.500 fotogramas.
+- **Recuperación.** En `build-characters-dist/` están
+  `Double.Dragon.II.CRT-Windows-x64.H8-local.zip`,
+  `H8-personajes-fuentes.zip`, `H8-resultados.json` y `H8-SHA256.txt`.
+  La ROM queda fuera. Verificar los SHA-256 y, si hace falta recuperar
+  el trabajo, superponer las fuentes a una copia limpia de la base
+  indicada con sus submódulos. Para probar el paquete extraído se usó
+  `build-characters-dist/verify-H8/Double Dragon II CRT/Double Dragon II CRT.exe`.
+- **Siguiente paso.** Completar partidas con mandos normales, sin adelantar
+  áreas ni mantener las vidas. Revisar los puntos de contacto en armas y
+  agarres, sobre todo junto a bordes y desniveles. Las piezas se sitúan
+  como en Billy y Jimmy y puede quedar una separación visual con la mano
+  de un personaje de otra talla. Pendiente validar otros sistemas.
+
+## Hito H7 · paletas por movimiento y estabilidad en 2P · 19 de diciembre de 2026
+
+**Aceptado con observaciones.** Windows x64, rama local
+`feat/mod-fixed-punch-kick` sobre `21afc51`. Se conserva H6 íntegro. Sin
+commit, push ni publicación. El selector y los archivos previos siguen en
+el árbol de trabajo. Consultar [guía y pruebas](docs/character-select.md)
+y [arquitectura](docs/architecture.md).
+
+- **Diagnóstico.** Las poses aisladas ya respetaban los colores de NES
+  USA Rev 1. En las rutas de combate de H6 hubo 105 observaciones de
+  cuerpos incompletos o mezclados y 88 sin intervalo visible del jugador.
+  La interrupción de vídeo podía copiar e invertir una lista a medio hacer.
+- **Corrección.** `mods/characters.c` y las firmas de `game.toml` protegen
+  la lista durante la transferencia. Si se agota el tiempo de dibujo se
+  mantiene un refresco la última lista completa y se retoma la siguiente.
+  `$0442–43` identifican el trabajo pendiente al guardar y cargar. Se
+  mantienen los colores originales, incluida la suela azul de Abobo.
+- **Verificación visual.** `tools/test_character_frames.py` comprobó las
+  153 entradas válidas y 373 pares de estado y pose, en P1 y P2 y en
+  ambos sentidos. Pasaron 2.104 comparaciones de piezas, atributos y
+  PNG, 12 controles negativos y 52 fotogramas tras recargar. De los 373
+  pares, 86 reutilizan una pose compatible. La guía detalla las excepciones.
+  Se añadió esta prueba a la validación Windows previa al empaquetado.
+- **Comparación con H6.** Las mismas rutas de mando en ambos ejecutables
+  dieron 32.328 observaciones de jugador en H7 sin cuerpos incompletos ni
+  intervalos ausentes. Los bytes de estado, movimiento, vida e identidad
+  comparados (`$003C–EF` y `$041E–0439`) coincidieron en 19.314 fotogramas
+  de las rutas, incluidos los puntos de partida. Informe local por personaje
+  en `build-characters-dist/H7-comparacion.json`.
+- **Regresión.** Compilación Release y verificación desde el ZIP extraído.
+  Pasaron las 21 comparaciones H6, los 18 ataques, la galería idéntica al
+  README, guardado, Continuar, controles, misiones, menús e historias.
+  Se conservaron las referencias de 3.000 y 10.500 fotogramas. La prueba de
+  historia usa también el ejecutable de prueba separado indicado en H6.
+- **Respaldo.** En `build-characters-dist/` se guardan
+  `Double.Dragon.II.CRT-Windows-x64.H7-local.zip`,
+  `H7-personajes-fuentes.zip`, `H7-cobertura.json`, el informe comparativo
+  y `H7-SHA256.txt`. Sin ROM ni perfiles personales. Para recuperar H7,
+  comprobar los SHA-256 y superponer el ZIP de fuentes a una copia limpia
+  de `21afc51` con sus submódulos. Conservar aparte la ROM privada. El ZIP
+  v2.4-local y las fuentes de H6 se mantienen para volver al hito anterior.
+- **Siguiente paso.** Recorrer las campañas completas con parejas mixtas,
+  incluyendo armas, agarres, transiciones y finales. La verificación cubre
+  todas las entradas gráficas de los seis perfiles y las acciones ensayadas.
+  Quedan pendientes esas partidas completas y otros sistemas operativos.
+
+## Hito H6 · seis personajes y paletas originales · 19 de diciembre de 2026
+
+**Guardado local** en `feat/mod-fixed-punch-kick` sobre `21afc51`. La versión
+publicada v2.3 ya incluye niveles. El nuevo selector queda en el árbol de trabajo,
+sin commit, push ni publicación. Conservar los archivos sin seguimiento del
+usuario. No cambiar los submódulos.
+
+- **Implementado** Seis perfiles, elecciones independientes en Esc → Mods,
+  dificultad inicial extrema, tres acciones por personaje, guardado, Continuar
+  y perfiles de historia. Cualquier personaje especial abre todas las misiones.
+  [Guía técnica](docs/character-select.md) y [rutas](docs/story-routes.md).
+- **Decisión final del usuario** Igualar exactamente al enemigo que aparece en
+  NES USA Rev 1 en los seis casos. Leer colores de la ROM y respetar los grupos
+  de cada pieza. Abobo es Bolo $06, con botas blancas y celestes y suela azul
+  al extender la pierna. Se descartaron las variantes dorada y marrón.
+  La captura válida es `assets/images/character-select.png`. Las imágenes
+  anteriores de investigación pueden mostrar paletas descartadas.
+- **Resuelto** La identidad se borraba en $07F4 al reiniciar el sonido.
+  Ahora se guarda en $0436–39 al confirmar jugadores en $F47C. La rutina
+  $4A de Ninja dependía de la IA. Se reemplazó por el estado finito $47.
+- **Comprobado** Pruebas de Windows x64, dos jugadores, daño y recuperación
+  de 18 ataques, cambios de misión simulados, guardado, límites de dificultad,
+  menú completo, controles y selector de niveles. Trazas de 3000 fotogramas
+  sin selector y 10500 con la ruta de prueba. Las pruebas de color comparan
+  el fotograma completo del enemigo y del jugador en la misma posición.
+- **Cierre H6** El ZIP Windows se extrajo y pasó las pruebas de los seis
+  jugadores, los tres desplegables y 21 comparaciones de poses contra el
+  enemigo original. La captura del paquete coincide byte por byte con el README.
+  Respaldo de cambios locales en `build-characters-dist/H6-personajes-fuentes.zip`.
+  Para recuperar, usar una copia limpia de la base indicada y superponer allí
+  los archivos del respaldo. Mantener el árbol actual para continuar normalmente.
+- **Recuperación** Usar `build-characters/Release/Double Dragon II CRT.exe`.
+  El perfil de pruebas de historia está separado en `build-story/Release/DD2-characters-fixture.exe`.
+  El paquete local y el respaldo del hito están bajo `build-characters-dist/`.
+  La ROM privada y los archivos personales quedan fuera de ambos.
+- **Pendiente** Partidas completas con controles normales y finales. La trama
+  actual es común. El orden intermedio y las escenas nativas se pueden adaptar
+  por perfil. Falta crear diálogos o ilustraciones nuevos cuando se definan
+  las tramas. No se validaron otros sistemas operativos.
+
+Consultar `AGENTS.md` antes de editar. El historial de migración sigue en
+`MIGRATION_PROGRESS.md`.
+
+## Historial de la rama antes del selector de personajes
 
 - Rama de trabajo `feat/mod-fixed-punch-kick`, basada en `main` en
   `288e6c8`. Entrega Windows x64 [v2.3](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/v2.3)

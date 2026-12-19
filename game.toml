@@ -17,3 +17,136 @@ id = "dd2.level-select"
 addr = 0xED7C
 length = 8
 crc32 = 0xBFE88625
+
+# USA Rev 1, natural area advance before the game's INC $0422.
+[[mod_function_hook]]
+id = "dd2.story.advance"
+addr = 0x94E7
+length = 8
+crc32 = 0x9DF6292B
+
+# Native difficulty cutoff compares the current area before advancing.
+[[mod_function_hook]]
+id = "dd2.story.difficulty-limit"
+addr = 0x94D5
+length = 8
+crc32 = 0xBF051223
+
+# Native scene count and scene pointer selection in the fixed bank.
+[[mod_function_hook]]
+id = "dd2.story.scene-count"
+addr = 0xFABB
+length = 8
+crc32 = 0x042F6EC7
+
+[[mod_function_hook]]
+id = "dd2.story.scene-index"
+addr = 0xFB06
+length = 8
+crc32 = 0xF0D7DDC4
+
+# Character selection. Signatures from USA Rev 1.
+[[mod_function_hook]]
+id = "dd2.characters.start"
+addr = 0xF47C
+length = 8
+crc32 = 0xBC686480
+
+[[mod_function_hook]]
+id = "dd2.characters.difficulty1"
+addr = 0xED47
+length = 8
+crc32 = 0x5362BD67
+
+[[mod_function_hook]]
+id = "dd2.characters.difficulty2"
+addr = 0xED68
+length = 8
+crc32 = 0xA823A613
+
+[[mod_function_hook]]
+id = "dd2.characters.state"
+addr = 0x84AF
+length = 8
+crc32 = 0x0F67BD65
+
+# Bank 02. Animation, contact geometry and hit result are separate choices.
+[[mod_function_hook]]
+id = "dd2.characters.strong"
+addr = 0x8F0E
+length = 8
+crc32 = 0x6ABD04C4
+
+[[mod_function_hook]]
+id = "dd2.characters.contact"
+addr = 0xB3FA
+length = 8
+crc32 = 0xCC3BE259
+
+[[mod_function_hook]]
+id = "dd2.characters.impact"
+addr = 0xAE27
+length = 8
+crc32 = 0x054814A5
+
+# The game sometimes reverses all 64 sprite entries before DMA.
+[[mod_function_hook]]
+id = "dd2.characters.reverse"
+addr = 0xD0E2
+length = 8
+crc32 = 0xC17EB99A
+
+[[mod_function_hook]]
+id = "dd2.characters.build"
+addr = 0xE7A2
+length = 8
+crc32 = 0x2D6FE6D3
+
+# End of object assembly and return from the game's NMI handler.
+[[mod_function_hook]]
+id = "dd2.characters.built"
+addr = 0xE867
+length = 8
+crc32 = 0xD0105C35
+
+[[mod_function_hook]]
+id = "dd2.characters.resume"
+addr = 0xEC21
+length = 8
+crc32 = 0x87EA9AFC
+
+[[mod_function_hook]]
+id = "dd2.characters.actor"
+addr = 0xE81B
+length = 8
+crc32 = 0x8887577C
+
+[[mod_function_hook]]
+id = "dd2.characters.animation"
+addr = 0xE847
+length = 8
+crc32 = 0x6F789C5D
+
+[[mod_function_hook]]
+id = "dd2.characters.finish"
+addr = 0xE85F
+length = 8
+crc32 = 0x2F2F2BD8
+
+[[mod_function_hook]]
+id = "dd2.characters.palette"
+addr = 0xE9A3
+length = 8
+crc32 = 0x73A00902
+
+[[mod_function_hook]]
+id = "dd2.characters.link"
+addr = 0xE938
+length = 8
+crc32 = 0xEA981012
+
+[[mod_function_hook]]
+id = "dd2.characters.dma"
+addr = 0xFE59
+length = 8
+crc32 = 0x01DA65EB

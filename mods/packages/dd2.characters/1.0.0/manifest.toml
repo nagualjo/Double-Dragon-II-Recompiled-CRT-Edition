@@ -1,0 +1,96 @@
+format_version = 1
+id = "dd2.characters"
+version = "1.0.0"
+name = "Double Dragon II Characters"
+author = "WEB PRIME BRASIL"
+description = "Local character selection and full mission routes."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "stock"
+
+[[target]]
+game_id = "double-dragon-2"
+rom_crc32 = "8a640aef"
+
+[[feature]]
+id = "character-select"
+name = "Character select"
+description = "Choose a character for each player. New games default to extreme difficulty and special characters can visit every mission."
+group = "Gameplay"
+default_enabled = true
+
+[[option]]
+feature = "character-select"
+id = "player-1"
+label = "Player 1 character"
+description = "Start a new game to apply. Hold Up and press an attack button for the special move."
+type = "choice"
+default = "0"
+
+[[option.choice]]
+value = "0"
+label = "Billy"
+
+[[option.choice]]
+value = "1"
+label = "Linda"
+
+[[option.choice]]
+value = "2"
+label = "Chin Taimei"
+
+[[option.choice]]
+value = "3"
+label = "Ninja Boss"
+
+[[option.choice]]
+value = "4"
+label = "Abobo"
+
+[[option.choice]]
+value = "5"
+label = "Burnov"
+
+[[option.choice]]
+value = "6"
+label = "Right Arm"
+
+[[option]]
+feature = "character-select"
+id = "player-2"
+label = "Player 2 character"
+description = "Applied when starting a new game. Player 2 needs a two-player game."
+type = "choice"
+default = "0"
+
+[[option.choice]]
+value = "0"
+label = "Jimmy"
+
+[[option.choice]]
+value = "1"
+label = "Linda"
+
+[[option.choice]]
+value = "2"
+label = "Chin Taimei"
+
+[[option.choice]]
+value = "3"
+label = "Ninja Boss"
+
+[[option.choice]]
+value = "4"
+label = "Abobo"
+
+[[option.choice]]
+value = "5"
+label = "Burnov"
+
+[[option.choice]]
+value = "6"
+label = "Right Arm"
+
+[[plugin]]
+feature = "character-select"
+id = "dd2.characters"

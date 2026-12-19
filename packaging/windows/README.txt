@@ -1,6 +1,6 @@
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition v2.3 for Windows x64
+Double Dragon II Recompiled - CRT Edition v2.4 for Windows x64
 
 
 WHAT THIS IS
@@ -40,6 +40,25 @@ QUICK START
    rising for the uppercut. A+B still jumps. Off by default.
    During play, press Escape and choose Mods > Fixed attack buttons > On.
 5. Press PLAY.
+
+NEW IN v2.4
+-----------
+Linda, Chin Taimei, Ninja Boss, Abobo, Burnov and Right Arm are playable.
+Each has two regular attacks and a special. In 2P B you can hit your partner.
+Move list and controls
+https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/blob/v2.4/README.md#character-select
+
+Before confirming 1P PLAY or 2P PLAY, open Escape > Mods > Character select.
+Choose Billy or Jimmy or one of the six special fighters for each player.
+Press Enter to confirm or Escape to cancel a choice. Hold Up and press
+one attack button for a special move. A+B still jumps. With Fixed attack
+buttons, A and B select the two regular moves in either direction.
+
+Character select starts enabled. It sets the initial difficulty to extreme.
+A special fighter in either slot opens all missions even at a lower
+difficulty. Both players share the first player's story. All six currently
+follow the original plot. Continue and saved states keep the active pair.
+Disable Character select before a new game for the original defaults.
 
 Before starting a new game, press Escape > Mods, turn Level select On
 and open Starting mission. Choose with Up/Down and Enter or click a
@@ -346,7 +365,7 @@ tienes la misma información en español.
 
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition v2.3 para Windows x64
+Double Dragon II Recompiled - CRT Edition para Windows x64
 
 
 QUÉ ES ESTO
@@ -386,6 +405,26 @@ INICIO RÁPIDO
    al levantarte para el uppercut. A+B mantiene el salto. La opción viene
    desactivada y también se puede cambiar en Escape > Mods.
 5. Pulsa PLAY.
+
+NOVEDADES DE v2.4
+-----------------
+Puedes elegir a Linda, Chin Taimei, Ninja Boss, Abobo, Burnov y Right Arm.
+Cada uno tiene dos ataques normales y un especial. En 2P B puedes golpear
+a tu compañero. Consulta la lista de movimientos y los controles en
+https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/blob/v2.4/README.md#selector-de-personajes
+
+Antes de confirmar 1P PLAY o 2P PLAY, abre Escape > Mods > Character select.
+Elige a Billy o Jimmy o a uno de los seis personajes especiales para cada
+jugador. Enter confirma y Escape cancela. Pulsa Arriba y un solo ataque
+para el movimiento especial. A+B salta. Con Fixed attack buttons, A y B
+mantienen su ataque al girar.
+
+Character select viene activado y fija la dificultad inicial en extrema.
+Un personaje especial en cualquiera de los dos puestos abre todas las
+misiones incluso al bajar la dificultad. La historia compartida depende
+del jugador 1. Los seis siguen por ahora la trama original. Continuar y
+las partidas guardadas conservan la pareja. Desactiva el selector antes
+de empezar para recuperar los ajustes originales.
 
 Antes de empezar una partida, pulsa Escape > Mods, activa Level select
 y abre Starting mission. Elige con las flechas y Enter o haz clic en una

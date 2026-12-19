@@ -1,6 +1,6 @@
 // Presentation adapter for the pinned recomp-ui runtime. Its stock choice
-// rows cycle immediately, even on Enter. Here only the DD2 mission row
-// expands, and committing still goes through the host's regular mod setter.
+// rows cycle immediately, even on Enter. Here the DD2 selection rows
+// expand, and committing still goes through the host's regular mod setter.
 #include "recomp_runtime_ui_internal.h"
 #include "imgui.h"
 
@@ -12,15 +12,18 @@ namespace {
 struct Dropdown {
     int cursor;
     bool open, request_open, scroll;
+    size_t owner;
 };
 Dropdown list{};
 
-bool mission_row(const RecompRuntimeUiItem *item)
+bool selection_row(const RecompRuntimeUiItem *item)
 {
     // Runtime keys are assigned by catalog order (cyc.mod.N).
     return item && item->type == RECOMP_RUNTIME_UI_CHOICE && item->key &&
            std::strncmp(item->key, "cyc.mod.", 8) == 0 && item->label &&
-           std::strcmp(item->label, "Starting mission") == 0 &&
+           (std::strcmp(item->label, "Starting mission") == 0 ||
+            std::strcmp(item->label, "Player 1 character") == 0 ||
+            std::strcmp(item->label, "Player 2 character") == 0) &&
            item->choices && item->choice_count && !item->choice_values;
 }
 
@@ -33,7 +36,7 @@ void commit(RecompRuntimeUi *ui, const RecompRuntimeUiItem *item, int index)
     list = {};
 }
 
-void draw_missions(RecompRuntimeUi *ui, const RecompRuntimeUiItem *item, size_t row)
+void draw_selection(RecompRuntimeUi *ui, const RecompRuntimeUiItem *item, size_t row)
 {
     int value = 0;
     const bool enabled = recomp_runtime_ui_item_enabled(ui, item) &&
@@ -54,7 +57,8 @@ void draw_missions(RecompRuntimeUi *ui, const RecompRuntimeUiItem *item, size_t 
     char compact[24];
     std::snprintf(compact, sizeof compact, "Mission %d", current + 1);
     const char *label = item->choices[current];
-    if (ImGui::CalcTextSize(label).x + 2.5f * em > field) label = compact;
+    if (ImGui::CalcTextSize(label).x + 2.5f * em > field &&
+        std::strcmp(item->label, "Starting mission") == 0) label = compact;
     const bool clicked = ImGui::Button(label, ImVec2(field, height));
     if (focused) ImGui::PopStyleColor();
     ImGui::PopStyleVar();
@@ -70,12 +74,12 @@ void draw_missions(RecompRuntimeUi *ui, const RecompRuntimeUiItem *item, size_t 
     ImGui::Unindent(em);
     ImGui::EndDisabled();
 
-    if (enabled && (clicked || list.request_open)) {
-        list = {current, true, false, true};
-        ImGui::OpenPopup("missions");
+    if (enabled && (clicked || (list.request_open && list.owner == row))) {
+        list = {current, true, false, true, row};
+        ImGui::OpenPopup("selection");
     }
-    if (!ImGui::IsPopupOpen("missions")) {
-        list = {};
+    if (!ImGui::IsPopupOpen("selection")) {
+        if (list.owner == row) list = {};
         ImGui::PopID();
         return;
     }
@@ -100,7 +104,7 @@ void draw_missions(RecompRuntimeUi *ui, const RecompRuntimeUiItem *item, size_t 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {em * 0.75f, em * 0.5f});
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {style.ItemSpacing.x, gap});
     ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, {0.0f, 0.5f});
-    if (ImGui::BeginPopup("missions", ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoNavInputs)) {
+    if (ImGui::BeginPopup("selection", ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoNavInputs)) {
         if (!list.open || !enabled) ImGui::CloseCurrentPopup();
         else {
             for (int i = 0; i < int(item->choice_count); ++i) {
@@ -132,8 +136,8 @@ extern "C" const RecompRuntimeUiItem *dd2_draw_entry(
     const RecompRuntimeUi *ui, size_t row, char *folder, size_t capacity)
 {
     const auto *item = recomp_runtime_ui_page_entry(ui, row, folder, capacity);
-    if (!mission_row(item)) return item;
-    draw_missions(const_cast<RecompRuntimeUi *>(ui), item, row);
+    if (!selection_row(item)) return item;
+    draw_selection(const_cast<RecompRuntimeUi *>(ui), item, row);
     return nullptr;
 }
 
@@ -142,8 +146,8 @@ extern "C" int dd2_menu_input(RecompRuntimeUi *ui, RecompRuntimeUiInput input, i
 {
     const auto *item = ui && ui->open && ui->in_section
         ? recomp_runtime_ui_page_entry(ui, ui->row_index, nullptr, 0) : nullptr;
-    if (pressed && mission_row(item) && recomp_runtime_ui_item_enabled(ui, item)) {
-        if (list.open) {
+    if (pressed && selection_row(item) && recomp_runtime_ui_item_enabled(ui, item)) {
+        if (list.open && list.owner == ui->row_index) {
             const int count = int(item->choice_count);
             if (input == RECOMP_RUNTIME_UI_INPUT_UP || input == RECOMP_RUNTIME_UI_INPUT_LEFT) {
                 list.cursor = (list.cursor + count - 1) % count;
@@ -157,7 +161,7 @@ extern "C" int dd2_menu_input(RecompRuntimeUi *ui, RecompRuntimeUiInput input, i
             return 1;
         }
         if (input == RECOMP_RUNTIME_UI_INPUT_ACCEPT) {
-            if (!repeat) list.request_open = true;
+            if (!repeat) list = {0, false, true, false, ui->row_index};
             return 1;
         }
     }

@@ -8,7 +8,9 @@
 
 ---
 
-**Windows v2.3** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/v2.3/Double.Dragon.II.CRT-Windows-x64.v2.3.zip) · [Level select](#level-select) · [Selector de niveles](#selector-de-niveles)
+**Windows v2.4** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/v2.4/Double.Dragon.II.CRT-Windows-x64.v2.4.zip) · [Release notes / Novedades](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/v2.4)
+
+[Character select](#character-select) · [Selector de personajes](#selector-de-personajes) · [Level select](#level-select) · [Selector de niveles](#selector-de-niveles)
 
 [Architecture / Arquitectura](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons](#fixed-attack-buttons)
 
@@ -216,7 +218,7 @@ Keep this build's executable and `mods/packages` together. The manifest selects 
 
 ### Level select
 
-Available in Windows v2.3 for local play. The feature starts off.
+Available since Windows v2.3 for local play. The feature starts off.
 
 ![Level select showing all nine missions in the Mods menu](assets/images/level-select.png)
 
@@ -225,6 +227,42 @@ Available in Windows v2.3 for local play. The feature starts off.
 3. Close the menu with **Escape** and press **Start** on the player selection screen. For example, **5 - Forest of Death** starts in the forest.
 
 The default is **Off**. The choice stays in `mods/state.toml` and applies to new games. Changing it mid-game leaves your current run, saves and continues alone. The game keeps its difficulty rules. Keep the rebuilt executable and `mods/packages` together. See [implementation and tests](docs/level-select.md).
+
+### Character select
+
+![Linda, Chin Taimei, Ninja Boss, Abobo, Burnov and Right Arm](assets/images/character-select.png)
+
+**New in Windows v2.4.** Play solo or pick a pair for local co-op. Both
+players may choose the same fighter.
+
+1. Before confirming **1P PLAY** or **2P PLAY**, open **Esc → Mods → Character select**.
+2. Open **Player 1 character** or **Player 2 character**. Choose a fighter and press **Enter** to save or **Esc** to cancel.
+3. Return to the title screen and start a new game. **Continue** and saved games retain the pair already in play.
+
+Hold **Up + one attack button** for the special. **A+B** jumps. With
+**Fixed attack buttons** enabled, **A** always uses the first attack and
+**B** the second. Otherwise, the buttons follow the direction you face.
+
+| Fighter | First attack | Second attack | Special |
+|---|---|---|---|
+| Linda | Punch | Kick | Elbow |
+| Chin Taimei | Weapon strike | Low kick | Flip across lanes |
+| Ninja Boss | Punch | Kick | Dash strike |
+| Abobo | Punch | Advancing kick | Heavy punch |
+| Burnov | Punch | Heavy punch | Shoulder charge |
+| Right Arm | Punch | Follow-up strike | Shoulder charge |
+
+**Difficulty and story.** The selector starts enabled with Billy and Jimmy
+and sets the initial difficulty to extreme. Disable it before starting to
+restore the original defaults. A special fighter in either slot opens all
+nine missions at any difficulty. All six follow the original story.
+
+**Two-player combat.** The six fighters can pick up weapons and grab
+stunned opponents. In **2P B**, attacks can hurt your partner. The game
+keeps the original colours of each fighter, held item and opponent.
+Some moves use an adapted pose, so hand placement can vary.
+
+[Release notes](packaging/RELEASE_NOTES_v2.4.md) · [Architecture](docs/architecture.md) · [Movement tests](docs/character-select.md) · [Story profiles](docs/story-routes.md) · [Research](docs/character-select-research.md)
 
 ### Command-line overrides
 
@@ -555,13 +593,51 @@ Mantén juntos el ejecutable de esta compilación y la carpeta `mods/packages`. 
 
 ### Selector de niveles
 
-Disponible en Windows v2.3 para partidas locales. El MOD viene desactivado.
+Disponible desde Windows v2.3 para partidas locales. El MOD viene desactivado.
 
 1. Antes de confirmar **1P PLAY** o **2P PLAY**, pulsa **ESC → Mods → Level select → On**.
 2. Abre **Starting mission** con **Enter** o **A**. Elige una de las nueve misiones con las flechas o la cruceta y confirma. También puedes hacer clic en una misión. **ESC** o **Retroceso** cancelan la lista abierta.
 3. Cierra el menú con **ESC** y pulsa **Start** en la pantalla de selección de jugadores. Por ejemplo, **5 - Forest of Death** empieza en el bosque.
 
 El MOD viene desactivado. La elección se guarda en `mods/state.toml` para las partidas nuevas. Cambiarla durante una partida conserva el nivel actual, las partidas guardadas y la opción de continuar. Se mantienen las reglas de dificultad del juego. Conserva el ejecutable recompilado junto a `mods/packages`. Consulta las [notas de implementación y pruebas](docs/level-select.md).
+
+### Selector de personajes
+
+![Linda, Chin Taimei, Ninja Boss, Abobo, Burnov y Right Arm](assets/images/character-select.png)
+
+**Novedad de Windows v2.4.** Juega en solitario o elige una pareja para
+el cooperativo local. Los dos jugadores pueden usar al mismo personaje.
+
+1. Antes de confirmar **1P PLAY** o **2P PLAY**, abre **Esc → Mods → Character select**.
+2. Abre **Player 1 character** o **Player 2 character**. Elige un personaje y pulsa **Enter** para guardar o **Esc** para cancelar.
+3. Vuelve al título e inicia una partida nueva. **Continuar** y las partidas guardadas mantienen la pareja que ya estaba jugando.
+
+Mantén **Arriba + un botón de ataque** para el especial. **A+B** salta.
+Con **Fixed attack buttons** activado, **A** siempre ejecuta el primer
+ataque y **B** el segundo. Con la opción desactivada, los botones cambian
+según la dirección en la que miras.
+
+| Personaje | Primer ataque | Segundo ataque | Especial |
+|---|---|---|---|
+| Linda | Puñetazo | Patada | Codazo |
+| Chin Taimei | Golpe con arma | Patada baja | Voltereta con cambio de línea |
+| Ninja Boss | Puñetazo | Patada | Golpe en avance |
+| Abobo | Puñetazo | Patada en avance | Puñetazo fuerte |
+| Burnov | Puñetazo | Puñetazo fuerte | Embestida |
+| Right Arm | Puñetazo | Segundo golpe | Embestida |
+
+**Dificultad e historia.** El selector viene activo con Billy y Jimmy y
+dificultad inicial extrema. Desactívalo antes de empezar para recuperar
+los ajustes originales. Un personaje especial en cualquiera de los dos
+puestos abre las nueve misiones en cualquier dificultad. Los seis
+comparten la trama original.
+
+**Combate en pareja.** Los seis pueden recoger armas y agarrar a rivales
+aturdidos. En **2P B** puedes dañar a tu compañero. Se conservan los colores
+originales del luchador, del objeto y del rival. Algunas acciones usan
+poses adaptadas y la posición de la mano puede variar.
+
+[Notas de la versión](packaging/RELEASE_NOTES_v2.4.md#español) · [Arquitectura](docs/architecture.md) · [Pruebas de movimientos](docs/character-select.md) · [Perfiles de historia](docs/story-routes.md) · [Investigación](docs/character-select-research.md)
 
 ### Opciones de línea de comandos
 

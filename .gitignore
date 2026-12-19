@@ -12,3 +12,4 @@ capture.txt
 !packaging/**/*.png
 !assets/images/fixed-attack-buttons.png
 !assets/images/level-select.png
+!assets/images/character-select.png

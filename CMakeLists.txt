@@ -22,7 +22,7 @@ if(NOT EXISTS "${NESRECOMP_ROOT}/runner/cyc/project.cmake")
 endif()
 
 # Release/version identity shown in diagnostics and the launcher.
-set(NESRECOMP_GAME_VERSION "v2.2" CACHE STRING "Game release version")
+set(NESRECOMP_GAME_VERSION "v2.4" CACHE STRING "Game release version")
 option(NESRECOMP_STARTUP_DIAGNOSTICS "Record startup logs and Windows crash dumps" ON)
 
 set(DD2_ROM "${CMAKE_CURRENT_SOURCE_DIR}/dd2.nes" CACHE FILEPATH "Double Dragon II (USA) (Rev 1) ROM")
@@ -44,6 +44,11 @@ set(dd2_options "")
 if(NESRECOMP_HEADLESS)
     list(APPEND dd2_options HEADLESS)
 endif()
+
+# Profiles are game-owned source. A separate file can be supplied for tests
+# or a locally authored story without changing the runtime integration.
+set(DD2_STORY_PROFILES "${CMAKE_CURRENT_SOURCE_DIR}/mods/story_profiles.c" CACHE FILEPATH
+    "DD2 story profile definitions")
 
 # Relative paths are relative to this directory. seeds.txt lists ROM code
 # addresses the recompiler should compile (no game data). capture.txt (code
@@ -70,7 +75,12 @@ nesrecomp_add_cycle_game(dd2recomp
     ${dd2_boxart}
     MODS
     HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "mods/fixed_attacks.c" "mods/level_select.c"
+                 "mods/story_routes.c" "mods/story_progression.c" "mods/characters.c" "${DD2_STORY_PROFILES}"
     ${dd2_options})
+
+# Standalone route validation does not need a ROM at runtime.
+add_executable(dd2_story_tests EXCLUDE_FROM_ALL
+    tools/story_routes_test.c mods/story_routes.c mods/story_profiles.c)
 
 # Extend the pinned menu at its two call sites. Keep the renderer-independent
 # model, mod provider and every other consumer on their original functions.
@@ -85,7 +95,7 @@ endif()
 
 # Stage only the bundled features, even on manifest-only rebuilds. Never
 # replace the user's mods/state.toml or third-party packages.
-foreach(package IN ITEMS controls levels)
+foreach(package IN ITEMS controls levels story characters)
     set(package_dir "mods/packages/dd2.${package}/1.0.0")
     add_custom_target(dd2_${package}_package
         COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:dd2recomp>/${package_dir}"

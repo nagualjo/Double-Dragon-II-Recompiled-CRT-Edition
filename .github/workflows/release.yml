@@ -2,7 +2,7 @@
 #
 # - "Run workflow" on the Actions tab: test build; the files appear as
 #   artifacts at the bottom of the run's page.
-# - Version tags normally publish both platforms. v2.2 and v2.3 are Windows-only
+# - Version tags normally publish both platforms. v2.2 through v2.4 are Windows-only
 #   releases with separately verified ZIPs, published directly on GitHub.
 #
 # The ROM comes from the DD2_ROM_* repository secrets
@@ -13,7 +13,7 @@ name: Release builds
 on:
   workflow_dispatch:
   push:
-    tags: ['v*', '!v2.2', '!v2.3']
+    tags: ['v*', '!v2.2', '!v2.3', '!v2.4']
 
 permissions:
   contents: read
@@ -68,6 +68,18 @@ jobs:
       - name: Verify the mission dropdown in SDL
         run: python -B tools/test_level_menu.py "build/Release/Double Dragon II CRT.exe"
 
+      - name: Verify character selection and story routes
+        shell: bash
+        run: |
+          cmake --build build --config Release --target dd2_story_tests
+          build/Release/dd2_story_tests.exe
+          python -B tools/test_characters.py "build/Release/Double Dragon II CRT.exe"
+          python -B tools/test_character_palettes.py "build/Release/Double Dragon II CRT.exe"
+          python -B tools/test_character_frames.py "build/Release/Double Dragon II CRT.exe"
+          python -B tools/test_character_pairs.py "build/Release/Double Dragon II CRT.exe"
+          python -B tools/test_character_menu.py "build/Release/Double Dragon II CRT.exe"
+          python -B tools/test_story_menu.py "build/Release/Double Dragon II CRT.exe"
+
       - name: Package
         shell: bash
         run: |
@@ -78,6 +90,8 @@ jobs:
           cp -R build/Release/assets "$out/"
           test -f build/Release/mods/packages/dd2.controls/1.0.0/manifest.toml
           test -f build/Release/mods/packages/dd2.levels/1.0.0/manifest.toml
+          test -f build/Release/mods/packages/dd2.characters/1.0.0/manifest.toml
+          test -f build/Release/mods/packages/dd2.story/1.0.0/manifest.toml
           mkdir -p "$out/mods"
           cp -R build/Release/mods/packages "$out/mods/"
           cp packaging/windows/README.txt "$out/"
@@ -167,6 +181,8 @@ jobs:
           cp -R build/assets "$app/usr/bin/"
           test -f build/mods/packages/dd2.controls/1.0.0/manifest.toml
           test -f build/mods/packages/dd2.levels/1.0.0/manifest.toml
+          test -f build/mods/packages/dd2.characters/1.0.0/manifest.toml
+          test -f build/mods/packages/dd2.story/1.0.0/manifest.toml
           mkdir -p "$app/usr/bin/mods"
           cp -R build/mods/packages "$app/usr/bin/mods/"
           cp -L "$RUNNER_TEMP/sdl2/lib/libSDL2-2.0.so.0" "$app/usr/lib/"

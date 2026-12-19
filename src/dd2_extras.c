@@ -48,6 +48,7 @@
 #include "cyc_core.h"
 #include "cyc_render.h"
 #include "dd2_smooth.h"
+#include "../mods/characters.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -208,11 +209,11 @@ static void oam_direction(void)
     else s_oam_backwards = !s_oam_backwards;
 }
 
-/* Every sprite of rows [y0, y1), no 8-per-line limit, read in the order of
- * the backward lists on every frame (the forward order puts Billy's dark
- * outline sprites over his skin): s_layer gets the colour of the top opaque sprite
+/* With the NES sprite limit, use the first eight slots on each scanline.
+ * Otherwise use the backward order, keeping Billy's outlines behind his skin.
+ * s_layer gets the colour of the top opaque sprite
  * pixel and s_layer_at 1 (in front of the background) or 2 (behind it). */
-static void sprite_layer_all(int y0, int y1)
+static void sprite_layer_all(int y0, int y1, bool limited)
 {
     memset(s_layer_at + y0 * NES_W, 0, (size_t)(y1 - y0) * NES_W);
     const uint8_t *oam = cyc_render_oam();
@@ -224,17 +225,19 @@ static void sprite_layer_all(int y0, int y1)
         uint16_t table = cyc_render_line_sprite_table(py);
         uint8_t *at = s_layer_at + py * NES_W;
         uint32_t *col = s_layer + py * NES_W;
+        int found = 0;
         for (int k = 0; k < 64; ++k) {
-            int slot = s_oam_backwards ? k : 63 - k;   /* the backward list's order */
+            int slot = limited ? k : (s_oam_backwards ? k : 63 - k);
             const uint8_t *o = oam + slot * 4;
             int top = o[0] + 1, r = py - top;
             if (o[0] >= 0xEF || r < 0 || r >= rows) continue;
+            if (limited && found++ >= 8) break;
             unsigned attr = o[2];
             int row = (attr & 0x80) ? rows - 1 - r : r;
             uint16_t pattern = tall ? (uint16_t)(((o[1] & 1) ? 0x1000 : 0) + (o[1] & 0xFE) * 16 + (row >= 8 ? 16 : 0))
                                     : (uint16_t)(table + o[1] * 16);
-            uint8_t lo = cyc_render_chr((uint16_t)(pattern + (row & 7)));
-            uint8_t hi = cyc_render_chr((uint16_t)(pattern + (row & 7) + 8));
+            uint8_t lo = dd2_character_sprite_byte(slot, (uint16_t)(pattern + (row & 7)));
+            uint8_t hi = dd2_character_sprite_byte(slot, (uint16_t)(pattern + (row & 7) + 8));
             for (int c = 0; c < 8; ++c) {
                 int px = o[3] + c;
                 if (px >= NES_W) break;
@@ -243,7 +246,7 @@ static void sprite_layer_all(int y0, int y1)
                 int v = ((lo >> bit) & 1) | (((hi >> bit) & 1) << 1);
                 if (!v) continue;
                 at[px] = (attr & 0x20) ? 2 : 1;
-                col[px] = cyc_render_color(16 + (attr & 3) * 4 + v);
+                col[px] = dd2_character_color(slot, attr & 3, v);
             }
         }
     }
@@ -263,7 +266,7 @@ static double s_phase;            /* fraction of a frame since the machine frame
  * game drew it. Sprites move with the smoothed camera, so standing ones stay
  * put on the floor. */
 enum { CS_PERIOD = 2, CS_REACH = 12, CS_MAX_GLIDE = 8, CS_MAX_SPRITES = 60 };
-typedef struct { int y, tile, attr, x, ch; } CsSprite;
+typedef struct { int y, tile, attr, x, ch, slot; } CsSprite;
 typedef struct { double gx, gy; int t; bool ok; int from; } CsChar;   /* from: matched previous character, -1 */
 static CsSprite s_cs[64], s_cs_prev[64];
 static CsChar   s_cc[64], s_cc_prev[64];
@@ -296,7 +299,7 @@ static void char_frame(bool on, int dx, int dy)
         int slot = s_oam_backwards ? 63 - k : k;
         const uint8_t *o = oam + slot * 4;
         if (o[0] >= 0xEF) continue;
-        s_cs[s_cs_n++] = (CsSprite){ o[0], o[1], o[2], o[3], 0 };
+        s_cs[s_cs_n++] = (CsSprite){ o[0], o[1], o[2], o[3], 0, slot };
     }
     if (s_cs_n == 0 || s_cs_n >= CS_MAX_SPRITES) { s_cs_n = 0; return; }   /* menus, title */
     s_cs_valid = true;
@@ -398,14 +401,14 @@ static void char_draw(uint32_t *out, const uint8_t *op, int ow, int oh, int k, C
             int row = (attr & 0x80) ? rows - 1 - r : r;
             uint16_t pattern = tall ? (uint16_t)(((sp->tile & 1) ? 0x1000 : 0) + (sp->tile & 0xFE) * 16 + (row >= 8 ? 16 : 0))
                                     : (uint16_t)(table + sp->tile * 16);
-            uint8_t lo = cyc_render_chr((uint16_t)(pattern + (row & 7)));
-            uint8_t hi = cyc_render_chr((uint16_t)(pattern + (row & 7) + 8));
+            uint8_t lo = dd2_character_sprite_byte((unsigned)sp->slot, (uint16_t)(pattern + (row & 7)));
+            uint8_t hi = dd2_character_sprite_byte((unsigned)sp->slot, (uint16_t)(pattern + (row & 7) + 8));
             if (!(lo | hi)) continue;
             for (int cc = 0; cc < 8; ++cc) {
                 int bit = (attr & 0x40) ? cc : 7 - cc;
                 int v = ((lo >> bit) & 1) | (((hi >> bit) & 1) << 1);
                 if (!v) continue;
-                uint32_t colour = cyc_render_color(16 + (int)(attr & 3) * 4 + v);
+                uint32_t colour = dd2_character_color((unsigned)sp->slot, attr & 3, v);
                 for (int yy = y0 + r * k; yy < y0 + (r + 1) * k; ++yy) {
                     if (yy < yclip0 || yy >= yclip1) continue;
                     for (int xx = x0 + cc * k; xx < x0 + (cc + 1) * k; ++xx) {
@@ -439,7 +442,10 @@ static void prepare(const uint32_t *native)
     s_have_layers = s_top >= 0 && s_hud - s_top >= 8 && cyc_render_background(s_bg);
     if (!s_have_layers) return;
     int last = s_hud - 2;
-    if (s_unlimit) { sprite_layer_all(s_top, last + 1); return; }
+    if (s_unlimit || dd2_character_has_sprites()) {
+        sprite_layer_all(s_top, last + 1, !s_unlimit);
+        return;
+    }
     sprite_layers(s_top, last + 1, false);
     for (int y = s_top; y <= last; ++y)
         for (int x = 0; x < NES_W; ++x) {
@@ -456,9 +462,47 @@ static uint8_t s_big_op[NES_W * SCALE_MAX * NES_H * SCALE_MAX];
 static uint32_t s_big[NES_W * SCALE_MAX * NES_H * SCALE_MAX];
 static int s_col_native[NES_W * SCALE_MAX], s_col_bg[NES_W * SCALE_MAX], s_col_moved[NES_W * SCALE_MAX];
 
+/* Optional in-engine visual regression for the six player palettes. The
+ * scripted run holds each P1 identity for several frames on the first street.
+ * Wait for the sprite pipeline to settle before drawing each column. */
+enum { PANEL_W = 56, PANEL_H = 75, ROSTER_W = PANEL_W * (DD2_CHARACTER_COUNT - 1) };
+_Static_assert(ROSTER_W * PANEL_H <= NES_W * NES_H, "Gallery must fit the presentation buffer");
+static bool s_roster;
+static unsigned s_roster_seen, s_roster_id, s_roster_ticks;
+static uint32_t s_roster_pixels[ROSTER_W * PANEL_H];
+
+static void roster_frame(void)
+{
+    unsigned id = dd2_character_selected(0);
+    if (id != s_roster_id) {
+        s_roster_id = id;
+        s_roster_ticks = 0;
+    }
+    if (!id || (s_roster_seen & (1u << id)) || ++s_roster_ticks < 7 ||
+        !dd2_character_has_sprites() || s_top < 0 || !cyc_render_background(s_bg)) return;
+    sprite_layer_all(102, 102 + PANEL_H, false);
+    const uint8_t *opaque = cyc_frame_bg_opaque();
+    for (int y = 0; y < PANEL_H; ++y) {
+        for (int x = 0; x < PANEL_W; ++x) {
+            int i = (102 + y) * NES_W + 20 + x;
+            bool sprite = s_layer_at[i] == 1 || (s_layer_at[i] == 2 && !opaque[i]);
+            s_roster_pixels[y * ROSTER_W + (id - 1) * PANEL_W + x] = sprite ? s_layer[i] : s_bg[i];
+        }
+    }
+    s_roster_seen |= 1u << id;
+}
+
 static const uint32_t *present(void *ctx, int *width, int *height)
 {
     (void)ctx;
+    if (s_roster && s_roster_seen == (1u << DD2_CHARACTER_COUNT) - 2u) {
+        *width = ROSTER_W * s_scale;
+        *height = PANEL_H * s_scale;
+        for (int y = 0; y < *height; ++y)
+            for (int x = 0; x < *width; ++x)
+                s_big[y * (*width) + x] = s_roster_pixels[y / s_scale * ROSTER_W + x / s_scale];
+        return s_big;
+    }
     int w, h;
     const uint32_t *native = cyc_render_present(&w, &h);
     if (!native || w != NES_W || h != NES_H) return NULL;              /* a wider/HD picture: leave it */
@@ -478,7 +522,7 @@ static const uint32_t *present(void *ctx, int *width, int *height)
     int kx = (int)lround(fx * k), ky = (int)lround(fy * k);
     bool fix = s_split && s_hud_steady >= s_hud;
     bool glide = s_charsmooth && s_cs_valid && s_have_layers;
-    bool layers = s_have_layers && (kx || ky || fix || s_unlimit || glide);
+    bool layers = s_have_layers && (kx || ky || fix || s_unlimit || glide || dd2_character_has_sprites());
     if (!layers && k == 1 && !c.top && !c.bottom && !c.left && !c.right) return NULL;   /* host default */
 
     int ow = (NES_W - c.left - c.right) * k, oh = (NES_H - c.top - c.bottom) * k;
@@ -602,6 +646,7 @@ static void power_on(void *ctx)
 {
     (void)ctx;
     s_frame = 0;
+    s_roster_seen = s_roster_id = s_roster_ticks = 0;
     restart();
     if (s_log) { fprintf(s_log, "# power on\n"); fflush(s_log); }
 }
@@ -610,6 +655,7 @@ static void state_loaded(void *ctx)
 {
     (void)ctx;
     restart();
+    dd2_character_restore_sprites();
     if (s_log) { fprintf(s_log, "# state loaded at frame %ld\n", s_frame); fflush(s_log); }
 }
 
@@ -644,6 +690,7 @@ static void frame_end(void *ctx)
     s_ox = dd2_smooth_frame(&s_smx, on, dx);
     s_oy = dd2_smooth_frame(&s_smy, on, dy);
     char_frame(on, dx, dy);
+    if (s_roster) roster_frame();
 
     if (s_oam_log) {
         const uint8_t *oam = cyc_render_oam();
@@ -678,6 +725,7 @@ static void frame_end(void *ctx)
 /* ---- options ---- */
 static const CycHostOption s_options[] = {
     { "--scroll-log",    true, "FILE: log the playfield scroll and sprite extent every frame" },
+    { "--character-gallery", false, "Capture the six P1 palettes using tools/test_characters.py" },
     { "--oam-log",       true, "FILE: the frame's 64 sprite entries (Y tile attr X, hex) every frame" },
     { "--scroll-line",   true, "N: playfield line the scroll log samples (default 100)" },
     { "--overscan",      true, "T,B,L,R: crop this many pixels for this run (overrides config.ini)" },
@@ -694,6 +742,7 @@ static const CycHostOption s_options[] = {
 static bool option(void *ctx, const char *name, const char *value)
 {
     (void)ctx;
+    if (!strcmp(name, "--character-gallery")) { s_roster = true; return true; }
     if (!strcmp(name, "--scroll-log")) {
         if (s_log) fclose(s_log);
         s_log = fopen(value, "w");
