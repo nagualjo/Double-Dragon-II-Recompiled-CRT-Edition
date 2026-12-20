@@ -35,7 +35,7 @@ enum {
     FLAGS = 0x35, CONTINUE_BIT = 0x40, MODE = 0x34, TWO_PLAYERS = 0x80,
     STATE = 0x43, ACTOR = 0x1A, OAM_NEXT = 0x04A7, HELD = 0xE2,
     BUILD_RANGES = 0x043A, DISPLAY_RANGES = 0x043E,
-    PUNCH = 0x2D, KICK = 0x33, STRONG = 0x3D, DASH = 0x47
+    WALK = 0x01, PUNCH = 0x2D, KICK = 0x33, STRONG = 0x3D, DASH = 0x47
 };
 
 typedef struct {
@@ -400,7 +400,11 @@ static int animation(uint16_t pc)
     }
     unsigned state = cyc_mod_peek((uint16_t)(STATE + actor)) & 0x7F;
     uint8_t pose = attack_pose(c, state, (uint8_t)a);
-    if (actor_tag == DD2_CHARACTER_NINJA && state == 0 && pose < 2) pose = 2;
+    if (actor_tag == DD2_CHARACTER_NINJA && pose <= 2) {
+        /* The player's walk cycles 00, 01, 02, 01. Ninja's 02 is upright. */
+        if (state == WALK && pose == 2) pose = 0;
+        else if (state == 0) pose = 2;
+    }
     if (state == 0x39 && a >= 0x1F && a <= 0x22) {
         static const uint8_t reach[DD2_CHARACTER_COUNT] = {
             0, 0x15, 0x10, 0x10, 0x15, 0x0D, 0x11

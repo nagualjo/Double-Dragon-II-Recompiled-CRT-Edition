@@ -1,5 +1,14 @@
 # PROGRESS.md
 
+## Ninja · carrera agachada
+
+- La animación de desplazamiento alterna dos poses nativas agachadas y
+  vuelve a la postura erguida al soltar la dirección.
+- Compilación Release de Windows verificada con P1 y P2 en las ocho
+  direcciones y al invertir el sentido. Pasaron también la auditoría de
+  poses del Ninja y las pruebas de ataques fijos y menú.
+- [Causa y reproducción](docs/combat-visual-audit.md#ninja--carrera-agachada).
+
 ## H13–H15 · auditoría visual de combate
 
 - H13 corrige las poses de lanzamiento para los seis personajes. Se verifican

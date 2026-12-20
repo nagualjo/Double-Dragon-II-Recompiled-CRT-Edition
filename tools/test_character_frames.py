@@ -53,6 +53,8 @@ def expected_pose(fighter, state, raw):
         return Pose(state, raw, {3: 0x14, 4: 0x15, 5: 0x0D, 6: 0x25}[fighter], "dash")
     if fighter == 3 and state == 0 and raw in (0, 1):
         return Pose(state, raw, 2, "idle")
+    if fighter == 3 and state == 1 and raw == 2:
+        return Pose(state, raw, 0, "crouched run")
     if fighter == 3 and state == 0x31 and raw == 0x15:
         return Pose(state, raw, 2, "empty")
     if state == 0x39 and 0x1F <= raw <= 0x22:
@@ -290,6 +292,47 @@ def compare(case, scene, rows, smooth, play, tmp):
     return {signature(sample[0]) for sample in reference}
 
 
+def verify_ninja_walk(case, scene, select, play, tmp):
+    poses = [(Pose(0, i, i, "native"), flip) for i in (0, 1, 2) for flip in (0, 128)]
+    reference = capture(case, scene, poses, ENEMY, 0, play, tmp)
+    native = {signature(pieces): p.native for (p, _), (pieces, _, _) in zip(poses, reference)}
+    expect(len(native), 6, "distinct Ninja run and idle poses in both orientations")
+
+    select(3, 3)
+    play(FIGHT, 1035, 1035, "--save-state", "1035:ninja-walk.state")
+    directions = ("RIGHT", "LEFT", "UP", "DOWN", "UP+RIGHT", "UP+LEFT", "DOWN+RIGHT", "DOWN+LEFT")
+    for direction in (*directions, "reverse"):
+        # Start on the far side of the lane for downward routes.
+        y = 0x68 if direction.startswith("DOWN") else 0x41
+        start = ("1040 POKE 0077 6A\n1040 POKE 0078 98\n"
+                 f"1040 POKE 0092 {y:02X}\n1040 POKE 0093 {y+2:02X}\n")
+        keys = [(1040, direction)] if direction != "reverse" else [(1040, "RIGHT"), (1070, "LEFT")]
+        controls = "".join(f"{n} {pad}{key}\n" for n, key in (*keys, (1102, "-")) for pad in ("", "2:"))
+        play(FIGHT + start + controls, 1040, 1116, "--load-state", "ninja-walk.state")
+        strides = [Counter(), Counter()]
+        positions = [set(), set()]
+        for n, _, oam, ram in records(tmp, 1040, 1116):
+            # The visible sprites in this trace trail pad input by four frames.
+            if n < 1044:
+                continue
+            for p in (0, 1):
+                label = f"Ninja P{p+1} {direction} frame {n}"
+                lo, hi = ram[0x43E+2*p:0x440+2*p]
+                expect(0 <= lo < hi <= 64, True, label + " visible body")
+                pose = native.get(signature(oam[lo:hi]))
+                if n < 1106:
+                    expect(pose in (0, 1), True, f"{label} crouched (native pose {pose})")
+                    strides[p][pose] += 1
+                    positions[p].add((ram[0x77+p], ram[0x92+p]))
+                else:
+                    expect(pose, 2, label + " standing after release")
+        for p in (0, 1):
+            label = f"Ninja P{p+1} {direction}"
+            expect(all(strides[p][i] >= 10 for i in (0, 1)), True, label + " both strides repeat")
+            expect(len(positions[p]) > 8, True, label + " world position changes")
+    print("PASS Ninja crouched run and standing release, 8 directions and reversal, P1/P2", flush=True)
+
+
 def check(exe, rom, tmp, cases=CASES):
     select, play = harness(exe, rom, tmp)
     cartridge = rom.read_bytes()
@@ -299,6 +342,9 @@ def check(exe, rom, tmp, cases=CASES):
     for case in cases:
         fighter = case[0]
         name = NAMES[fighter]
+        scene = spawn(case, select, play)
+        if fighter == 3:
+            verify_ninja_walk(case, scene, select, play, tmp)
         observed, sprites, locations = observe(fighter, select, play, tmp)
         expect({(0x39, phase) for phase in range(0x1F, 0x23)} <= observed["spin"],
                True, name + " cyclone activated all four phases by controller")
@@ -311,7 +357,6 @@ def check(exe, rom, tmp, cases=CASES):
         motion = [expected_pose(fighter, s, p) for s, p in sorted(set().union(*observed.values()))]
         for p in motion:
             expect(p.native in pointers, True, f"{name} {p} has a native reference")
-        scene = spawn(case, select, play)
         atlas = compare(case, scene, records_to_check, 1, play, tmp)
         compared = compare(case, scene, motion, 0, play, tmp)
         expect(compared <= atlas, True, name + " all motions in the native atlas")

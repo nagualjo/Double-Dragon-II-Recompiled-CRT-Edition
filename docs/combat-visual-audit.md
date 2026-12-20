@@ -1,5 +1,20 @@
 # Auditoría visual de combate · H13–H15
 
+## Ninja · carrera agachada
+
+El desplazamiento en suelo (estado `$01`) solicita las poses `$00`, `$01`,
+`$02` y `$01`. En la tabla nativa del Ninja, `$02` es la postura erguida.
+El MOD usa `$00` en ese fotograma para alternar las dos zancadas agachadas
+originales. La postura erguida vuelve al entrar en reposo. El cambio ocurre
+al dibujar el sprite y conserva el ritmo y la velocidad del movimiento.
+
+`tools/test_character_frames.py --fighter 3` compara los fotogramas visibles
+con el Ninja enemigo del cartucho USA Rev 1. Antes de la corrección detectó
+la pose erguida mientras P1 seguía pulsando Derecha, en el fotograma 1056
+de la ruta. La compilación corregida pasó 1.116 comprobaciones de carrera
+y 198 de reposo en P1 y P2. El recorrido cubre las ocho direcciones y un
+cambio de sentido sin pasar por reposo entre ambas direcciones.
+
 ## H13 · Lanzamiento de objetos
 
 **Implementado y verificado localmente.** Los seis luchadores muestran una
