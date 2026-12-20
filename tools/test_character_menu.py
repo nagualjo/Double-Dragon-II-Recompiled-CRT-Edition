@@ -13,6 +13,9 @@ from test_level_menu import Window
 def check_menu(exe, rom, tmp):
     catalog = tmp / "mods"
     shutil.copytree(exe.parent / "mods/packages", catalog / "packages")
+    manifest = catalog / "packages/dd2.characters/1.0.0/manifest.toml"
+    defaults = {row["id"]: row["default"]
+                for row in tomllib.loads(manifest.read_text(encoding="utf-8"))["option"]}
     (tmp / "input.txt").write_text(TWO_PLAYERS, encoding="ascii")
 
     def selected():
@@ -21,7 +24,8 @@ def check_menu(exe, rom, tmp):
         characters = rows["dd2.characters"]
         players = characters.get("values", {})
         levels = rows["dd2.levels"]
-        return (characters["enabled"], players.get("player-1", "0"), players.get("player-2", "0"),
+        return (characters["enabled"], players.get("player-1", defaults["player-1"]),
+                players.get("player-2", defaults["player-2"]),
                 levels["enabled"], levels.get("values", {}).get("mission", "1"))
 
     def keys(*names):
@@ -38,12 +42,12 @@ def check_menu(exe, rom, tmp):
         try:
             window.cmd("step", frames=760)
             if run == "choose":
-                initial = (True, "0", "0", False, "1")
+                initial = (True, "4", "0", False, "1")
                 expect(selected(), initial, "default catalog")
                 keys("Escape", "Up", "Return", "Down", "Return", "Up", "Escape")
                 expect(window.cmd("state")["menu_open"], True, "cancel leaves menu open")
                 expect(selected(), initial, "cancel leaves players unchanged")
-                keys("Return", "Down", "Return", "Down", "Return", "Up", "Return")
+                keys("Return", "Up", "Up", "Up", "Return", "Down", "Return", "Up", "Return")
                 expect(selected(), (True, "1", "6", False, "1"), "independent players")
                 keys("Down", "Down", "Return", "Down", "Return", "Up", "Return", "Escape")
                 expect(window.cmd("state")["menu_open"], False, "back to game")

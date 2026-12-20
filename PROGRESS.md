@@ -1,5 +1,84 @@
 # PROGRESS.md
 
+## Windows v2.5 · estreno de Six Paths of Revenge
+
+- [Notas de estreno](packaging/RELEASE_NOTES_v2.5.md). La versión incluye las seis
+  escenas redibujadas de Abobo y los ajustes de partida inicial del paquete.
+
+## Six Paths of Revenge · dirección gráfica
+
+- [Guía de ilustraciones de introducción](docs/Personajes%20Especiales/GUIA_ILUSTRACIONES_INTRO.md).
+  Documenta el flujo de los seis redibujos de Abobo para usarlo en las
+  próximas campañas, desde la referencia y la paleta hasta la captura a 1:1.
+
+- [Dirección gráfica común](docs/Personajes%20Especiales/DIRECCION_GRAFICA_CAMPANAS.md).
+  El retrato aprobado de Marian fija la técnica de luz, trama de un píxel
+  y marco de NES para las seis campañas. Cada historia conserva su identidad
+  de personaje, escena y color.
+
+## Abobo in Love · guion de campaña
+
+- [Guion de introducción, transiciones y desenlace](docs/Personajes%20Especiales/ABOBO_IN_LOVE_GUION.md).
+  Se contrastaron la biblia narrativa y la continuidad de Abobo. El guion
+  identifica el área que activa cada transición y conserva los textos aprobados.
+- [Sección 4 · Evolución de Marian y Abobo](docs/Personajes%20Especiales/ABOBO_IN_LOVE_EVOLUCION.md).
+  La documentación reúne los ocho PNG aportados y enlaza con el arte de la
+  introducción.
+- [Introducción jugable](docs/story-intro-research.md#introducción-de-abobo).
+  Abobo en P1 abre con «IN 19XX…» y seis ilustraciones con glifos nativos.
+  La cartela termina con «BILLY AND JIMMY LEE...» y «THE DOUBLE DRAGONS !». La compilación local Windows pasó la comparación de imagen,
+  el avance A/B, el salto con Start, la carga durante una escena, la entrada
+  a la misión 1 y la compatibilidad con el selector de niveles.
+  El secuestro usa cinco líneas con los glifos del juego para explicar la
+  trampa de los Shadow Warriors. El texto se verificó en el fotograma de Windows.
+- [Escena 2 · El secuestro](assets/story/abobo-in-love/intro/01-el-secuestro-redibujo-nes-256x240.png).
+  El redibujo aclara la expresión de miedo y perfila los dedos sobre el
+  marco violeta de la puerta. Conserva la paleta del retrato de la escena 5.
+  Revisada a escala 1:1. La ilustración coincide con el PNG en el juego.
+  El texto y las otras seis pantallas coinciden con la compilación previa.
+- [Escena 3 · La noticia](assets/story/abobo-in-love/intro/02-la-noticia-redibujo-nes-256x240.png).
+  El redibujo destaca el sobresalto de Abobo, con cejas altas, ojos claros
+  y boca abierta. Los panes, la lechuga y la carne caen entre sus manos.
+  Revisada a escala 1:1. La zona ilustrada de once colores coincide con el
+  PNG. La cartela conserva su texto y el redibujo posterior de la escena 2
+  conserva este fotograma.
+- [Escena 4 · El recuerdo](assets/story/abobo-in-love/intro/03-el-recuerdo-redibujo-nes-256x240.png).
+  El redibujo deja visibles la ambulancia, la cruz roja del uniforme y el
+  contacto de los dedos de Marian con la tirita en la frente de Abobo.
+  Se revisó la captura a escala 1:1. La imagen de once colores coincide
+  con el PNG. El redibujo posterior de la escena 3 conserva este fotograma.
+- [Escena 5 · La confusión](assets/story/abobo-in-love/intro/04-la-confusion-redibujo-nes-256x240.png).
+  El redibujo simplifica la sonrisa de Marian y la mirada de Abobo, separa
+  la casa y las campanas del cabello y usa nueve colores compartidos.
+  Revisada a escala 1:1. La captura coincide con el PNG nuevo en la zona
+  ilustrada. El redibujo posterior de la escena 4 conserva este fotograma.
+- [Escena 6 · La decisión](assets/story/abobo-in-love/intro/05-la-decision-redibujo-nes-256x240.png).
+  El redibujo usa los mismos diez colores que el almacén. Las sombras cálidas
+  del abdomen siguen la musculatura y la cara del compañero queda iluminada.
+  La conversión por vecino más próximo conserva el gesto y la trama.
+  La captura de Windows coincide con el nuevo PNG en el área ilustrada.
+  Sus glifos coinciden con la versión anterior. El redibujo posterior de la
+  escena 5 conserva este fotograma.
+- [Escena 7 · El almacén](assets/story/abobo-in-love/intro/07-la-puerta-redibujo-nes-256x240.png).
+  El redibujo de la ilustración corregida por Andrés cierra la introducción con el rótulo
+  «MISION 1 - LOVE HURTS» al pie y cuatro líneas de narración. El original
+  se conserva en [arte aprobado](assets/story/abobo-in-love/intro/arte-aprobado/07-la-puerta.jpg).
+  Los rostros y hombros ya se convierten con una paleta global de diez colores.
+  La reducción por vecino más próximo conserva el tramado de un píxel.
+  La prueba de Windows compara los glifos y confirma la entrada a la misión 1.
+  La captura del almacén coincide con el arte de 256 × 240 en la región
+  ilustrada. El redibujo posterior de la escena 6 conserva este fotograma.
+- Las cuatro ilustraciones posteriores al secuestro están aprobadas. Sus
+  originales PNG se guardaron en [arte aprobado](assets/story/abobo-in-love/intro/arte-aprobado).
+  Quedan pendientes las tarjetas de misión propias y el desenlace de la campaña.
+- [Muestra aprobada del secuestro](docs/Personajes%20Especiales/ABOBO_IN_LOVE_DIRECCION_GRAFICA.md).
+  Andrés aprobó el nuevo retrato del secuestro con trama de un píxel en piel,
+  sombras y ropa. Se guardaron la muestra y una versión PNG de 256 × 240.
+  Verificados ocho colores, 224 patrones de fondo y 243 con diálogo.
+- [Diseño de Abobo aprobado](docs/Personajes%20Especiales/ABOBO_IN_LOVE_DIRECCION_GRAFICA.md#abobo--diseño-de-personaje-aprobado).
+  El retrato de cabeza grande, hombros anchos y mueca decidida es la
+  referencia del recuerdo de la ambulancia y el resto de la campaña.
+
 ## Ninja · lanzamiento de estrella
 
 - Arriba con un botón de ataque lanza la estrella original en el carril del
@@ -24,17 +103,40 @@
   vuelve a la postura erguida al soltar la dirección.
 - Compilación Release de Windows verificada con P1 y P2 en las ocho
   direcciones y al invertir el sentido. Pasaron también la auditoría de
-  poses del Ninja y las pruebas de ataques fijos y menú.
+  poses del Ninja y las pruebas de ataques fijos, menú y escaleras reales.
 - [Causa y reproducción](docs/combat-visual-audit.md#ninja--carrera-agachada).
 
-## H13–H15 · auditoría visual de combate
+## H14–H15 · revisión por personaje
 
-- H13 corrige las poses de lanzamiento para los seis personajes. Se verifican
-  barra y cuchillo en ambos puestos y sentidos con `tools/test_throw_poses.py`.
-- H14 queda pendiente del agarre y golpe del primer jefe para cada personaje.
-- H15 queda pendiente de las poses de espalda al subir escaleras.
-- [Plan y criterios](docs/combat-visual-audit.md). La revisión visual usa
-  poses nativas y capturas comparativas locales.
+- El paquete H15 de redibujo general se conserva como borrador. La revisión
+  de escaleras avanza por personaje y H14 sigue en pausa.
+- H15 · Chin. Su escalera usa las dos poses que renderiza el juego para el
+  jugador original. Cambia el color por pieza según la paleta nativa de Chin.
+  Se conservan las manos, los pies y la silueta originales a petición de Andrés.
+- `tools/test_chin_ladder.py` verificó el mismo dibujo subyacente en P1 y P2
+  y la correspondencia exacta de 1.784 píxeles. La lámina de revisión está
+  en `build-chin-ladder/Chin-escalera-comparativa.png`.
+- [Auditoría y reproducción](docs/combat-visual-audit.md#h15--escalera-de-chin).
+  Este paso se guarda localmente.
+
+- [Guía de modificación de sprites](docs/guia-modificacion-sprites.md).
+  Continuar con una variante de la pose base y modificar un personaje por vez.
+
+- H15 · Ninja. Las dos fases editadas por Andrés se incorporaron desde
+  [sus PNG de 32 × 48](assets/sprites/ninja-ladder/). Se conservaron los
+  colores y la transparencia. La captura real coincide en los 525 píxeles
+  opacos de cada fase. La [auditoría del Ninja](docs/combat-visual-audit.md#h15--escalera-del-ninja)
+  registra el anclaje y las pruebas. La comparativa está en
+  `build-ninja-ladder/edicion-andres/Ninja-edicion-Andres-en-juego.png`.
+
+- H15 · Linda y Right Arm. Tras la comprobación de Andrés con H13,
+  se restauraron las dos poses nativas de escalera que contienen sus
+  tablas de animación. Se comprobó la identidad con los enemigos nativos
+  y se mantiene la revisión en la escalera real.
+- La variante estrecha de Linda se conserva en `build-linda-ladder/`.
+  Los [PNG editados de Right Arm](assets/sprites/right-arm-ladder/)
+  se conservan como referencia. La compilación actual dibuja las poses
+  del cartucho para estos dos luchadores.
 
 ## Integración de la biblia narrativa
 

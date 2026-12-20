@@ -2,8 +2,7 @@
 
 #include <stddef.h>
 
-/* Keep multi-area missions intact. The first and last missions retain the
- * original opening and ending until custom cinematics are supported. */
+/* Keep multi-area missions intact, including the first and last areas. */
 static const uint8_t first_area[DD2_STORY_MISSIONS] = { 0, 1, 2, 3, 5, 6, 7, 12, 13 };
 static const uint8_t last_area[DD2_STORY_MISSIONS] = { 0, 1, 2, 4, 5, 6, 11, 12, 14 };
 
@@ -17,10 +16,10 @@ const Dd2StoryRoute dd2_story_stock = {
 };
 
 const Dd2StoryProfile dd2_story_standard_profile = {
-    &dd2_story_stock, DD2_STORY_DIFFICULTY_ROUTE, 0, NULL
+    &dd2_story_stock, DD2_STORY_DIFFICULTY_ROUTE, 0, NULL, DD2_STORY_INTRO_NATIVE
 };
 const Dd2StoryProfile dd2_story_all_paths_profile = {
-    &dd2_story_stock, DD2_STORY_DIFFICULTY_UNLOCK_ALL, 0, NULL
+    &dd2_story_stock, DD2_STORY_DIFFICULTY_UNLOCK_ALL, 0, NULL, DD2_STORY_INTRO_NATIVE
 };
 
 bool dd2_story_glyph(const char **text, unsigned *letter, Dd2CardAccent *accent)

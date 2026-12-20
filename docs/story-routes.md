@@ -2,11 +2,11 @@
 
 ## Estado y alcance
 
-El selector jugable asigna a los seis personajes la historia original.
-La primera versión permite reordenar misiones intermedias, insertar una
-secuencia del juego en otra área, sustituirla u omitirla. El prólogo, el
-final, los textos y las ilustraciones se conservan en los perfiles incluidos.
-Los perfiles de autor pueden añadir tarjetas de texto en esas transiciones.
+El selector conserva el orden original de misiones. Abobo en P1 tiene una
+introducción propia que empieza con la cartela original de NES. Los demás
+personajes conservan el prólogo del juego. Los perfiles de autor permiten
+reordenar misiones intermedias, reutilizar u omitir las secuencias nativas por
+área y añadir tarjetas de texto. [Introducción de Abobo](story-intro-research.md#introducción-de-abobo).
 
 **Esc → Mods → Character select** activa la integración de historias
 automáticamente. La opción independiente **Story routes** empieza apagada y
@@ -227,3 +227,5 @@ explica cómo ampliar las historias con secuencias de imágenes propias.
 La [guía Six Paths of Revenge](Personajes%20Especiales/README.md) conecta las
 seis campañas propuestas y la continuidad de Abobo con este sistema. Incluye
 las equivalencias pendientes, los estados de aprobación y los hitos de adaptación.
+
+La [dirección gráfica común](Personajes%20Especiales/DIRECCION_GRAFICA_CAMPANAS.md) fija el estilo, el marco y los criterios de revisión de las ilustraciones para las seis campañas.

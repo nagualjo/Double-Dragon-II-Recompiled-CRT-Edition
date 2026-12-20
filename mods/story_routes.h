@@ -35,6 +35,11 @@ typedef struct {
     uint8_t frames;
 } Dd2StoryCard;
 
+typedef enum {
+    DD2_STORY_INTRO_NATIVE,
+    DD2_STORY_INTRO_ABOBO
+} Dd2StoryIntro;
+
 typedef struct {
     const Dd2StoryRoute *route;
     Dd2StoryDifficultyPolicy difficulty;
@@ -42,6 +47,7 @@ typedef struct {
      * original route and also identifies saves made before versioning. */
     uint8_t save_key;
     const Dd2StoryCard *cards; /* optional array indexed by area, including END */
+    Dd2StoryIntro intro;
 } Dd2StoryProfile;
 
 extern const Dd2StoryRoute dd2_story_stock;

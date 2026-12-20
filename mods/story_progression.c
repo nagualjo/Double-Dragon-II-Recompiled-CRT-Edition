@@ -36,6 +36,13 @@ static const Dd2StoryProfile *current_profile(void)
     return dd2_character_selected(0) ? &dd2_story_all_paths_profile : &dd2_story_standard_profile;
 }
 
+Dd2StoryIntro dd2_story_active_intro(void)
+{
+    if (!story_enabled || !(cyc_mod_peek(FLAGS) & PROLOGUE) || cyc_mod_peek(AREA))
+        return DD2_STORY_INTRO_NATIVE;
+    return current_profile()->intro;
+}
+
 void dd2_story_start_new_game(void)
 {
     if (!story_enabled) return;

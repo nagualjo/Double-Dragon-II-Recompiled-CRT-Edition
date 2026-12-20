@@ -46,7 +46,16 @@ para retomar el trabajo sin perder contexto ni cambios.
   documento mantenido; `README.en.md` y `README.es.md` pueden estar desfasados
   (ver `PROGRESS.md`).
 
+## Configuración predeterminada de las compilaciones
+
+- En perfiles nuevos, establecer **Controls → Player 2** en **None**.
+- En **Settings → Display**, establecer **Fullscreen** en **Borderless** y **Shader** en **CRT Fast**.
+- En **Mods**, activar **Character select** y **Story routes**, y dejar **Abobo** seleccionado para P1.
+- Aplicar estos valores al preparar una compilación y respetar las preferencias ya guardadas.
+
 ## Mantenimiento de la continuidad
+
+- Para preparar ilustraciones de introducción de campaña, consulta la [guía de ilustraciones](docs/Personajes%20Especiales/GUIA_ILUSTRACIONES_INTRO.md).
 
 - Actualiza `PROGRESS.md` en checkpoints útiles, sobre todo al completar o
   interrumpir una tarea. Refleja el estado actual, no un historial completo:

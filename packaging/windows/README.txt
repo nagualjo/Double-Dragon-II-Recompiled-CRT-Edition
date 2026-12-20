@@ -1,6 +1,6 @@
 Double Dragon II CRT
 ====================
-Double Dragon II Recompiled - CRT Edition v2.4 for Windows x64
+Double Dragon II Recompiled - CRT Edition v2.5 for Windows x64
 
 
 WHAT THIS IS
@@ -39,9 +39,9 @@ QUICK START
    and NES B (X) kicks backward for both local players. Use A while
    rising for the uppercut. A+B still jumps. Off by default.
    During play, press Escape and choose Mods > Fixed attack buttons > On.
-5. Press PLAY.
+5. Press PLAY. With Abobo in P1, start 1P PLAY from Mission 1 to watch the new Abobo in Love intro.
 
-NEW IN v2.4
+SIX PATHS OF REVENGE - LAUNCH
 -----------
 Linda, Chin Taimei, Ninja Boss, Abobo, Burnov and Right Arm are playable.
 Each has two regular attacks and a special. In 2P B you can hit your partner.

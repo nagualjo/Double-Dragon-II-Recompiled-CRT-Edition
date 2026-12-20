@@ -1,5 +1,20 @@
 # Auditoría visual de combate · H13–H15
 
+## Ninja · carrera agachada
+
+El desplazamiento en suelo (estado `$01`) solicita las poses `$00`, `$01`,
+`$02` y `$01`. En la tabla nativa del Ninja, `$02` es la postura erguida.
+El MOD usa `$00` en ese fotograma para alternar las dos zancadas agachadas
+originales. La postura erguida vuelve al entrar en reposo. El cambio ocurre
+al dibujar el sprite y conserva el ritmo y la velocidad del movimiento.
+
+`tools/test_character_frames.py --fighter 3` compara los fotogramas visibles
+con el Ninja enemigo del cartucho USA Rev 1. Antes de la corrección detectó
+la pose erguida mientras P1 seguía pulsando Derecha, en el fotograma 1056
+de la ruta. La compilación corregida pasó 1.116 comprobaciones de carrera
+y 198 de reposo en P1 y P2. El recorrido cubre las ocho direcciones y un
+cambio de sentido sin pasar por reposo entre ambas direcciones.
+
 ## Ninja · velocidad de carrera
 
 En USA Rev 1, Billy y Jimmy usan el valor `$04` para caminar. El Ninja
@@ -22,21 +37,6 @@ prueba usa las ocho direcciones en ambos puestos, un compañero clásico,
 la frenada, la recarga durante una carrera y los límites de la misión 1.
 Antes del cambio, la prueba midió `510/256` en el Ninja jugable donde
 esperaba `1020/256`.
-
-## Ninja · carrera agachada
-
-El desplazamiento en suelo (estado `$01`) solicita las poses `$00`, `$01`,
-`$02` y `$01`. En la tabla nativa del Ninja, `$02` es la postura erguida.
-El MOD usa `$00` en ese fotograma para alternar las dos zancadas agachadas
-originales. La postura erguida vuelve al entrar en reposo. El cambio ocurre
-al dibujar el sprite y conserva el ritmo y la velocidad del movimiento.
-
-`tools/test_character_frames.py --fighter 3` compara los fotogramas visibles
-con el Ninja enemigo del cartucho USA Rev 1. Antes de la corrección detectó
-la pose erguida mientras P1 seguía pulsando Derecha, en el fotograma 1056
-de la ruta. La compilación corregida pasó 1.116 comprobaciones de carrera
-y 198 de reposo en P1 y P2. El recorrido cubre las ocho direcciones y un
-cambio de sentido sin pasar por reposo entre ambas direcciones.
 
 ## Ninja · lanzamiento de estrella
 
@@ -80,20 +80,47 @@ Las hojas de diagnóstico permanecen en `build-h13-analysis/`, fuera de Git.
 
 ## H14 · Rival agarrado y levantado
 
-**Pendiente.** Reproducir el agarre del primer jefe con cada personaje.
-Identificar el objeto del jefe y la secuencia de levantar, sujetar, golpear
-y soltar. Comparar la composición de Billy con cada cuerpo especial.
-Diseñar las piezas y posiciones de mano, cabeza y torso para cada tamaño.
-Comprobar ambos puestos, direcciones, recorte, paletas y liberación. No
-suponer que la corrección H11 de Abobo cubre el resto.
+**Redibujado y revisado localmente.** Burnov, jefe de la primera misión,
+conserva su animación y sus tiempos. El MOD dibuja al personaje seleccionado
+de perfil, con un brazo caído y las piernas flexionadas. Cada luchador tiene dos fases.
+La figura se coloca respecto a la mano de Burnov y cambia de lado con él.
+Al soltar al jugador, vuelve la presentación normal.
+
+El enlace nativo dibuja a Billy o Jimmy mientras oculta al jugador. El MOD
+suprime ese dibujo únicamente cuando Burnov mantiene un enlace válido con
+un personaje especial. La posición visual se ajusta sin modificar las
+coordenadas de combate.
+
+`tools/test_held_ladder.py` prepara el contacto con Burnov y deja avanzar
+el agarre y el golpe al motor. Comprueba seis personajes, ambos puestos,
+ambos sentidos, todas las piezas visibles y la recuperación desde una partida
+guardada. `tools/test_abobo_interactions.py` repite la interacción anterior
+de Abobo. El contacto inicial de estas pruebas se prepara mediante memoria.
 
 ## H15 · Subida de escaleras
 
-**Pendiente.** Capturar la subida de Billy de espaldas y medir apoyo, altura,
-centro y fases. Diseñar una pose posterior por personaje, con sus proporciones,
-colores y silueta. Revisar si hacen falta varias fases para alternar manos y
-pies. Probar subida, bajada, entrada, salida y ambos puestos sobre escaleras
-reales. Mantener controles y colisiones.
+**Redibujado y revisado localmente.** Cada personaje tiene dos poses
+posteriores originales con manos y pies alternados. Se conservan las
+proporciones, prendas, casco o cabello y las paletas del cartucho local.
+El dibujo se activa en los estados de subida, reposo y bajada. El motor
+mantiene el movimiento, las colisiones y la entrada a la escalera.
+
+Los dibujos se editan en `tools/draw_ladder_sprites.py` y se convierten en
+piezas de 8 × 8 en `mods/ladder_sprites.h`. Se ejecuta el generador con
+`python -B tools/draw_ladder_sprites.py` después de editarlos. Las referencias
+de color se contrastan con las cuatro paletas nativas de cada personaje.
+El renderizador utiliza los colores del cartucho cargado.
+
+`tools/test_real_ladders.py` recorre la primera misión con botones, entra
+en una escalera real y prueba subida, reposo y bajada. El recorrido despeja
+enemigos periódicamente para alcanzar la escalera. Se verificaron ambos
+puestos y las dos fases con los seis personajes. La prueba complementaria
+`tools/test_held_ladder.py` cubre estados y recargas controlados.
+
+El dibujo requiere espacio en la lista de sprites. Si una escena excepcional
+agota ese espacio, se conserva la pose nativa completa para evitar mostrar
+un cuerpo cortado. Queda pendiente la validación con mandos físicos y una
+campaña completa sin ayudas.
 
 ## Criterio de cierre
 
@@ -109,4 +136,186 @@ registra una sesión local en `H13-partidas/`. La huella del paquete y del
 ejecutable está en `H13-SHA256.txt`. La ROM se aporta por separado.
 
 La compilación y las pruebas de controles, menú, Abobo y 2.104 comparaciones
-gráficas pasaron. H14 y H15 siguen abiertos para su implementación.
+gráficas pasaron. H14 y H15 se documentan arriba. La entrega H13 conserva su estado histórico.
+
+## Revisión H14–H15
+
+La primera revisión detectó piezas desordenadas en la escalera. El PPU utiliza
+sprites de 8 × 8 y elimina los bits de atributo no utilizados. Se corrigieron
+el orden de las piezas y el seguimiento de poses mediante los rangos guardados.
+La revisión del agarre ajustó la altura de la figura respecto a la mano.
+
+Pasaron las pruebas específicas, los controles con 3.000 fotogramas de
+referencia, los menús, las paletas, 2.104 comparaciones de poses y las pruebas
+de parejas. La prueba de parejas inicialmente conservaba la referencia de
+lanzamiento anterior a H13. Se actualizó a las fases de H13 y se repitió con
+éxito. Las capturas de diagnóstico quedan en `build-h14-analysis/`, fuera
+de Git.
+
+
+## Entrega del prototipo H15
+
+El paquete Windows se extrajo en `build-characters-dist/validated-H15/`.
+`build-characters-dist/Jugar-H15-y-grabar.cmd` inicia la copia y guarda
+grabaciones locales. La ROM USA Rev 1 se aporta por separado.
+
+ZIP SHA-256: `c5ada2123501ca4bacd460ac2f85ac756922c17dea88f38f87f09c86e88c61cf`.
+
+Se verificaron desde la extracción H14, H15, la escalera real, los controles
+y el menú. La lámina `build-characters-dist/H15-escaleras.png` contiene
+recortes de capturas reales de los seis personajes. El respaldo local de
+fuentes se guarda en `build-characters-dist/H15-fuentes.zip`.
+
+
+## Rechazo del prototipo en la auditoría visual
+
+La lámina H15 no cumple el nivel de acabado solicitado. Las poses comparten
+una estructura demasiado uniforme, los brazos se extienden hacia fuera de la
+escalera y faltan detalles de volumen, anatomía y prendas. La referencia de
+Billy muestra una silueta más compacta y manos próximas a los peldaños.
+
+H14 también requiere revisión artística del contacto entre la mano de Burnov
+y la cabeza de cada personaje. Las pruebas de piezas, paletas y estados
+confirman integración técnica y dejan abierta la calidad del dibujo.
+
+El paquete H15 de esa prueba quedó como prototipo. Se conservaron su
+compilación y sus capturas para comparar la revisión siguiente.
+
+## Revisión de H14 y H15
+
+Se prepararon seis espaldas distintas y seis composiciones suspendidas, cada
+una con dos fases. El agarre sigue las poses nativas 03, 04 y 10 de Burnov y
+usa una separación ajustada por luchador. El personaje conserva su animación
+normal al soltarse. En escalera, el movimiento alterna manos y rodillas dentro
+del ancho de los peldaños. Las siluetas se revisaron en capturas a la misma
+escala con Billy y los oponentes originales como referencia.
+
+El prototipo reducía cada pieza a tres colores mediante una aproximación RGB.
+La revisión almacena un índice de paleta por píxel. El renderizador usa la
+máscara de opacidad de la pieza y lee el color exacto de la paleta nativa del
+luchador. El negro del contorno y la transparencia son valores distintos.
+La animación del jefe, las colisiones y los estados de escalera siguen en el
+motor original.
+
+| Criterio | Evidencia en Windows x64 |
+|---|---|
+| H14. Figura visible durante agarre e impacto, contacto con el jefe y vuelta tras soltar | 24 casos con seis personajes, dos puestos y dos sentidos. Se prepara el contacto por memoria y el motor ejecuta la secuencia. Se comprobaron ambas poses y la recarga. |
+| H15. Espalda reconocible, alternancia de manos y piernas, entrada, subida, reposo y bajada | 12 recorridos por la escalera original de la misión 1. Se despejan los enemigos para aislar la prueba. Los botones activan la escalera. Se revisaron ambas poses en capturas. |
+| Colores exactos y dibujo completo | 25.388 píxeles opacos comparados con el RGB esperado para sus índices nativos. En H14 se excluyen solapes con otros sprites. Para H15 se comprueban poses completas con y sin suavizado. |
+| Estado del producto | Paquete Windows extraído y menú comprobado. Autorrevisión visual. Pendientes mandos físicos, campaña completa y revisión visual independiente. |
+
+Durante la autorrevisión se corrigió la separación entre la mano de Burnov y
+el cuerpo de la víctima. Se repitieron las tomas en ambos sentidos. La primera
+prueba de color llegaba hasta el área inferior reservada al marcador. Se movió
+su escena de diagnóstico al área jugable y se repitió con la misma exigencia
+de igualdad. La comparativa se volvió a recortar al detectar que la segunda
+fase de Billy perdía el borde superior de la cabeza.
+
+### Reproducir las comprobaciones
+
+```powershell
+$exe = "build-characters/Release/Double Dragon II CRT.exe"
+python -B tools/draw_ladder_sprites.py --check
+python -B tools/test_held_ladder.py $exe
+python -B tools/test_real_ladders.py $exe
+```
+
+En el ZIP extraído, las dos pruebas específicas y el menú pasaron de nuevo.
+La prueba adicional `build-h15-rework/ladder-exit-both.py` verificó que Abobo
+(P1) y Linda (P2) recuperan la pose normal al salir por arriba. En la prueba
+de dos jugadores, P2 se detuvo a media altura si P1 seguía abajo. El mismo
+comportamiento se reprodujo con Jimmy. Al llevar también a P1 a la escalera,
+P2 completó la subida.
+
+Las comparativas `H14-comparativa.png` y `H15-comparativa.png` están en
+`build-h15-rework/`. El paquete `Double.Dragon.II.CRT-Windows-x64.H15-revision-visual.zip`
+está en `build-characters-dist/`. La ROM USA Rev 1 se aporta por separado.
+La huella se guarda en `H15-revision-visual-SHA256.txt`.
+
+## H15 · Escalera de Chin
+
+El método aprobado se conserva en la [guía de modificación de sprites](guia-modificacion-sprites.md).
+
+Tras el rechazo del redibujo general se acotó el trabajo a un personaje.
+Andrés eligió conservar la silueta y los dos fotogramas de Billy. El MOD
+usa en tiempo de juego las piezas de escalera del jugador original y toma
+los colores del Chin nativo del cartucho local.
+
+Se usan verde oscuro y verde claro en la ropa, negro y verde oscuro en
+las botas, y los tonos nativos rojizos y claros en cabello y piel. La
+primera revisión detectó que el verde funcionaba en P1 y salía naranja
+en P2. El juego asigna los grupos de color de modo distinto a cada
+jugador. Se corrigió la elección por pieza y se revisaron los dos puestos.
+
+`tools/test_chin_ladder.py` contrasta los atributos y coordenadas originales
+de las diez piezas por fase y verifica los colores de 1.784 píxeles en las
+capturas de P1 y P2. Incluye dibujo normal y suavizado. La comparativa
+`build-chin-ladder/Chin-escalera-comparativa.png` muestra al Chin nativo,
+las dos referencias azules y sus dos versiones verdes a la misma escala.
+También pasaron la escalera real, el menú, las paletas fuera de la
+escalera y los controles con su referencia original de 3.000 fotogramas.
+
+```powershell
+$exe = "build-characters/Release/Double Dragon II CRT.exe"
+python -B tools/test_chin_ladder.py $exe
+python -B tools/test_real_ladders.py $exe
+```
+
+El alcance de este paso es la escalera de Chin. El resto de H14 y H15
+queda como borrador para la revisión posterior.
+
+## H15 · Escalera del Ninja
+
+La compilación local usa como fuente las dos fases que editó Andrés en GIMP.
+Los [PNG fuente](../assets/sprites/ninja-ladder/) se copiaron byte a byte y
+conservan el lienzo de 32 × 48 y la transparencia. La fase 1 corresponde
+a la animación 03 y la fase 2 a la 04. `tools/ninja_ladder_sprite.py`
+convierte los cinco colores opacos a sus índices exactos de la paleta nativa.
+
+El anclaje vertical conserva el origen de las poses en que se basaron las
+plantillas. Se midió con ambos jugadores y ambas fases. La variación afecta
+solo a la presentación del Ninja en escalera.
+
+La captura de la escalera de la misión 1 coincidió con **525 píxeles opacos
+por fase**, comparados directamente con los PNG editados. Se conservó el
+transparente como índice de dibujo 0. La comparativa en juego está en
+`build-ninja-ladder/edicion-andres/Ninja-edicion-Andres-en-juego.png`.
+`tools/test_held_ladder.py` comprueba las poses y su color en ambos puestos.
+`tools/test_real_ladders.py` reproduce la entrada, la subida y la bajada.
+
+## H15 · Escalera de Right Arm
+
+Se incorporaron sin cambios los [dos PNG editados por Andrés](../assets/sprites/right-arm-ladder/).
+La fase 1 corresponde a la animación 03 y la fase 2 a la 04. Conservan el
+torso descubierto, los detalles grises y la silueta de su plantilla de
+32 × 48 píxeles.
+
+`tools/ladder_sprite_source.py` reutiliza la lectura de PNG RGBA para generar
+la geometría y traducir los seis colores opacos a sus índices nativos.
+Se conserva el mismo anclaje de la plantilla de escalera. La captura de la
+misión 1 coincidió con los **446 píxeles opacos de cada fase**. La comparativa
+se encuentra en `build-right-arm-ladder/edicion-andres/Right-Arm-edicion-Andres-en-juego.png`.
+Las pruebas de `test_held_ladder.py` y `test_real_ladders.py` cubren ambos
+puestos, las fases y las transiciones de escalera.
+
+## H15 · Recuperación de las poses nativas de Linda y Right Arm
+
+Tras la observación de Andrés se reprodujo la escalera de la misión 1 en
+H13. Las poses 03 y 04 están presentes en las tablas del cartucho de Linda
+y Right Arm. El ensayo que aísla a cada enemigo nativo confirmó que H13
+muestra las mismas piezas, coordenadas y colores en ambos puestos.
+
+La compilación actual deja pasar esas dos poses por la ruta nativa del
+personaje durante subida, reposo y bajada. El reemplazo con la silueta
+modificada se reserva para los personajes que tienen una variante activa.
+Los PNG de Right Arm y las vistas previas de Linda se conservan como
+referencia de diseño.
+
+`tools/test_real_ladders.py` comprueba ambas fases contra el enemigo
+original en P1 y P2. Después exige encontrar las dos fases nativas en
+la escalera de la misión 1. Los controles del resto de H15 mantienen
+sus casos propios.
+
+Las cuatro capturas de la escalera real, dos por luchador, coincidieron
+píxel por píxel con H13 en los mismos fotogramas. La comparativa está en
+`build-ladder-natives/Linda-y-Right-Arm-escaleras-originales.png`.

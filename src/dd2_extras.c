@@ -51,6 +51,7 @@
 #include "../mods/characters.h"
 #include "../mods/story_runtime.h"
 #include "dd2_story_card.h"
+#include "dd2_story_intro.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -248,7 +249,7 @@ static void sprite_layer_all(int y0, int y1, bool limited)
                 int v = ((lo >> bit) & 1) | (((hi >> bit) & 1) << 1);
                 if (!v) continue;
                 at[px] = (attr & 0x20) ? 2 : 1;
-                col[px] = dd2_character_color(slot, attr & 3, v);
+                col[px] = dd2_character_color(slot, attr & 3, v, (unsigned)row, (unsigned)(7 - bit));
             }
         }
     }
@@ -410,7 +411,8 @@ static void char_draw(uint32_t *out, const uint8_t *op, int ow, int oh, int k, C
                 int bit = (attr & 0x40) ? cc : 7 - cc;
                 int v = ((lo >> bit) & 1) | (((hi >> bit) & 1) << 1);
                 if (!v) continue;
-                uint32_t colour = dd2_character_color((unsigned)sp->slot, attr & 3, v);
+                uint32_t colour = dd2_character_color((unsigned)sp->slot, attr & 3, v,
+                                                    (unsigned)row, (unsigned)(7 - bit));
                 for (int yy = y0 + r * k; yy < y0 + (r + 1) * k; ++yy) {
                     if (yy < yclip0 || yy >= yclip1) continue;
                     for (int xx = x0 + cc * k; xx < x0 + (cc + 1) * k; ++xx) {
@@ -509,6 +511,8 @@ static const uint32_t *present(void *ctx, int *width, int *height)
     const uint32_t *native = cyc_render_present(&w, &h);
     if (!native || w != NES_W || h != NES_H) return NULL;              /* a wider/HD picture: leave it */
     if (s_prepared != s_frame) prepare(native);
+    const uint32_t *intro = dd2_story_intro_picture(native);
+    if (intro) native = intro;
 
     int k = s_scale;
     bool smooth = s_smooth != SMOOTH_OFF;
@@ -523,10 +527,10 @@ static const uint32_t *present(void *ctx, int *width, int *height)
     }
     int kx = (int)lround(fx * k), ky = (int)lround(fy * k);
     bool fix = s_split && s_hud_steady >= s_hud;
-    bool glide = s_charsmooth && s_cs_valid && s_have_layers;
-    bool layers = s_have_layers && (kx || ky || fix || s_unlimit || glide || dd2_character_has_sprites());
+    bool glide = !intro && s_charsmooth && s_cs_valid && s_have_layers;
+    bool layers = !intro && s_have_layers && (kx || ky || fix || s_unlimit || glide || dd2_character_has_sprites());
     if (!layers && k == 1 && !c.top && !c.bottom && !c.left && !c.right &&
-        !dd2_story_active_card()) return NULL;   /* host default */
+        !intro && !dd2_story_active_card()) return NULL;   /* host default */
 
     int ow = (NES_W - c.left - c.right) * k, oh = (NES_H - c.top - c.bottom) * k;
     if (ow <= 0 || oh <= 0) return NULL;
@@ -570,7 +574,7 @@ static const uint32_t *present(void *ctx, int *width, int *height)
         }
     }
     if (glide) char_draw(s_big, s_big_op, ow, oh, k, c, fx, fy, s_top, last);
-    dd2_story_draw_card(s_big, ow, oh, k);
+    if (!intro) dd2_story_draw_card(s_big, ow, oh, k);
     *width = ow;
     *height = oh;
     return s_big;
@@ -660,6 +664,7 @@ static void state_loaded(void *ctx)
     (void)ctx;
     restart();
     dd2_character_restore_sprites();
+    dd2_story_restore_intro();
     if (s_log) { fprintf(s_log, "# state loaded at frame %ld\n", s_frame); fflush(s_log); }
 }
 
@@ -668,6 +673,7 @@ static int wrap_step(int d, int span) { d %= span; if (d < 0) d += span; return 
 static void frame_end(void *ctx)
 {
     (void)ctx;
+    dd2_story_sync_intro();
     dd2_story_tick_card();
     long f = s_frame++;
 

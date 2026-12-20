@@ -2,13 +2,35 @@
 
 ## Resultado
 
-Es viable sustituir, omitir y reordenar pantallas nativas en el diseño del
-MOD. Añadir pantallas con ilustraciones propias también es viable mediante una
-secuencia de presentación nueva en el anfitrión. Esta última vía es una
-propuesta pendiente de prototipo. El sistema H10 actual añade tarjetas de
-texto superpuestas y permite elegir secuencias nativas por área intermedia.
-La introducción nativa completa y el epílogo aún no son configurables mediante
-`Dd2StoryRoute`. Los seis personajes conservan la historia original.
+El sistema H10 añade tarjetas de texto superpuestas y permite elegir secuencias
+nativas por área intermedia. El perfil de Abobo combina la apertura nativa con
+seis ilustraciones propias. Las listas arbitrarias de pantallas y el epílogo
+quedan pendientes de implementación general mediante
+`Dd2StoryRoute`. Los demás perfiles mantienen el prólogo original.
+
+## Introducción de Abobo
+
+Al iniciar una partida de la misión 1 con Abobo en P1, su perfil guarda la
+versión 74. El primer tramo conserva la duración y el fotograma de la pantalla
+nativa 3D. El compositor sustituye las dos líneas inferiores por
+«BILLY AND JIMMY LEE...» y «THE DOUBLE DRAGONS !», muestreando el violeta
+de la cartela en cada fotograma para acompañar el fundido.
+Los seis tramos siguientes cargan el banco de caracteres de esa misma
+cartela y muestran ilustraciones propias con los textos del guion. El último
+muestra el almacén con cuatro líneas centradas y el rótulo «MISION 1 - LOVE HURTS»
+al pie antes de entrar en el área 0. La línea más larga usa espaciado compacto
+para conservar los glifos completos dentro del margen de pantalla. En el perfil de Abobo, ocupa el sexto tramo ilustrado
+que correspondía a la pantalla nativa 4A.
+
+La secuencia usa lecturas acotadas a los bytes originales del banco fijo USA
+Rev 1 y las retira al acabar el prólogo. El juego conserva la música, el
+temporizador, el avance con A/B y el salto con Start. El compositor obtiene
+cada letra del banco CHR cargado. Aplica el color nativo hexadecimal 22 y el interlineado
+de 16 píxeles. Las imágenes PNG de campaña se incorporan al ejecutable en la
+compilación. El guardado conserva el perfil y el índice nativo, y la
+restauración vuelve a aplicar la presentación de esa versión.
+
+[Guion y arte de Abobo](Personajes%20Especiales/ABOBO_IN_LOVE_GUION.md#introducción).
 
 ## Qué se comprobó
 

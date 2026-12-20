@@ -15,9 +15,9 @@ rom_crc32 = "8a640aef"
 [[feature]]
 id = "story-routes"
 name = "Story routes"
-description = "Use the bundled story route for the active character. The current profiles all use the original story."
+description = "Use the bundled story route for the active character, including the Abobo in Love introduction."
 group = "Gameplay"
-default_enabled = false
+default_enabled = true
 
 [[plugin]]
 feature = "story-routes"

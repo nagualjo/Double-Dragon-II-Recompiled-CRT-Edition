@@ -1,5 +1,6 @@
 /* Local character selection for USA Rev 1. See docs/character-select.md. */
 #include "characters.h"
+#include "ladder_sprites.h"
 #include "story_runtime.h"
 #include "cyc_mod.h"
 #include "cyc_render.h"
@@ -394,6 +395,16 @@ static void draw_linked_sprite(unsigned actor, bool first)
     cyc_mod_poke(OAM_NEXT, next);
 }
 
+/* Chin borrows the live player's ladder geometry and CHR. Keep the
+ * other prototype poses on their own drawing path. */
+static bool chin_stock_ladder(unsigned actor)
+{
+    if (actor_tag != DD2_CHARACTER_CHIN || actor >= 2) return false;
+    unsigned state = cyc_mod_peek((uint16_t)(STATE + actor)) & 0x7F;
+    unsigned pose = cyc_mod_peek((uint16_t)(0xC7 + actor)) & 0x7F;
+    return state >= 3 && state <= 5 && (pose == 3 || pose == 4);
+}
+
 static int actor_sprite(uint16_t pc)
 {
     if (cyc_mod_prg_offset(pc) != 0x1E81B) return 0;
@@ -403,12 +414,15 @@ static int actor_sprite(uint16_t pc)
         CycModRegs r;
         cyc_mod_regs(&r);
         if (r.a == actor) {
-            draw_linked_sprite(actor, true);
+            bool native_ladder = chin_stock_ladder(actor);
+            if (!native_ladder) draw_linked_sprite(actor, true);
             actor_start = cyc_mod_peek(OAM_NEXT);
             cyc_mod_poke(BUILD_TAG, BUILD_ACTIVE | actor_tag);
             cyc_mod_poke(BUILD_START, actor_start);
-            r.a = characters[actor_tag].object;
-            cyc_mod_set_regs(&r);
+            if (!native_ladder) {
+                r.a = characters[actor_tag].object;
+                cyc_mod_set_regs(&r);
+            }
         } else actor_tag = 0;
     }
     return 0;
@@ -447,15 +461,14 @@ static uint8_t interaction_pose(uint8_t id, unsigned state, uint8_t raw)
     }
 }
 
-/* Burnov draws a held player as a linked piece while the player's own
- * animation is hidden. Identify the active link without touching combat RAM. */
-static bool burnov_holds_abobo(unsigned holder, unsigned victim)
+/* A holder draws the stock player as a linked piece while the victim's
+ * animation is hidden. Redirect only live links to a selected player. */
+static bool holds_special(unsigned holder, unsigned victim)
 {
     if (holder < 2 || holder >= 4 || victim >= 2 ||
-        dd2_character_selected(victim) != DD2_CHARACTER_ABOBO)
-        return false;
+        !dd2_character_selected(victim)) return false;
     unsigned state = cyc_mod_peek((uint16_t)(STATE + holder)) & 0x7F;
-    return cyc_mod_peek((uint16_t)(0x3C + holder)) & 0x80 &&
+    return (cyc_mod_peek((uint16_t)(0x3C + holder)) & 0x80) &&
            cyc_mod_peek((uint16_t)(0xBF + holder)) == 7 &&
            (state == 0x54 || state == 0x55) &&
            cyc_mod_peek((uint16_t)(0x044A + holder)) == (0x80 | victim) &&
@@ -471,9 +484,12 @@ static int animation(uint16_t pc)
     cyc_mod_regs(&r);
     unsigned a = r.a & 0x7F;
     unsigned actor = cyc_mod_peek(ACTOR);
+    if (chin_stock_ladder(actor)) return 0;
     if (a == 0x7F) {
-        if (burnov_holds_abobo(2, actor) || burnov_holds_abobo(3, actor)) {
-            r.a = (uint8_t)((r.a & 0x80) | 7); /* native stagger pose */
+        if (holds_special(2, actor) || holds_special(3, actor)) {
+            unsigned holder = holds_special(2, actor) ? 2 : 3;
+            uint8_t facing = cyc_mod_peek((uint16_t)(0xC7 + holder)) & 0x80;
+            r.a = (uint8_t)((facing ^ 0x80) | 7); /* held, facing the holder */
             cyc_mod_set_regs(&r);
         }
         return 0;
@@ -524,17 +540,129 @@ static int animation(uint16_t pc)
     return 0;
 }
 
+/* The native linked victim is positioned relative to the holder, while
+ * the hidden player's world origin remains at the collision point. Move
+ * only this actor's OAM pieces to the hand. Combat coordinates stay intact. */
+static void position_held_actor(unsigned actor, uint8_t end)
+{
+    unsigned holder;
+    if (holds_special(2, actor)) holder = 2;
+    else if (holds_special(3, actor)) holder = 3;
+    else return;
+    if (end >= actor_start) return;
+    int hx = sprite_position(0x77 + holder, 0x80 + holder);
+    int vx = sprite_position(0x77 + actor, 0x80 + actor);
+    int hy = sprite_position(0x92 + holder, 0x9B + holder) +
+             sprite_position(0xAD + holder, 0xB6 + holder);
+    int vy = sprite_position(0x92 + actor, 0x9B + actor) +
+             sprite_position(0xAD + actor, 0xB6 + actor);
+    /* Align the victim's near shoulder with the closed hand. */
+    static const int reach_by_character[DD2_CHARACTER_COUNT] = { 0, 16, 16, 16, 17, 17, 16 };
+    int reach = reach_by_character[actor_tag];
+    bool right = (cyc_mod_peek((uint16_t)(0xC7 + holder)) & 0x80) != 0;
+    int dx = hx - vx + (right ? reach : -reach);
+    int dy = vy - hy - 16;
+    for (unsigned i = (unsigned)end + 4; i <= actor_start; i += 4) {
+        int x = cyc_mod_peek((uint16_t)(OAM_PAGE + i + 3)) + dx;
+        int y = cyc_mod_peek((uint16_t)(OAM_PAGE + i)) + dy;
+        if (x < 0 || x > 255 || y < 0 || y >= 239) {
+            cyc_mod_poke((uint16_t)(OAM_PAGE + i), 0xF8);
+        } else {
+            cyc_mod_poke((uint16_t)(OAM_PAGE + i), (uint8_t)y);
+            cyc_mod_poke((uint16_t)(OAM_PAGE + i + 3), (uint8_t)x);
+        }
+    }
+}
+
+/* Saved range flags identify the authored poses after DMA and state loads.
+ * OAM attribute bits 2-4 are cleared by the PPU. */
+enum {
+    POSE_LADDER = 0x80, POSE_HELD = 0x40,
+    POSE_CHIN_LADDER = POSE_LADDER | POSE_HELD,
+    RANGE_MASK = 0x3F
+};
+
+static uint8_t draw_special_pose(unsigned actor, uint8_t end)
+{
+    unsigned state = cyc_mod_peek((uint16_t)(STATE + actor)) & 0x7F;
+    unsigned phase = cyc_mod_peek((uint16_t)(0xC7 + actor)) & 0x7F;
+    unsigned holder = holds_special(2, actor) ? 2 : holds_special(3, actor) ? 3 : 0;
+    uint8_t kind;
+    bool mirror = false;
+    const uint8_t (*tiles)[32];
+    if (holder) {
+        kind = POSE_HELD;
+        uint8_t animation_id = cyc_mod_peek((uint16_t)(0xC7 + holder));
+        phase = (animation_id & 0x7F) == 4 || (animation_id & 0x7F) == 0x10;
+        mirror = (animation_id & 0x80) != 0;
+        tiles = held_tiles[actor_tag];
+    } else if (state >= 3 && state <= 5 && (phase == 3 || phase == 4)) {
+        /* Linda and Right Arm already have both climbing frames in their
+         * native object tables. Keep the pieces emitted by the game. */
+        if (actor_tag == DD2_CHARACTER_LINDA || actor_tag == DD2_CHARACTER_RIGHT_ARM)
+            return 0;
+        kind = POSE_LADDER;
+        phase -= 3;
+        tiles = ladder_tiles[actor_tag];
+    } else return 0;
+    if (end >= actor_start) return 0;
+
+    unsigned needed = 0;
+    for (unsigned tile = phase * 24; tile < (phase + 1) * 24; ++tile) {
+        for (unsigned b = 0; b < 32; ++b) {
+            if (tiles[tile][b]) { ++needed; break; }
+        }
+    }
+    /* Keep the complete native pose if the list cannot hold every tile. */
+    if (needed > actor_start / 4) return 0;
+    for (unsigned i = (unsigned)end + 4; i <= actor_start; i += 4)
+        cyc_mod_poke((uint16_t)(OAM_PAGE + i), 0xF8);
+
+    int x = sprite_position(0x77 + actor, 0x80 + actor) -
+            sprite_position(0xD0, 0xD1) - 16;
+    int y = 255 - (sprite_position(0x92 + actor, 0x9B + actor) +
+                   sprite_position(0xAD + actor, 0xB6 + actor) -
+                   sprite_position(0xD2, 0xD3) + 19) - 33;
+    /* Ninja's edited sheets include four transparent rows above the
+     * original player's head. Anchor the canvas at -40 from native Y. */
+    if (kind == POSE_LADDER && actor_tag == DD2_CHARACTER_NINJA) y -= 7;
+    uint8_t next = actor_start;
+    for (unsigned row = 0; row < 6; ++row) {
+        for (unsigned col = 0; col < 4; ++col) {
+            unsigned tile = phase * 24 + row * 4 + col;
+            bool visible = false;
+            for (unsigned b = 0; b < 32; ++b)
+                if (tiles[tile][b]) { visible = true; break; }
+            int sx = x + (int)(mirror ? 3 - col : col) * 8, sy = y + (int)row * 8;
+            if (!visible || sx < 0 || sx > 255 || sy < 0 || sy >= 239) continue;
+            cyc_mod_poke((uint16_t)(OAM_PAGE + next), (uint8_t)sy);
+            cyc_mod_poke((uint16_t)(OAM_PAGE + next + 1), (uint8_t)tile);
+            cyc_mod_poke((uint16_t)(OAM_PAGE + next + 2), mirror ? 0x40 : 0);
+            cyc_mod_poke((uint16_t)(OAM_PAGE + next + 3), (uint8_t)sx);
+            next -= 4;
+        }
+    }
+    cyc_mod_poke(OAM_NEXT, next);
+    return kind;
+}
+
 static int finish_actor(uint16_t pc)
 {
     if (cyc_mod_prg_offset(pc) != 0x1E85F || !actor_tag) return 0;
     uint8_t end = cyc_mod_peek(OAM_NEXT);
     unsigned actor = cyc_mod_peek(ACTOR);
+    uint8_t pose_kind = 0;
+    if (actor < 2) {
+        pose_kind = chin_stock_ladder(actor) ? POSE_CHIN_LADDER : draw_special_pose(actor, end);
+        end = cyc_mod_peek(OAM_NEXT);
+        position_held_actor(actor, end);
+    }
     if (actor < 2 && end < actor_start) {
         uint16_t range = (uint16_t)(BUILD_RANGES + 2 * actor);
-        cyc_mod_poke(range, (uint8_t)(end / 4 + 1));
+        cyc_mod_poke(range, (uint8_t)((end / 4 + 1) | pose_kind));
         cyc_mod_poke((uint16_t)(range + 1), (uint8_t)(actor_start / 4 + 1));
     }
-    if (actor < 2) draw_linked_sprite(actor, false);
+    if (actor < 2 && pose_kind != POSE_CHIN_LADDER) draw_linked_sprite(actor, false);
     cyc_mod_poke(BUILD_TAG, BUILD_ACTIVE);
     actor_tag = 0;
     return 0;
@@ -542,7 +670,8 @@ static int finish_actor(uint16_t pc)
 
 static int palette(uint16_t pc)
 {
-    if (cyc_mod_prg_offset(pc) != 0x1E9A3 || !actor_tag) return 0;
+    if (cyc_mod_prg_offset(pc) != 0x1E9A3 || !actor_tag ||
+        chin_stock_ladder(cyc_mod_peek(ACTOR))) return 0;
     CycModRegs r;
     cyc_mod_regs(&r);
     r.a = cyc_mod_peek((uint16_t)(0xE9A7 + characters[actor_tag].object));
@@ -557,7 +686,7 @@ static int skip_npc_link(uint16_t pc)
 {
     if (cyc_mod_prg_offset(pc) != 0x1E938) return 0;
     unsigned holder = cyc_mod_peek(ACTOR);
-    if (!actor_tag && !burnov_holds_abobo(holder, 0) && !burnov_holds_abobo(holder, 1))
+    if (!actor_tag && !holds_special(holder, 0) && !holds_special(holder, 1))
         return 0;
     CycModRegs r;
     cyc_mod_regs(&r);
@@ -572,9 +701,9 @@ static int reverse_sprites(uint16_t pc)
     for (unsigned player = 0; player < 2; ++player) {
         if (!dd2_character_selected(player)) continue;
         uint16_t p = (uint16_t)(BUILD_RANGES + 2 * player);
-        uint8_t lo = cyc_mod_peek(p), hi = cyc_mod_peek((uint16_t)(p + 1));
+        uint8_t raw = cyc_mod_peek(p), lo = raw & RANGE_MASK, hi = cyc_mod_peek((uint16_t)(p + 1));
         if (lo >= hi || hi > 64) continue;
-        cyc_mod_poke(p, (uint8_t)(64 - hi));
+        cyc_mod_poke(p, (uint8_t)((64 - hi) | (raw & (POSE_LADDER | POSE_HELD))));
         cyc_mod_poke((uint16_t)(p + 1), (uint8_t)(64 - lo));
     }
     return 0;
@@ -614,9 +743,9 @@ void dd2_character_restore_sprites(void)
         uint8_t id = dd2_character_selected(player);
         if (!id) continue;
         uint16_t p = (uint16_t)(DISPLAY_RANGES + 2 * player);
-        unsigned lo = cyc_mod_peek(p), hi = cyc_mod_peek((uint16_t)(p + 1));
+        unsigned raw = cyc_mod_peek(p), lo = raw & RANGE_MASK, hi = cyc_mod_peek((uint16_t)(p + 1));
         if (lo >= hi || hi > 64) continue;
-        memset(displayed + lo, id, hi - lo);
+        memset(displayed + lo, id | (raw & (POSE_LADDER | POSE_HELD)), hi - lo);
         displayed_special = true;
     }
     if (displayed_special && !cart_ready) cart_ready = load_character_palettes();
@@ -659,19 +788,80 @@ static int resume_sprites(uint16_t pc)
 
 bool dd2_character_has_sprites(void) { return enabled && displayed_special && cart_ready; }
 
+static const uint8_t *custom_tile(uint8_t tag, unsigned tile)
+{
+    if (tile >= 48) return NULL;
+    unsigned id = tag & 0x0F;
+    if (tag & POSE_HELD) return held_tiles[id][tile];
+    if (tag & POSE_LADDER) return ladder_tiles[id][tile];
+    return NULL;
+}
+
+static bool is_chin_ladder(uint8_t tag)
+{
+    return (tag & RANGE_MASK) == DD2_CHARACTER_CHIN &&
+           (tag & POSE_CHIN_LADDER) == POSE_CHIN_LADDER;
+}
+
+static unsigned tile_index(const uint8_t *row, unsigned column)
+{
+    return (row[column / 2] >> (4 * (1 - (column & 1)))) & 15;
+}
+
 uint8_t dd2_character_sprite_byte(unsigned slot, uint16_t pattern)
 {
-    uint8_t id = slot < 64 && dd2_character_has_sprites() ? displayed[slot] : 0;
-    if (!id) return cyc_render_chr(pattern);
+    uint8_t tag = slot < 64 && dd2_character_has_sprites() ? displayed[slot] : 0;
+    uint8_t id = tag & 0x0F;
+    if (!id || is_chin_ladder(tag)) return cyc_render_chr(pattern);
+    if (tag & (POSE_LADDER | POSE_HELD)) {
+        const uint8_t *tile = custom_tile(tag, cyc_render_oam()[slot * 4 + 1]);
+        if (tile) {
+            /* For custom art the two pattern bytes serve as an opacity mask.
+             * Look up the original palette index separately during colouring. */
+            if (pattern & 8) return 0;
+            const uint8_t *row = tile + (pattern & 7) * 4;
+            uint8_t mask = 0;
+            for (unsigned x = 0; x < 8; ++x)
+                if (tile_index(row, x)) mask |= (uint8_t)(0x80 >> x);
+            return mask;
+        }
+    }
     size_t offset = 0x20000u + (size_t)characters[id].chr_bank * 1024u + (pattern & 0x07FFu);
     return cart[offset];
 }
 
-uint32_t dd2_character_color(unsigned slot, unsigned palette_index, unsigned value)
+uint32_t dd2_character_color(unsigned slot, unsigned palette, unsigned value,
+                             unsigned row, unsigned column)
 {
-    uint8_t id = slot < 64 && dd2_character_has_sprites() ? displayed[slot] : 0;
-    unsigned index = (palette_index & 3u) * 4u + (value & 3u);
-    return id ? cyc_render_color_value(colors[id][index]) : cyc_render_color(16 + (int)index);
+    uint8_t tag = slot < 64 && dd2_character_has_sprites() ? displayed[slot] : 0;
+    uint8_t id = tag & 0x0F;
+    unsigned index = (palette & 3u) * 4u + (value & 3u);
+    if (is_chin_ladder(tag)) {
+        unsigned tile = cyc_render_oam()[slot * 4 + 1];
+        /* Both players use the same climbing pieces with different OAM
+         * palettes. Match the material by piece so skin cannot tint the suit. */
+        static const uint8_t boots[] = { 0, 1, 1, 10 };
+        switch (tile) {
+        case 0x37: case 0x3B: case 0x6C: case 0x7C: /* jacket and trousers */
+            index = 12 + (value & 3u);
+            break;
+        case 0x43:
+            index = boots[value & 3u];
+            break;
+        default: /* head, hands and arms */
+            index = value & 3u;
+            break;
+        }
+        return cyc_render_color_value(colors[id][index]);
+    }
+    if (id) {
+        if (tag & (POSE_LADDER | POSE_HELD)) {
+            const uint8_t *tile = custom_tile(tag, cyc_render_oam()[slot * 4 + 1]);
+            if (tile) index = tile_index(tile + (row & 7) * 4, column & 7);
+        }
+        return cyc_render_color_value(colors[id][index]);
+    }
+    return cyc_render_color(16 + (int)index);
 }
 
 void dd2_character_story_start_enabled(bool on)

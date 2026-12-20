@@ -8,11 +8,13 @@
 
 ---
 
-**Windows v2.4** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/v2.4/Double.Dragon.II.CRT-Windows-x64.v2.4.zip) · [Release notes / Novedades](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/v2.4)
+**Windows v2.5 · DOUBLE DRAGON II — SIX PATHS OF REVENGE** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/six-paths-of-revenge-windows/Double.Dragon.II.Six.Paths.of.Revenge-Windows-x64.v2.5.zip) · [Release notes / Novedades](packaging/RELEASE_NOTES_v2.5.md)
+
+El estreno incluye seis luchadores seleccionables y el prólogo ilustrado **Abobo in Love**, que desemboca en **Love Hurts**. [Campañas y dirección gráfica](docs/Personajes%20Especiales/README.md)
 
 [Character select](#character-select) · [Selector de personajes](#selector-de-personajes) · [Level select](#level-select) · [Selector de niveles](#selector-de-niveles)
 
-[Architecture / Arquitectura](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons](#fixed-attack-buttons)
+[Combat visual audit / Auditoría visual de combate](docs/combat-visual-audit.md) · [Architecture / Arquitectura](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons](#fixed-attack-buttons)
 
 ---
 

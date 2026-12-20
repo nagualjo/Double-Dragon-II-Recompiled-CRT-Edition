@@ -12,3 +12,4 @@ void dd2_character_story_start_enabled(bool on);
 
 const Dd2StoryCard *dd2_story_active_card(void);
 void dd2_story_tick_card(void);
+Dd2StoryIntro dd2_story_active_intro(void);

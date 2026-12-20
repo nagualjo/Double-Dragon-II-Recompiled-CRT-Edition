@@ -22,13 +22,13 @@ def check_menu(exe, rom, tmp):
     def enabled():
         state = catalog / "state.toml"
         if not state.exists():
-            return False
+            return True
         rows = tomllib.loads(state.read_text(encoding="utf-8")).get("feature", [])
-        return next((row["enabled"] for row in rows if row["package_id"] == "dd2.story"), False)
+        return next((row["enabled"] for row in rows if row["package_id"] == "dd2.story"), True)
 
     args = ["--mods-root", str(catalog), "--ram-init", "zeros", "--paused",
             "--window-input", str(ROOT / "route.txt"), "--uncapped", "--exit-after", "1100"]
-    for run in ("enable", "restart"):
+    for run in ("disable", "restart"):
         window = Window(exe, rom, tmp, run, env_extra={"NESRECOMP_REPLAY_RECORD": "0"}, args=args)
         window.sock.settimeout(60)
 
@@ -40,15 +40,15 @@ def check_menu(exe, rom, tmp):
 
         try:
             window.cmd("step", frames=760)
-            if run == "enable":
-                expect(enabled(), False, "default off")
-                keys("Escape", "Up", "Return", "Down", "Return")
-                expect(enabled(), True, "story routes enabled")
-                keys("Escape")
-            else:
-                expect(enabled(), True, "story routes persist after restart")
+            if run == "disable":
+                expect(enabled(), True, "default on")
                 keys("Escape", "Up", "Return", "Down", "Return")
                 expect(enabled(), False, "story routes disabled")
+                keys("Escape")
+            else:
+                expect(enabled(), False, "story routes remain disabled after restart")
+                keys("Escape", "Up", "Return", "Down", "Return")
+                expect(enabled(), True, "story routes enabled")
         finally:
             window.quit()
     print("PASS story menu toggle and persistence")

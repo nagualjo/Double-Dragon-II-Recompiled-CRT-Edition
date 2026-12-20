@@ -74,9 +74,26 @@ nesrecomp_add_cycle_game(dd2recomp
     REGION       NTSC
     ${dd2_boxart}
     MODS
-    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "src/dd2_story_card.c" "mods/fixed_attacks.c" "mods/level_select.c"
+    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "src/dd2_story_card.c" "src/dd2_story_intro.c" "mods/fixed_attacks.c" "mods/level_select.c"
                  "mods/story_routes.c" "mods/story_progression.c" "mods/characters.c" "${DD2_STORY_PROFILES}"
     ${dd2_options})
+
+# Embed only original illustrations; the font stays in the loaded cartridge.
+set(_dd2_intro_header "/* Generated from original campaign art. */\n")
+set(_dd2_intro_scenes
+    "01-el-secuestro-redibujo" "02-la-noticia-redibujo" "03-el-recuerdo-redibujo"
+    "04-la-confusion-redibujo" "05-la-decision-redibujo" "07-la-puerta-redibujo")
+set(_dd2_intro_index 0)
+foreach(_scene IN LISTS _dd2_intro_scenes)
+    set(_png "${CMAKE_CURRENT_SOURCE_DIR}/assets/story/abobo-in-love/intro/${_scene}-nes-256x240.png")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_png}")
+    file(READ "${_png}" _dd2_intro_hex HEX)
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1,\n" _dd2_intro_bytes "${_dd2_intro_hex}")
+    string(APPEND _dd2_intro_header "static const unsigned char intro_png_${_dd2_intro_index}[] = {\n${_dd2_intro_bytes}};\n")
+    math(EXPR _dd2_intro_index "${_dd2_intro_index} + 1")
+endforeach()
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/dd2_intro_png.h" CONTENT "${_dd2_intro_header}")
+target_include_directories(dd2recomp PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${NESRECOMP_ROOT}/runner/src")
 
 # Standalone route validation does not need a ROM at runtime.
 add_executable(dd2_story_tests EXCLUDE_FROM_ALL

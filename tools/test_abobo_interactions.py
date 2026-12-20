@@ -50,8 +50,10 @@ def check(exe, rom, tmp):
                 if n < 1046 or (ram[0x43+player] & 127) != 127 or ram[0x44C] != 128 | player:
                     continue
                 lo, hi = ram[0x43E+2*player:0x440+2*player]
+                expect(bool(lo & 0x40), True, label + " authored held pose")
+                lo &= 0x3F
                 expect(lo < hi <= 64, True, label + " held Abobo owns visible sprites")
-                expect(signature(oam[lo:hi]) in stagger, True, label + " native held body")
+                expect(all(p[1] < 48 for p in oam[lo:hi]), True, label + " held tiles")
                 seen += 1
             expect(seen >= 10, True, label + " grab duration")
             print("PASS", label, "knife, baton and", seen, "held frames", flush=True)

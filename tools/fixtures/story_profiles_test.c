@@ -17,7 +17,7 @@ static const Dd2StoryCard test_cards[DD2_STORY_END + 1] = {
 };
 
 static const Dd2StoryProfile test_profile = {
-    &test_route, DD2_STORY_DIFFICULTY_UNLOCK_ALL, 73, test_cards
+    &test_route, DD2_STORY_DIFFICULTY_UNLOCK_ALL, 73, test_cards, DD2_STORY_INTRO_NATIVE
 };
 
 const Dd2StoryProfile *dd2_story_for_character(uint8_t character)

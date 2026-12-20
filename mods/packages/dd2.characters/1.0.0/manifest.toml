@@ -25,7 +25,7 @@ id = "player-1"
 label = "Player 1 character"
 description = "Start a new game to apply. Hold Up and press an attack button for the special move."
 type = "choice"
-default = "0"
+default = "4"
 
 [[option.choice]]
 value = "0"

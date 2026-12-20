@@ -194,3 +194,17 @@ jugador original. La patada giratoria alterna poses del luchador en las
 cuatro fases y refleja su dibujo cuando corresponde. Se conservan los tiempos
 y las colisiones del motor. Las [pruebas de combate](character-select.md)
 describen la cobertura de ambos puestos y sentidos.
+
+## Character combat presentation · H14–H15
+
+`mods/characters.c` replaces the selected player's presentation during
+Burnov's live hold and ladder states. Combat coordinates and timings remain
+in the native game. The saved sprite ranges carry pose flags so that DMA,
+list reversal and save-state restoration retain the correct artwork.
+
+`tools/draw_ladder_sprites.py` draws and encodes the original poses into
+`mods/ladder_sprites.h`. Each opaque pixel stores a 4-bit index into the selected fighter's
+cartridge palette. The renderer uses the same indices in its normal
+and smoothed drawing paths. The PPU sprite list retains the native
+positioning and size constraints. The [visual audit](combat-visual-audit.md)
+records the test procedure, sprite budget fallback and remaining checks.

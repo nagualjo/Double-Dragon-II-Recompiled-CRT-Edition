@@ -9,8 +9,10 @@ activada por esta integración documental.
 
 - [Biblia narrativa v0.2](Double_Dragon_II_Biblia_Narrativa_v02.docx) define el universo, los seis protagonistas y los arcos generales. Sus títulos, recorridos y finales son provisionales.
 - [Abobo in Love · continuidad v0.3](ABOBO_IN_LOVE_CONTINUIDAD.md) desarrolla la primera campaña. Sus decisiones expresamente aprobadas guían a Abobo. Los borradores y las opciones pendientes requieren revisión.
+- [Dirección gráfica de las seis campañas](DIRECCION_GRAFICA_CAMPANAS.md) fija el retrato de Marian como referencia para la luz, la trama y el marco de las ilustraciones.
 - [Sistema de historias](../story-routes.md) describe lo que el código permite hoy.
 - [Investigación de introducciones](../story-intro-research.md) recoge las posibilidades y límites de nuevas pantallas.
+- [Guía de ilustraciones de introducción](GUIA_ILUSTRACIONES_INTRO.md) recoge el proceso de dibujo, reducción y verificación para las próximas campañas.
 
 Las fuentes creativas describen intenciones. El código y las pruebas determinan
 qué está implementado. Si dos propuestas creativas entran en conflicto, registrar
@@ -46,14 +48,23 @@ independientes.
 
 ## Abobo · decisiones para producción
 
-La portada tiene concepto acordado y composición pendiente. Las cinco escenas
-de introducción siguen este orden
+La [sección 4 · Abobo in Love (The Power of Love)](ABOBO_IN_LOVE_EVOLUCION.md)
+reúne la evolución visual de Marian y Abobo, desde los primeros bocetos
+hasta el recuerdo de la ambulancia.
+
+El [guion de Abobo in Love](ABOBO_IN_LOVE_GUION.md) reúne la introducción
+aprobada, las transiciones de misión y una versión del desenlace para revisión.
+
+La portada tiene concepto acordado y composición pendiente. La introducción
+abre con la cartela nativa «IN 19XX…». Las seis escenas ilustradas se
+mantienen en este orden
 
 1. El secuestro.
 2. El secreto y la hamburguesa que cae.
 3. El recuerdo de Marian ayudando a Abobo.
 4. La gran confusión entre amabilidad y amor.
 5. La decisión de hablar con el jefe.
+6. El almacén y la entrada a **Mission 1 - Love Hurts**.
 
 Las dos primeras tarjetas de misión están aprobadas narrativamente. Las demás
 son borradores. La guía conserva los textos completos y las variantes.
@@ -73,8 +84,9 @@ son borradores. La guía conserva los textos completos y las variantes.
 El desenlace de tres escenas tiene concepto aprobado y textos y montaje pendientes.
 El epílogo de la hamburguesería tiene el remate de Linda aprobado como concepto.
 Las variantes de texto, música, HUD y ataques especiales siguen siendo opcionales.
-El inventario de 19 pantallas incluye portada, cinco introducciones, nueve
-misiones, tres escenas finales y un epílogo. El número puede cambiar.
+Además de la cartela nativa, el inventario reúne 20 piezas propias. Incluye la portada, seis
+pantallas ilustradas de introducción, nueve tarjetas de misión, tres escenas
+finales y un epílogo. El número puede cambiar.
 
 ## Contrato para adaptar las historias
 
@@ -90,11 +102,11 @@ puede incluir varias áreas. Verificar la correspondencia antes de asignar una
 tarjeta y conservar las transiciones de las áreas sin tarjeta propia.
 
 El sistema H10 ofrece tarjetas superpuestas de texto, selección de secuencias
-nativas intermedias y claves de versión guardadas. La distribución conserva la
-historia común. No existe todavía un reproductor de ilustraciones nuevas a
-pantalla completa ni una introducción o final propios por personaje. Los cambios
-de título, jefes, enemigos y escenas individuales requieren investigación y
-pruebas específicas. El selector de historias externas es una idea futura.
+nativas intermedias y claves de versión guardadas. La introducción jugable de
+Abobo incorpora seis ilustraciones con texto propio. Los demás perfiles mantienen
+la apertura original. Las introducciones de los demás personajes y los desenlaces
+propios requieren integración y pruebas por perfil. El selector de historias
+externas sigue como propuesta. [Introducción de Abobo](../story-intro-research.md#introducción-de-abobo).
 
 ## Hitos de adaptación
 
@@ -109,9 +121,11 @@ pruebas específicas. El selector de historias externas es una idea futura.
    ilustración propia y texto separado. Comprobar CRT, controles, pausa, carga,
    continuación y conservación de la campaña original.
 4. **Producción.** Tras aprobar el prototipo, ampliar a la introducción de Abobo,
-   las tarjetas de misión, el desenlace y el epílogo. Revisar los borradores
+   las tarjetas de misión, el desenlace y el epílogo con la dirección gráfica
+   común. Revisar los borradores
    antes de producir sus ilustraciones.
-5. **Otras campañas.** Aplicar el formato validado a las otras cinco historias.
+5. **Otras campañas.** Aplicar la dirección gráfica común y el formato validado
+   a las otras cinco historias.
    Registrar los criterios de aceptación y la evidencia por campaña.
 
 ## Conservación y revisión

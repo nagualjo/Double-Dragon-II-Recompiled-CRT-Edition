@@ -12,10 +12,17 @@ int main(void)
     uint8_t value = 0;
     Dd2StoryRoute route = dd2_story_stock;
     CHECK(dd2_story_valid(&route));
-    for (unsigned id = 0; id < 256; ++id)
+    const Dd2StoryProfile *abobo = dd2_story_for_character(DD2_CHARACTER_ABOBO);
+    CHECK(abobo->intro == DD2_STORY_INTRO_ABOBO);
+    CHECK(abobo->route == &dd2_story_stock);
+    CHECK(abobo->difficulty == DD2_STORY_DIFFICULTY_UNLOCK_ALL);
+    CHECK(abobo->save_key && dd2_story_profile_by_key(abobo->save_key) == abobo);
+    for (unsigned id = 0; id < 256; ++id) {
+        if (id == DD2_CHARACTER_ABOBO) continue;
         CHECK(dd2_story_for_character((uint8_t)id) ==
               (id >= DD2_CHARACTER_LINDA && id < DD2_CHARACTER_COUNT ?
                &dd2_story_all_paths_profile : &dd2_story_standard_profile));
+    }
     CHECK(dd2_story_standard_profile.route == dd2_story_all_paths_profile.route);
     CHECK(dd2_story_all_paths_profile.difficulty == DD2_STORY_DIFFICULTY_UNLOCK_ALL);
     for (unsigned area = 0; area < DD2_STORY_AREAS; ++area) {
@@ -62,7 +69,7 @@ int main(void)
     route = dd2_story_stock; route.scenes[0] = DD2_SCENE_NONE;
     CHECK(!dd2_story_valid(&route));
     Dd2StoryCard cards[DD2_STORY_END + 1] = {{ "Field notes", { "Keep watch." }, 180 }};
-    Dd2StoryProfile profile = { &dd2_story_stock, DD2_STORY_DIFFICULTY_ROUTE, 7, cards };
+    Dd2StoryProfile profile = { &dd2_story_stock, DD2_STORY_DIFFICULTY_ROUTE, 7, cards, DD2_STORY_INTRO_NATIVE };
     CHECK(dd2_story_card_for_area(&profile, 0) == cards);
     CHECK(!dd2_story_card_for_area(&profile, 1));
     CHECK(!dd2_story_card_for_area(&profile, 16));

@@ -239,7 +239,8 @@ def verify_bodies(fighter, select, play, tmp):
     strike = (0, 21, 16, 16, 21, 14, 17)[fighter]
     # Ordered by the original move's animation sequence.
     sequences = {
-        0x42: [(0x10, ready), (0x11, reach if fighter == 4 else finish)],
+        0x42: [(0x10, (0, 0x0E, 0x0F, 0x0E, 0x0C, 0x0C, 0x0E)[fighter]),
+               (0x11, (0, 0x0D, 0x0E, 0x0D, 0x0D, 0x0D, 0x0D)[fighter])],
         0x43: [(0x12, ready), (0x13, reach), (0x14, finish)],
         0x45: [(0x10, ready), (0x5E, reach), (0x5F, finish), (0x11, finish)],
         0x4E: [(0x23, reach)],

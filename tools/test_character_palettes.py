@@ -8,6 +8,8 @@ from test_characters import harness
 from test_fixed_attacks import ROOT, START, expect
 from test_level_select import NEW_GAME
 
+NATIVE_LADDER_FIGHTERS = (1, 6)  # Linda and Right Arm
+
 # Fighter, mission, native wave, object, graphics bank, palette, dash frame.
 CASES = (
     (1, 1, 6, 4, 0x44, 2, None),
