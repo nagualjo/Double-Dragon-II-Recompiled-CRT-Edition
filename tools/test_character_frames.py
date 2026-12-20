@@ -300,15 +300,19 @@ def verify_ninja_walk(case, scene, select, play, tmp):
 
     select(3, 3)
     play(FIGHT, 1035, 1035, "--save-state", "1035:ninja-walk.state")
+    # Keep enemies from interrupting the long run and its idle animation.
+    empty_street = "".join(f"{n} POKE {a:04X} 00\n" for n in range(1040, 1117, 4)
+                           for a in (0x3E, 0x3F, 0x40, 0x41, 0x42, 0x425, 0x426))
     directions = ("RIGHT", "LEFT", "UP", "DOWN", "UP+RIGHT", "UP+LEFT", "DOWN+RIGHT", "DOWN+LEFT")
     for direction in (*directions, "reverse"):
-        # Start on the far side of the lane for downward routes.
+        # Give long runs room before the sprite reaches the screen edge.
+        x = 0xA0 if "LEFT" in direction else 0x50
         y = 0x68 if direction.startswith("DOWN") else 0x41
-        start = ("1040 POKE 0077 6A\n1040 POKE 0078 98\n"
+        start = (f"1040 POKE 0077 {x:02X}\n1040 POKE 0078 {x+0x12:02X}\n"
                  f"1040 POKE 0092 {y:02X}\n1040 POKE 0093 {y+2:02X}\n")
         keys = [(1040, direction)] if direction != "reverse" else [(1040, "RIGHT"), (1070, "LEFT")]
         controls = "".join(f"{n} {pad}{key}\n" for n, key in (*keys, (1102, "-")) for pad in ("", "2:"))
-        play(FIGHT + start + controls, 1040, 1116, "--load-state", "ninja-walk.state")
+        play(FIGHT + start + controls + empty_street, 1040, 1116, "--load-state", "ninja-walk.state")
         strides = [Counter(), Counter()]
         positions = [set(), set()]
         for n, _, oam, ram in records(tmp, 1040, 1116):

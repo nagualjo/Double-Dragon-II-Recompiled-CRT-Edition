@@ -1,5 +1,28 @@
 # Auditoría visual de combate · H13–H15
 
+## Ninja · velocidad de carrera
+
+En USA Rev 1, Billy y Jimmy usan el valor `$04` para caminar. El Ninja
+enemigo (objeto `$0F`, estado de carrera `$02`) usa `$08`. En un tramo
+horizontal libre, eso equivale a `510/256` y `1020/256` píxeles por
+actualización de movimiento, respectivamente. La medición del enemigo
+usa su IA en la misión 8, con la oleada adelantada para preparar la prueba.
+El [desensamblado japonés del banco 02](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/main/Double%20Dragon%20II/bank_02.asm#L402-L419)
+sirvió para localizar el código que se comprobó en el cartucho USA Rev 1.
+
+El MOD toma el valor nativo de `$826C` y lo aplica en `$9E6A` al cálculo de
+desplazamiento en suelo del Ninja seleccionado. El jugador sigue en el
+estado `$01`, con la carrera agachada, la proyección de diagonales y las
+colisiones originales. El valor persistente en `$0316` conserva la
+desaceleración de reposo y los parámetros de las demás acciones.
+
+`python -B tools/test_ninja_speed.py "build-characters/Release/Double Dragon II CRT.exe"`
+mide las coordenadas del mundo, incluidas las fracciones de píxel. La
+prueba usa las ocho direcciones en ambos puestos, un compañero clásico,
+la frenada, la recarga durante una carrera y los límites de la misión 1.
+Antes del cambio, la prueba midió `510/256` en el Ninja jugable donde
+esperaba `1020/256`.
+
 ## Ninja · carrera agachada
 
 El desplazamiento en suelo (estado `$01`) solicita las poses `$00`, `$01`,

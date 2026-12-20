@@ -14,6 +14,7 @@
 #define DIFFICULTY1_ID "dd2.characters.difficulty1"
 #define DIFFICULTY2_ID "dd2.characters.difficulty2"
 #define STATE_ID "dd2.characters.state"
+#define NINJA_SPEED_ID "dd2.characters.ninja-speed"
 #define STRONG_ID "dd2.characters.strong"
 #define CONTACT_ID "dd2.characters.contact"
 #define IMPACT_ID "dd2.characters.impact"
@@ -121,6 +122,20 @@ static int player_state(uint16_t pc)
     const Character *c = &characters[id];
     bool special = (cyc_mod_peek((uint16_t)(HELD + r.x)) & 0x08) != 0;
     r.y = special ? c->special : r.y == PUNCH ? c->punch : c->kick;
+    cyc_mod_set_regs(&r);
+    return 0;
+}
+
+static int ninja_walk_speed(uint16_t pc)
+{
+    if (cyc_mod_prg_offset(pc) != 0x9E6A) return 0;
+    CycModRegs r;
+    cyc_mod_regs(&r);
+    if (r.a != 4 || dd2_character_selected(r.y) != DD2_CHARACTER_NINJA ||
+        (cyc_mod_peek((uint16_t)(STATE + r.y)) & 0x7F) != WALK) return 0;
+    /* Use the enemy's running speed for this calculation. Keep $0316 intact
+     * so idle deceleration and other actions inherit the original value. */
+    r.a = cyc_mod_peek(0x826C); /* Ninja's LDY immediate in the same PRG bank */
     cyc_mod_set_regs(&r);
     return 0;
 }
@@ -598,7 +613,8 @@ void dd2_character_story_start_enabled(bool on)
 
 static void hooks(int on)
 {
-    const char *ids[] = { START_ID, DIFFICULTY1_ID, DIFFICULTY2_ID, STATE_ID, BUILD_ID, BUILT_ID, RESUME_ID,
+    const char *ids[] = { START_ID, DIFFICULTY1_ID, DIFFICULTY2_ID, STATE_ID, NINJA_SPEED_ID,
+        BUILD_ID, BUILT_ID, RESUME_ID,
         STRONG_ID, CONTACT_ID, IMPACT_ID, REVERSE_ID,
         ACTOR_ID, ANIMATION_ID, FINISH_ID, PALETTE_ID, LINK_ID, DMA_ID };
     for (unsigned i = 0; i < sizeof ids / sizeof ids[0]; ++i)
@@ -628,6 +644,7 @@ NES_MOD_CONSTRUCTOR(register_dd2_characters)
         !nes_mod_register_function_entry_plugin(DIFFICULTY1_ID, 0xED47, extreme_default) ||
         !nes_mod_register_function_entry_plugin(DIFFICULTY2_ID, 0xED68, extreme_default) ||
         !nes_mod_register_function_entry_plugin(STATE_ID, 0x84AF, player_state) ||
+        !nes_mod_register_function_entry_plugin(NINJA_SPEED_ID, 0x9E6A, ninja_walk_speed) ||
         !nes_mod_register_function_entry_plugin(STRONG_ID, 0x8F0E, strong_animation) ||
         !nes_mod_register_function_entry_plugin(CONTACT_ID, 0xB3FA, contact) ||
         !nes_mod_register_function_entry_plugin(IMPACT_ID, 0xAE27, impact) ||

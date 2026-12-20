@@ -30,6 +30,10 @@ abre las nueve misiones, incluso al bajar la dificultad. Cada partida conserva
 sus personajes al guardar y continuar. Todos comparten la historia original.
 Consulta [cómo preparar tramas distintas](story-routes.md).
 
+El Ninja corre agachado al mantener una dirección. Su velocidad en suelo es
+la del Ninja enemigo y duplica la de Billy y Jimmy. Consulta la
+[medición y las pruebas](combat-visual-audit.md#ninja--velocidad-de-carrera).
+
 ## Integración
 
 `mods/characters.c` mantiene los objetos humanos y adapta estados en $84AF.

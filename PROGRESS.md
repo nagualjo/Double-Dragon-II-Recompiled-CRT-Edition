@@ -1,5 +1,15 @@
 # PROGRESS.md
 
+## Ninja · velocidad de carrera
+
+- En suelo, el Ninja jugable usa la velocidad de su equivalente enemigo.
+  En línea recta avanza `1020/256` píxeles por actualización frente a
+  `510/256` de Billy y Jimmy.
+- La compilación Release de Windows pasó la comparación en ocho direcciones
+  para P1 y P2, la frenada, la recarga, los límites visibles de la misión 1,
+  la cámara y la entrada a la escalera.
+- [Implementación y reproducción](docs/combat-visual-audit.md#ninja--velocidad-de-carrera).
+
 ## Ninja · carrera agachada
 
 - La animación de desplazamiento alterna dos poses nativas agachadas y
