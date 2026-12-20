@@ -126,6 +126,8 @@ static int player_state(uint16_t pc)
     if (!id || (r.y != PUNCH && r.y != KICK)) return 0;
     const Character *c = &characters[id];
     bool special = (cyc_mod_peek((uint16_t)(HELD + r.x)) & 0x08) != 0;
+    if (id == DD2_CHARACTER_NINJA && special)
+        cyc_mod_poke(OBJECT_LINK + r.x, r.x); /* pending cast, no equipped weapon */
     r.y = special ? c->special : r.y == PUNCH ? c->punch : c->kick;
     cyc_mod_set_regs(&r);
     return 0;
