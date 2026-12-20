@@ -79,6 +79,24 @@ crc32 = 0xFEDCB511
 
 # Bank 02. Animation, contact geometry and hit result are separate choices.
 [[mod_function_hook]]
+id = "dd2.characters.star-release"
+addr = 0x9043
+length = 8
+crc32 = 0xDE8DEB83
+
+[[mod_function_hook]]
+id = "dd2.characters.star-launch"
+addr = 0x905F
+length = 8
+crc32 = 0xB0CCDF70
+
+[[mod_function_hook]]
+id = "dd2.characters.star-aim"
+addr = 0x9D63
+length = 8
+crc32 = 0x0264E69C
+
+[[mod_function_hook]]
 id = "dd2.characters.strong"
 addr = 0x8F0E
 length = 8

@@ -247,7 +247,7 @@ Hold **Up + one attack button** for the special. **A+B** jumps. With
 |---|---|---|---|
 | Linda | Punch | Kick | Elbow |
 | Chin Taimei | Weapon strike | Low kick | Flip across lanes |
-| Ninja Boss | Punch | Kick | Dash strike |
+| Ninja Boss | Punch | Kick | Ninja star |
 | Abobo | Punch | Advancing kick | Heavy punch |
 | Burnov | Punch | Heavy punch | Shoulder charge |
 | Right Arm | Punch | Follow-up strike | Shoulder charge |

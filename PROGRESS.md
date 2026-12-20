@@ -1,5 +1,13 @@
 # PROGRESS.md
 
+## Ninja · lanzamiento de estrella
+
+- Arriba con un botón de ataque lanza la estrella original en el carril del
+  Ninja. La preparación y el lanzamiento usan sus poses de suelo.
+- Las comprobaciones cubren los dos jugadores, ambos sentidos, controles
+  clásicos y fijos, daño, fuego amigo y uso compartido de huecos de armas.
+- [Implementación y reproducción](docs/combat-visual-audit.md#ninja--lanzamiento-de-estrella).
+
 ## Ninja · velocidad de carrera
 
 - En suelo, el Ninja jugable usa la velocidad de su equivalente enemigo.

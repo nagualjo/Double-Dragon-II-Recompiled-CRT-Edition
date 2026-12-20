@@ -50,13 +50,15 @@ def expected_pose(fighter, state, raw):
     # Explicit observed substitutions, independent of the C renderer. An
     # unrecognised action must not silently expand the list of exceptions.
     if state == 0x47 and raw == 0x10:
-        return Pose(state, raw, {3: 0x14, 4: 0x15, 5: 0x0D, 6: 0x25}[fighter], "dash")
+        return Pose(state, raw, {4: 0x15, 5: 0x0D, 6: 0x25}[fighter], "dash")
     if fighter == 3 and state == 0 and raw in (0, 1):
         return Pose(state, raw, 2, "idle")
     if fighter == 3 and state == 1 and raw == 2:
         return Pose(state, raw, 0, "crouched run")
     if fighter == 3 and state == 0x31 and raw == 0x15:
         return Pose(state, raw, 2, "empty")
+    if fighter == 3 and state == 0x42 and raw in (0x10, 0x11):
+        return Pose(state, raw, 6 if raw == 0x10 else 0x11, "star throw")
     if state == 0x39 and 0x1F <= raw <= 0x22:
         strike = (0, 0x15, 0x10, 0x10, 0x15, 0x0D, 0x11)[fighter]
         return Pose(state, raw, strike if raw in (0x20, 0x22) else 6, "cyclone")
@@ -228,6 +230,8 @@ def pose_stream(ram, poses, actor, wrong=False):
             data[0xC7+actor] = (flip ^ mirror) | pose.native
         else:
             data[0xC7+actor] = flip | pose.raw
+            if pose.reason == "star throw":
+                data[0x44A+actor] = actor
         block = "".join(f"@ POKE {a:04X} {v:02X}\n" for a, v in data.items())
         start = SAVE + 1 + j*HOLD
         for frame in range(start, start + HOLD):

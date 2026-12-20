@@ -19,7 +19,7 @@ elegido para golpear al compañero, incluido el daño en 2P B.
 |---|---|---|---|---|---|
 | 1 | 1 Linda | 04 / 44 / 02 | Puño | Patada | Codazo |
 | 2 | 2 Chin Taimei | 09 / 4C / 07 | Golpe con arma | Patada baja | Voltereta con cambio de línea |
-| 3 | 3 Ninja Boss | 0F / 56 / 0D | Puño | Patada | Avance con golpe |
+| 3 | 3 Ninja Boss | 0F / 56 / 0D | Puño | Patada | Estrella ninja |
 | 4 | 4 Abobo | 06 / 46 / 04 | Puño | Patada en avance | Puño fuerte |
 | 5 | 5 Burnov | 07 / 50 / 05 | Puño | Puño fuerte | Embestida |
 | 6 | 6 Right Arm | 0A / 54 / 08 | Puño | Segundo golpe | Embestida |
@@ -33,6 +33,9 @@ Consulta [cómo preparar tramas distintas](story-routes.md).
 El Ninja corre agachado al mantener una dirección. Su velocidad en suelo es
 la del Ninja enemigo y duplica la de Billy y Jimmy. Consulta la
 [medición y las pruebas](combat-visual-audit.md#ninja--velocidad-de-carrera).
+Con **Arriba + A** o **Arriba + B**, el Ninja desarmado lanza una estrella
+hacia donde mira. El ataque usa un hueco libre de los dos que el juego reserva
+para armas y proyectiles. [Auditoría del lanzamiento](combat-visual-audit.md#ninja--lanzamiento-de-estrella).
 
 ## Integración
 

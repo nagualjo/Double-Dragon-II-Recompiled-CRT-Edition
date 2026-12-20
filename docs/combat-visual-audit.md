@@ -38,6 +38,26 @@ de la ruta. La compilación corregida pasó 1.116 comprobaciones de carrera
 y 198 de reposo en P1 y P2. El recorrido cubre las ocho direcciones y un
 cambio de sentido sin pasar por reposo entre ambas direcciones.
 
+## Ninja · lanzamiento de estrella
+
+Con el Ninja desarmado, **Arriba + A** o **Arriba + B** ejecuta un lanzamiento
+desde el suelo. El cuerpo usa las poses `$06` y `$11` del lanzamiento nativo
+desde tierra. La estrella sale hacia donde mira el jugador y avanza por el
+mismo carril mientras desciende. El juego dibuja las dos fases de giro del
+objeto original `$19` y aplica el impacto nativo del estado `$78`.
+
+El especial usa la secuencia del jugador `$42` para la preparación, el sonido,
+el instante de salida y la recuperación. La salida busca un hueco libre en
+las posiciones 4 y 5. Si ambas están ocupadas, termina el gesto sin generar
+un objeto. El motor registra a P1 o P2 como propietario y aplica las reglas
+originales de daño a enemigos y fuego amigo. El ajuste de dirección solo
+interviene en las estrellas cuyo propietario es un jugador.
+
+`tools/test_ninja_star.py` verifica ambas direcciones y botones con los dos
+esquemas de control. También comprueba el impacto contra un Williams de la
+primera misión, la diferencia entre 2P A y 2P B, los dos lanzamientos
+simultáneos, la recarga durante la preparación y los huecos ocupados.
+
 ## H13 · Lanzamiento de objetos
 
 **Implementado y verificado localmente.** Los seis luchadores muestran una
