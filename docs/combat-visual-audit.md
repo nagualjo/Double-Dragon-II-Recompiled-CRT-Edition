@@ -319,3 +319,37 @@ sus casos propios.
 Las cuatro capturas de la escalera real, dos por luchador, coincidieron
 píxel por píxel con H13 en los mismos fotogramas. La comparativa está en
 `build-ladder-natives/Linda-y-Right-Arm-escaleras-originales.png`.
+
+## H15 · Escalera de Abobo
+
+Las dos fases de escalera usan los [PNG finales editados por Andrés](../assets/sprites/abobo-ladder/). Las fuentes se guardaron byte a byte, en un lienzo transparente de 32 × 48. La fase 1 corresponde a la animación 03 y la fase 2 a la 04. El generador lee la piel, la sombra, el cian, el blanco y el contorno directamente de esos PNG.
+
+Tras comparar el tamaño con la guardia, las fases `*-alta.png` añaden ocho filas encima del lienzo anterior. El juego desplaza el origen del dibujo ocho píxeles hacia arriba. Los PNG altos se sustituyeron por la versión final de Andrés, copiada byte a byte. Incluyen la paleta oscura y pequeños retoques en el pantalón y las botas dentro del mismo anclaje.
+
+La captura de la escalera de la misión 1 verificó 913 y 904 píxeles opacos para las dos fases en P1 y P2. En la fase 1, la coronilla queda en la fila 61 y la franja azul en la 62. La fase 2 fotografiada cinco píxeles antes en la subida queda en la fila 66. La lámina local está en `build-abobo-intro/verification-abobo-paleta-final/Abobo-escalera-paleta-final.png`.
+
+## H14 · Abobo en el agarre de Burnov
+
+La [sujeción A](../assets/sprites/abobo-held/Abobo-agarre.png) usa la guardia de Abobo, el rostro de daño y una rodilla visible. El [impacto C](../assets/sprites/abobo-held/Abobo-impacto.png) usa el retroceso recortado. En el impacto, el dibujo se desplaza cuatro píxeles en sentido opuesto a Burnov para dejar visible el torso. El punto de choque y la lógica del agarre conservan sus coordenadas.
+
+`tools/test_abobo_interactions.py` verifica contacto entre los píxeles del hombro y el guante en la sujeción y en el impacto, para P1 y P2 y en ambos sentidos. La captura de las cuatro vistas está en `build-abobo-intro/verification-abobo-burnov-contacto/Abobo-agarre-Burnov-en-juego.png`.
+
+## H14 · Agarres enemigos en Abobo in Love
+
+| Enemigo | Hallazgo | Comprobación local |
+| --- | --- | --- |
+| Burnov (`07`) | Agarra y golpea en las misiones 1 y 7. | Las fases A y C conservan contacto entre el guante y Abobo, con el enemigo a ambos lados del jugador. |
+| Bolo (`06`) | Sujeta y lanza por encima de la cabeza. Las tablas de oleadas de las misiones 3, 4, 5 y 8 incluyen este objeto. | La misión 3 permite comparar el lanzamiento completo de Billy y de Abobo en P1 en ambos sentidos. |
+| Abore (`08`) | Su tabla de ataques contiene golpes y acometida. Los estados de agarre enlazado pertenecen a Bolo y Burnov. | Auditoría de estados, tabla de ataques y código de sprites enlazados. |
+
+El parche reconoce un enlace activo del enemigo con P1. Durante el ataque `53` de Bolo, Abobo usa su pose nativa de retroceso al ser sujeto y su pose de caída cuando lo levantan. Se recolocan las piezas del sprite según la mano y el sentido de Bolo. En el mismo enlace se omite el dibujo de Billy. Al soltarlo, el motor retoma el estado nativo `1E`. El cambio de dibujo funciona por objeto y estado, independientemente de la misión o el número de oleada.
+
+Referencias del desensamblado NES para [los estados de agarre](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/main/Double%20Dragon%20II/bank_02.asm#L4018), [la tabla de ataques](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/main/Double%20Dragon%20II/bank_04.asm#L12283) y [las tablas de aparición](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/main/Double%20Dragon%20II/bank_06.asm#L4654).
+
+```powershell
+python tools/test_abobo_enemy_grabs.py "build-abobo-intro/Release/Double Dragon II CRT.exe" --gallery build-abobo-intro/verification-abobo-enemy-grabs
+```
+
+La prueba prepara una oleada y el ataque elegido. El motor ejecuta la sujeción, la elevación y la liberación. Comprueba las piezas visibles de Abobo y la ausencia de la figura enlazada de Billy. La comparación con Billy conserva los 8 puntos de daño, las coordenadas y la duración del lanzamiento. Para Burnov de la misión 7, la prueba abre la segunda sala y comprueba las dos poses y el contacto del guante en ambos sentidos. La versión anterior falla esta prueba por el Billy enlazado de Bolo.
+
+Las láminas de la misión 3 y de la misión 7 están en `build-abobo-intro/verification-abobo-enemy-grabs/`. Las pruebas cubren encuentros controlados y la auditoría de las demás apariciones. Queda pendiente una partida manual completa de la campaña.

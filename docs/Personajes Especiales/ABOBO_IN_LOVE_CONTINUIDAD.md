@@ -2,6 +2,30 @@
 
 Versión 0.3 --- 19 de diciembre de 2026
 
+## Punto de reanudación · Windows v2.5 y revisión de Abobo
+
+La edición Windows v2.5 ya incluye la introducción de *Abobo in Love*.
+El [guion de campaña](ABOBO_IN_LOVE_GUION.md) recoge la versión de trabajo
+para las tarjetas y el desenlace. Los apartados numerados conservan el
+plan original de la biblia v0.3.
+
+- **H14, agarres.** Bolo muestra a Abobo en P1 durante la sujeción, la
+  elevación y el lanzamiento. La prueba en la misión 3 compara ambos
+  sentidos con Billy y verifica los 8 puntos de daño y la misma trayectoria.
+  Burnov usa las poses A y C. Se verificó el contacto del guante con Abobo
+  en las misiones 1 y 7. [Pruebas de combate](../combat-visual-audit.md#h14--agarres-enemigos-en-abobo-in-love).
+- **H15, escalera de Abobo.** El juego usa las dos fases editadas por Andrés
+  con la paleta oscura y el lienzo de 32 × 56. La prueba de la escalera
+  de la misión 1 cubrió las dos fases en P1 y P2.
+  [Verificación visual](../combat-visual-audit.md#h15--escalera-de-abobo).
+- **Revisión local.** El ejecutable de Windows está en
+  `build-abobo-intro/Revision agarres Abobo/`. Las capturas de Bolo y Burnov
+  están en `build-abobo-intro/verification-abobo-enemy-grabs/`.
+- **Siguiente validación.** Jugar la campaña completa con Abobo en P1 y
+  anotar misión, dirección del enemigo y momento de cualquier fallo de
+  sprite. Consultar [PROGRESS.md](../../PROGRESS.md) para retomar el estado
+  técnico y los pendientes de otros personajes.
+
 ## 1. Contexto y objetivo
 
 Proyecto base: https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition

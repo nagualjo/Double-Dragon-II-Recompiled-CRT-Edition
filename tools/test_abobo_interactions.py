@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import tempfile
 
+from draw_ladder_sprites import draw_held
 from test_character_frames import Pose, capture, compare, records, signature, spawn
 from test_character_palettes import CASES
 from test_character_pairs import encounter, pokes
@@ -10,8 +11,37 @@ from test_characters import FIGHT, harness
 from test_fixed_attacks import ROOT, expect
 
 
+def check_held_contact(cart, tiles, other_tiles, bank, phase, label):
+    """Compare the near shoulder with Burnov's original glove pixels."""
+    picture = draw_held(4, phase)
+    shoulder = set()
+    for sy, tile, attr, sx in tiles:
+        tile_y, tile_x = divmod(tile % 24, 4)
+        for y in range(8):
+            for x in range(8):
+                gx = tile_x * 8 + (7 - x if attr & 64 else x)
+                gy = tile_y * 8 + y
+                if 13 <= gy <= 22 and gx >= 15 and picture[gy][gx] in (2, 3):
+                    shoulder.add((sx + x, sy + y + 1))
+
+    glove_tiles = {204} if phase == 0 else {189, 191}
+    glove = set()
+    for sy, tile, attr, sx in other_tiles:
+        if tile not in glove_tiles:
+            continue
+        offset = 0x20000 + bank * 1024 + (tile & 0x7F) * 16
+        for y in range(8):
+            row = 7 - y if attr & 128 else y
+            bits = cart[offset + row] | cart[offset + row + 8]
+            for x in range(8):
+                if bits & (1 << (x if attr & 64 else 7 - x)):
+                    glove.add((sx + x, sy + y + 1))
+    expect(bool(shoulder & glove), True, label + f" phase {phase + 1} shoulder and glove contact")
+
+
 def check(exe, rom, tmp):
     select, play = harness(exe, rom, tmp)
+    cart = rom.read_bytes()[16:]
     case = CASES[3]
     scene = spawn(case, select, play)
     poses = [(Pose(0, i, i, "native"), flip) for i in (7, 0x0D)
@@ -46,6 +76,7 @@ def check(exe, rom, tmp):
             route = FIGHT + pokes(1040, scene)
             play(route, 1040, 1190, "--load-state", "interaction.state")
             seen = 0
+            contact = set()
             for n, _, oam, ram in records(tmp, 1040, 1190):
                 if n < 1046 or (ram[0x43+player] & 127) != 127 or ram[0x44C] != 128 | player:
                     continue
@@ -54,8 +85,14 @@ def check(exe, rom, tmp):
                 lo &= 0x3F
                 expect(lo < hi <= 64, True, label + " held Abobo owns visible sprites")
                 expect(all(p[1] < 48 for p in oam[lo:hi]), True, label + " held tiles")
+                phase = oam[lo][1] // 24
+                if n >= 1051 and phase not in contact:
+                    check_held_contact(cart, oam[lo:hi], oam[:lo] + oam[hi:],
+                                       ram[0x499], phase, label)
+                    contact.add(phase)
                 seen += 1
             expect(seen >= 10, True, label + " grab duration")
+            expect(contact, {0, 1}, label + " both contact poses")
             print("PASS", label, "knife, baton and", seen, "held frames", flush=True)
 
     scene = spawn(case, select, play)

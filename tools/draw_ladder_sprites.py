@@ -9,6 +9,18 @@ from ninja_ladder_sprite import ninja_ladder_picture
 
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT = 32, 48
+ABOBO_LADDER_HEIGHT = 56
+ABOBO_LADDER_BASE = 0x40
+
+ABOBO_LADDER_SOURCE = ROOT / "assets/sprites/abobo-ladder"
+ABOBO_HELD_SOURCE = ROOT / "assets/sprites/abobo-held"
+ABOBO_INKS = {
+    (0x00, 0x00, 0x00): 1,   # $0F, outline
+    (0xC6, 0x35, 0x00): 2,   # $16, skin shadow
+    (0xFF, 0xCC, 0xAB): 3,   # $36, skin
+    (0x36, 0xC9, 0xFF): 14,  # $2C, cyan cloth and boots
+    (0xFF, 0xFF, 0xFF): 15,  # $20, cloth and boot highlights
+}
 
 RIGHT_ARM_LADDER_SOURCE = ROOT / "assets/sprites/right-arm-ladder"
 RIGHT_ARM_INKS = {
@@ -566,9 +578,17 @@ def stamp(picture, art, x, y, materials, *, mirror=False):
                 picture[j][col] = materials[ROLES.index(symbol)]
 
 
+def abobo_tall_ladder(phase):
+    return palette_picture(ABOBO_LADDER_SOURCE / f"Abobo-fase-{phase + 1}-alta.png",
+                           ABOBO_INKS, ABOBO_LADDER_HEIGHT)
+
+
 def draw(fighter, phase):
     if fighter == 3:
         return ninja_ladder_picture(phase)
+    if fighter == 4:
+        return palette_picture(ABOBO_LADDER_SOURCE / f"Abobo-fase-{phase + 1}.png",
+                               ABOBO_INKS)
     if fighter == 6:
         return palette_picture(RIGHT_ARM_LADDER_SOURCE / f"Right-Arm-fase-{phase + 1}.png",
                                RIGHT_ARM_INKS)
@@ -598,6 +618,9 @@ def draw(fighter, phase):
 
 
 def draw_held(fighter, phase):
+    if fighter == 4:
+        sprite = ("Abobo-agarre.png", "Abobo-impacto.png")[phase]
+        return palette_picture(ABOBO_HELD_SOURCE / sprite, ABOBO_INKS)
     picture = canvas()
     materials = MATERIALS[fighter]
     heavy = fighter in (4, 5)
@@ -613,7 +636,7 @@ def draw_held(fighter, phase):
 def encode(picture):
     """Return one packed 4-bit palette index per pixel, in 8-by-8 tiles."""
     tiles = []
-    for tile_y in range(0, HEIGHT, 8):
+    for tile_y in range(0, len(picture), 8):
         for tile_x in range(0, WIDTH, 8):
             tile = []
             for row in picture[tile_y:tile_y + 8]:
@@ -625,13 +648,16 @@ def encode(picture):
 
 def preview(path, pictures):
     scale = 5
-    width, height = WIDTH * 6 * scale, HEIGHT * 2 * scale
+    frame_height = max(len(picture) for picture in pictures.values())
+    width, height = WIDTH * 6 * scale, frame_height * 2 * scale
     rows = []
     for y in range(height):
         row = bytearray([0])
         for x in range(width):
-            fighter, phase = x // (WIDTH * scale) + 1, y // (HEIGHT * scale)
-            p = pictures[fighter, phase][y // scale % HEIGHT][x // scale % WIDTH]
+            fighter, phase = x // (WIDTH * scale) + 1, y // (frame_height * scale)
+            picture = pictures[fighter, phase]
+            row_y = y // scale % frame_height - (frame_height - len(picture))
+            p = picture[row_y][x // scale % WIDTH] if row_y >= 0 else 0
             colour = RGB[PALETTES[fighter][p]] if p else (50, 55, 65)
             row.extend(colour)
         rows.append(row)
@@ -663,7 +689,17 @@ def main():
             out.append("},")
         out.append("};")
         if image:
+            if name == "ladder":
+                for phase in range(2):
+                    pictures[4, phase] = abobo_tall_ladder(phase)
             preview(image, pictures)
+    tall = [tile for phase in range(2) for tile in encode(abobo_tall_ladder(phase))]
+    out.append(f"enum {{ ABOBO_LADDER_BASE = {ABOBO_LADDER_BASE}, "
+               f"ABOBO_LADDER_ROWS = {ABOBO_LADDER_HEIGHT // 8} }};")
+    out.append(f"static const uint8_t abobo_tall_ladder_tiles[{len(tall)}][32] = {{")
+    for tile in tall:
+        out.append("{" + ",".join(f"0x{v:02x}" for v in tile) + "},")
+    out.append("};")
     target = ROOT / "mods/ladder_sprites.h"
     generated = "\n".join(out) + "\n"
     if args.check:

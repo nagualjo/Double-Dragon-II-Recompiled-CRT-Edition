@@ -108,8 +108,29 @@
 
 ## H14–H15 · revisión por personaje
 
+- [Punto de reanudación de Abobo](docs/Personajes%20Especiales/ABOBO_IN_LOVE_CONTINUIDAD.md#punto-de-reanudación--windows-v25-y-revisión-de-abobo).
+
+- H14 · Abobo. [Agarre de Burnov](docs/combat-visual-audit.md#h14--abobo-en-el-agarre-de-burnov) con la sujeción A y el impacto C.
+  Verificado el contacto del guante con el hombro en las dos fases,
+  ambos puestos y ambos sentidos.
+
+- H14 · [Agarres enemigos en Abobo in Love](docs/combat-visual-audit.md#h14--agarres-enemigos-en-abobo-in-love).
+  Bolo muestra a Abobo en P1 durante la sujeción, la elevación y el lanzamiento.
+  La comparación con Billy conserva el daño y la trayectoria. Verificadas
+  también las fases A y C del agarre de Burnov en la misión 7, a ambos lados.
+  Compilación Windows Release, ataques fijos, menú de personajes, introducción
+  y pruebas de agarres ejecutadas. Pendiente una partida manual completa.
+  Revisión local en `build-abobo-intro/Revision agarres Abobo/`.
+
+- H15 · Abobo. El juego carga las dos fases finales de Andrés desde los
+  [PNG fuente](assets/sprites/abobo-ladder/). El lienzo de 32 × 56 agranda el
+  torso y la cabeza hacia arriba, con las piernas en el mismo anclaje.
+  La paleta oscura final de Andrés se incorporó sin conversiones en los PNG.
+  En la escalera se comprobaron 913 y 904 píxeles opacos por fase en cada puesto.
+  [Implementación y evidencia](docs/combat-visual-audit.md#h15--escalera-de-abobo).
+
 - El paquete H15 de redibujo general se conserva como borrador. La revisión
-  de escaleras avanza por personaje y H14 sigue en pausa.
+  de escaleras y agarres continúa por personaje.
 - H15 · Chin. Su escalera usa las dos poses que renderiza el juego para el
   jugador original. Cambia el color por pieza según la paleta nativa de Chin.
   Se conservan las manos, los pies y la silueta originales a petición de Andrés.

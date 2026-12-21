@@ -9,7 +9,7 @@ from test_character_pairs import pokes
 from test_character_frames import Pose, compare, records, signature, spawn
 from test_character_palettes import CASES, NATIVE_LADDER_FIGHTERS
 from test_ninja_speed import ninja_ladder_route
-from draw_ladder_sprites import draw, encode
+from draw_ladder_sprites import ABOBO_LADDER_BASE, abobo_tall_ladder, draw, encode
 
 
 def route(player, stop, turn=None):
@@ -81,8 +81,11 @@ def check(exe, rom, tmp):
                     phases.update((p[2] >> 6) & 1 for p in pieces if p[1] == 0x7E)
                     continue
                 for phase in (0,1):
-                    tiles=encode(draw(fighter,phase))
-                    if ids=={i+24*phase for i,t in enumerate(tiles) if any(t)}: phases.add(phase)
+                    picture = abobo_tall_ladder(phase) if fighter == 4 else draw(fighter, phase)
+                    tiles = encode(picture)
+                    base = ABOBO_LADDER_BASE if fighter == 4 else 0
+                    if ids == {i + len(tiles) * phase + base for i, tile in enumerate(tiles) if any(tile)}:
+                        phases.add(phase)
             expect(phases,{0,1},"both real ladder phases")
             print(f"PASS real ladder {fighter}, P{player+1}: entry {entry}, {len(marked)} frames",flush=True)
 

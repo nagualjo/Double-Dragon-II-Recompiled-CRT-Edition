@@ -135,7 +135,7 @@ Conservar atribución y procedencia de las ilustraciones nuevas. Las capturas
 originales de investigación permanecen locales. Cada versión publicada de una
 historia debe conservar su clave y definición para las partidas existentes.
 
-Fuentes recibidas sin modificaciones
+Huellas de los archivos recibidos originalmente
 
 - Biblia Word, SHA-256 `3dbd830fb54ecfd3f7e6de12e5e4e5d0824318558c81d0e3039a7e32c2e734a1`.
 - Continuidad de Abobo, SHA-256 `2b0bd1a3f093f6e51efa2424be309ce709a2298ca0964d24d0978bb2caec43de`.

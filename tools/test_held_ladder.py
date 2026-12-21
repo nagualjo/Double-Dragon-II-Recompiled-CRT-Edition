@@ -6,7 +6,8 @@ import zlib
 from pathlib import Path
 import tempfile
 
-from draw_ladder_sprites import MATERIALS, PALETTES, draw, draw_held, encode
+from draw_ladder_sprites import (ABOBO_LADDER_BASE, MATERIALS, PALETTES,
+                                 abobo_tall_ladder, draw, draw_held, encode)
 from test_character_frames import records
 from test_character_palettes import NATIVE_LADDER_FIGHTERS
 from test_character_pairs import pokes
@@ -54,8 +55,10 @@ def compare_pixels(path, pieces, fighter, picture, occluders=()):
     rows = rgb_atlas(path)
     palette = [nes_rgb(code) for code in PALETTES[fighter]]
     count = 0
+    tiles_per_phase = 4 * (len(picture) // 8)
     for sy, tile, attr, sx in pieces:
-        tile_y, tile_x = divmod(tile % 24, 4)
+        base = ABOBO_LADDER_BASE if fighter == 4 and tile >= ABOBO_LADDER_BASE else 0
+        tile_y, tile_x = divmod((tile - base) % tiles_per_phase, 4)
         for y in range(8):
             for x in range(8):
                 index = picture[tile_y*8+y][tile_x*8+(7-x if attr & 64 else x)]
@@ -83,9 +86,11 @@ def check(exe, rom, tmp):
                f"{fighter} native palette")
         for kind, draw_fn in ((0x40, draw_held), (0x80, draw)):
             for phase in (0, 1):
-                picture = draw_fn(fighter, phase)
+                tall = fighter == 4 and kind == 0x80
+                picture = abobo_tall_ladder(phase) if tall else draw_fn(fighter, phase)
                 tiles = encode(picture)
-                visible = {i+24*phase for i, tile in enumerate(tiles) if any(tile)}
+                base = ABOBO_LADDER_BASE if tall else 0
+                visible = {i + len(tiles) * phase + base for i, tile in enumerate(tiles) if any(tile)}
                 expect(len(visible) >= 10, True, "complete artwork")
                 expect({c for row in picture for c in row} <= {0, *MATERIALS[fighter]},
                        True, "native material indices")
@@ -166,8 +171,9 @@ def check(exe, rom, tmp):
                 expect(seen >= 5, True, "ladder pose visible")
                 _, _, final_oam, final_ram = baseline[-1]
                 lo, hi = final_ram[0x43E+2*player:0x440+2*player]
+                picture = abobo_tall_ladder(phase-3) if fighter == 4 else draw(fighter, phase-3)
                 pixel_count += compare_pixels(tmp / "pixels.png",
-                                              final_oam[lo & 63:hi], fighter, draw(fighter, phase-3))
+                                              final_oam[lo & 63:hi], fighter, picture)
                 play(route, 1049, 1055, "--load-state", "ladder.state")
                 expect(list(records(tmp, 1049, 1055)) == baseline[9:], True,
                        "ladder state reload")

@@ -10,14 +10,14 @@ def paeth(left, above, corner):
     return min((left, above, corner), key=lambda value: abs(guess - value))
 
 
-def rgba_rows(path):
+def rgba_rows(path, height=HEIGHT):
     """Read the non-interlaced RGBA export from GIMP using the PNG row filters."""
     data = path.read_bytes()
-    header = (WIDTH, HEIGHT, 8, 6, 0, 0, 0)
+    header = (WIDTH, height, 8, 6, 0, 0, 0)
     if data[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR" or len(data) < 33:
         raise ValueError(f"{path.name}: invalid PNG header")
     if struct.unpack_from(">IIBBBBB", data, 16) != header:
-        raise ValueError(f"{path.name}: export a {WIDTH}x{HEIGHT}, 8-bit RGBA PNG without interlace")
+        raise ValueError(f"{path.name}: export a {WIDTH}x{height}, 8-bit RGBA PNG without interlace")
 
     offset, compressed = 8, bytearray()
     while offset + 12 <= len(data):
@@ -32,7 +32,7 @@ def rgba_rows(path):
 
     raw = zlib.decompress(compressed)
     stride = WIDTH * 4
-    if len(raw) != HEIGHT * (stride + 1):
+    if len(raw) != height * (stride + 1):
         raise ValueError(f"{path.name}: unexpected PNG data length")
     previous = bytearray(stride)
     for base in range(0, len(raw), stride + 1):
@@ -58,10 +58,10 @@ def rgba_rows(path):
         previous = row
 
 
-def palette_picture(path, native_inks):
+def palette_picture(path, native_inks, height=HEIGHT):
     """Map opaque pixels to exact native palette indices. Keep transparency at 0."""
     picture = []
-    for y, row in enumerate(rgba_rows(path)):
+    for y, row in enumerate(rgba_rows(path, height)):
         indices = []
         for x, (r, g, b, alpha) in enumerate(row):
             if alpha == 0:

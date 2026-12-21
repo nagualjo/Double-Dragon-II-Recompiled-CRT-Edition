@@ -42,6 +42,8 @@ enum {
     BUILD_RANGES = 0x043A, DISPLAY_RANGES = 0x043E,
     OBJECT_FLAGS = 0x3C, OBJECT_ID = 0xBF, OBJECT_LINK = 0x044A,
     FIRST_WEAPON = 4, WEAPON_END = 6, STAR_OBJECT = 0x19, STAR_FLIGHT = 0x78,
+    BOLO = 0x06, BURNOV = 0x07,
+    BOLO_THROW = 0x53, BURNOV_GRAB = 0x54, BURNOV_PUNCH = 0x55,
     WALK = 0x01, PUNCH = 0x2D, KICK = 0x33, STRONG = 0x3D, THROW = 0x42, DASH = 0x47
 };
 
@@ -466,14 +468,23 @@ static uint8_t interaction_pose(uint8_t id, unsigned state, uint8_t raw)
 static bool holds_special(unsigned holder, unsigned victim)
 {
     if (holder < 2 || holder >= 4 || victim >= 2 ||
-        !dd2_character_selected(victim)) return false;
+        !(cyc_mod_peek((uint16_t)(OBJECT_FLAGS + holder)) & 0x80) ||
+        cyc_mod_peek((uint16_t)(OBJECT_LINK + holder)) != (0x80 | victim) ||
+        (cyc_mod_peek((uint16_t)(STATE + victim)) & 0x7F) != 0x7F) return false;
+    unsigned selected = dd2_character_selected(victim);
     unsigned state = cyc_mod_peek((uint16_t)(STATE + holder)) & 0x7F;
-    return (cyc_mod_peek((uint16_t)(0x3C + holder)) & 0x80) &&
-           cyc_mod_peek((uint16_t)(0xBF + holder)) == 7 &&
-           (state == 0x54 || state == 0x55) &&
-           cyc_mod_peek((uint16_t)(0x044A + holder)) == (0x80 | victim) &&
-           (cyc_mod_peek((uint16_t)(STATE + victim)) & 0x7F) == 0x7F &&
-           (cyc_mod_peek((uint16_t)(0xC7 + victim)) & 0x7F) == 0x7F;
+    unsigned object = cyc_mod_peek((uint16_t)(OBJECT_ID + holder));
+    if (object == BOLO && state == BOLO_THROW &&
+        victim == 0 && selected == DD2_CHARACTER_ABOBO) return true;
+    return object == BURNOV && (state == BURNOV_GRAB || state == BURNOV_PUNCH) &&
+           selected && (cyc_mod_peek((uint16_t)(0xC7 + victim)) & 0x7F) == 0x7F;
+}
+
+static unsigned special_holder(unsigned victim)
+{
+    if (holds_special(2, victim)) return 2;
+    if (holds_special(3, victim)) return 3;
+    return 0;
 }
 
 static int animation(uint16_t pc)
@@ -485,15 +496,17 @@ static int animation(uint16_t pc)
     unsigned a = r.a & 0x7F;
     unsigned actor = cyc_mod_peek(ACTOR);
     if (chin_stock_ladder(actor)) return 0;
-    if (a == 0x7F) {
-        if (holds_special(2, actor) || holds_special(3, actor)) {
-            unsigned holder = holds_special(2, actor) ? 2 : 3;
-            uint8_t facing = cyc_mod_peek((uint16_t)(0xC7 + holder)) & 0x80;
-            r.a = (uint8_t)((facing ^ 0x80) | 7); /* held, facing the holder */
-            cyc_mod_set_regs(&r);
-        }
+    unsigned holder = special_holder(actor);
+    if (holder) {
+        unsigned anim = cyc_mod_peek((uint16_t)(0xC7 + holder));
+        bool bolo = cyc_mod_peek((uint16_t)(OBJECT_ID + holder)) == BOLO;
+        /* Bolo lifts the victim using Abobo's own recoil and airborne poses. */
+        unsigned pose = bolo && (anim & 0x7F) != 3 ? 0x0B : 7;
+        r.a = (uint8_t)(((anim & 0x80) ^ 0x80) | pose);
+        cyc_mod_set_regs(&r);
         return 0;
     }
+    if (a == 0x7F) return 0;
     unsigned state = cyc_mod_peek((uint16_t)(STATE + actor)) & 0x7F;
     uint8_t pose = attack_pose(c, state, (uint8_t)a);
     if (actor_tag == DD2_CHARACTER_NINJA && pose <= 2) {
@@ -540,16 +553,19 @@ static int animation(uint16_t pc)
     return 0;
 }
 
+static bool held_impact(unsigned animation)
+{
+    animation &= 0x7F;
+    return animation == 4 || animation == 0x10;
+}
+
 /* The native linked victim is positioned relative to the holder, while
  * the hidden player's world origin remains at the collision point. Move
  * only this actor's OAM pieces to the hand. Combat coordinates stay intact. */
 static void position_held_actor(unsigned actor, uint8_t end)
 {
-    unsigned holder;
-    if (holds_special(2, actor)) holder = 2;
-    else if (holds_special(3, actor)) holder = 3;
-    else return;
-    if (end >= actor_start) return;
+    unsigned holder = special_holder(actor);
+    if (!holder || end >= actor_start) return;
     int hx = sprite_position(0x77 + holder, 0x80 + holder);
     int vx = sprite_position(0x77 + actor, 0x80 + actor);
     int hy = sprite_position(0x92 + holder, 0x9B + holder) +
@@ -559,9 +575,19 @@ static void position_held_actor(unsigned actor, uint8_t end)
     /* Align the victim's near shoulder with the closed hand. */
     static const int reach_by_character[DD2_CHARACTER_COUNT] = { 0, 16, 16, 16, 17, 17, 16 };
     int reach = reach_by_character[actor_tag];
-    bool right = (cyc_mod_peek((uint16_t)(0xC7 + holder)) & 0x80) != 0;
+    unsigned animation_id = cyc_mod_peek((uint16_t)(0xC7 + holder));
+    int lift = 16;
+    if (cyc_mod_peek((uint16_t)(OBJECT_ID + holder)) == BOLO) {
+        bool lifting = (animation_id & 0x7F) != 3;
+        reach = lifting ? -1 : 19;
+        lift = lifting ? 34 : 6;
+    } else if (actor_tag == DD2_CHARACTER_ABOBO && held_impact(animation_id)) {
+        /* Recoil away from Burnov's striking glove while staying in reach. */
+        reach += 4;
+    }
+    bool right = (animation_id & 0x80) != 0;
     int dx = hx - vx + (right ? reach : -reach);
-    int dy = vy - hy - 16;
+    int dy = vy - hy - lift;
     for (unsigned i = (unsigned)end + 4; i <= actor_start; i += 4) {
         int x = cyc_mod_peek((uint16_t)(OAM_PAGE + i + 3)) + dx;
         int y = cyc_mod_peek((uint16_t)(OAM_PAGE + i)) + dy;
@@ -586,14 +612,16 @@ static uint8_t draw_special_pose(unsigned actor, uint8_t end)
 {
     unsigned state = cyc_mod_peek((uint16_t)(STATE + actor)) & 0x7F;
     unsigned phase = cyc_mod_peek((uint16_t)(0xC7 + actor)) & 0x7F;
-    unsigned holder = holds_special(2, actor) ? 2 : holds_special(3, actor) ? 3 : 0;
+    unsigned holder = special_holder(actor);
     uint8_t kind;
     bool mirror = false;
     const uint8_t (*tiles)[32];
+    unsigned rows = 6, tile_base = 0;
     if (holder) {
+        if (cyc_mod_peek((uint16_t)(OBJECT_ID + holder)) != BURNOV) return 0;
         kind = POSE_HELD;
         uint8_t animation_id = cyc_mod_peek((uint16_t)(0xC7 + holder));
-        phase = (animation_id & 0x7F) == 4 || (animation_id & 0x7F) == 0x10;
+        phase = held_impact(animation_id);
         mirror = (animation_id & 0x80) != 0;
         tiles = held_tiles[actor_tag];
     } else if (state >= 3 && state <= 5 && (phase == 3 || phase == 4)) {
@@ -604,11 +632,18 @@ static uint8_t draw_special_pose(unsigned actor, uint8_t end)
         kind = POSE_LADDER;
         phase -= 3;
         tiles = ladder_tiles[actor_tag];
+        if (actor_tag == DD2_CHARACTER_ABOBO) {
+            tiles = abobo_tall_ladder_tiles;
+            rows = ABOBO_LADDER_ROWS;
+            tile_base = ABOBO_LADDER_BASE;
+        }
     } else return 0;
     if (end >= actor_start) return 0;
 
+    unsigned tiles_per_phase = rows * 4;
+    unsigned first_tile = phase * tiles_per_phase;
     unsigned needed = 0;
-    for (unsigned tile = phase * 24; tile < (phase + 1) * 24; ++tile) {
+    for (unsigned tile = first_tile; tile < first_tile + tiles_per_phase; ++tile) {
         for (unsigned b = 0; b < 32; ++b) {
             if (tiles[tile][b]) { ++needed; break; }
         }
@@ -626,17 +661,19 @@ static uint8_t draw_special_pose(unsigned actor, uint8_t end)
     /* Ninja's edited sheets include four transparent rows above the
      * original player's head. Anchor the canvas at -40 from native Y. */
     if (kind == POSE_LADDER && actor_tag == DD2_CHARACTER_NINJA) y -= 7;
+    /* The extra row in Abobo's canvas is above the old artwork. */
+    y -= (int)(rows - 6) * 8;
     uint8_t next = actor_start;
-    for (unsigned row = 0; row < 6; ++row) {
+    for (unsigned row = 0; row < rows; ++row) {
         for (unsigned col = 0; col < 4; ++col) {
-            unsigned tile = phase * 24 + row * 4 + col;
+            unsigned tile = first_tile + row * 4 + col;
             bool visible = false;
             for (unsigned b = 0; b < 32; ++b)
                 if (tiles[tile][b]) { visible = true; break; }
             int sx = x + (int)(mirror ? 3 - col : col) * 8, sy = y + (int)row * 8;
             if (!visible || sx < 0 || sx > 255 || sy < 0 || sy >= 239) continue;
             cyc_mod_poke((uint16_t)(OAM_PAGE + next), (uint8_t)sy);
-            cyc_mod_poke((uint16_t)(OAM_PAGE + next + 1), (uint8_t)tile);
+            cyc_mod_poke((uint16_t)(OAM_PAGE + next + 1), (uint8_t)(tile_base + tile));
             cyc_mod_poke((uint16_t)(OAM_PAGE + next + 2), mirror ? 0x40 : 0);
             cyc_mod_poke((uint16_t)(OAM_PAGE + next + 3), (uint8_t)sx);
             next -= 4;
@@ -790,8 +827,11 @@ bool dd2_character_has_sprites(void) { return enabled && displayed_special && ca
 
 static const uint8_t *custom_tile(uint8_t tag, unsigned tile)
 {
-    if (tile >= 48) return NULL;
     unsigned id = tag & 0x0F;
+    if (id == DD2_CHARACTER_ABOBO && (tag & POSE_CHIN_LADDER) == POSE_LADDER &&
+        tile >= ABOBO_LADDER_BASE && tile < ABOBO_LADDER_BASE + 2 * 4 * ABOBO_LADDER_ROWS)
+        return abobo_tall_ladder_tiles[tile - ABOBO_LADDER_BASE];
+    if (tile >= 48) return NULL;
     if (tag & POSE_HELD) return held_tiles[id][tile];
     if (tag & POSE_LADDER) return ladder_tiles[id][tile];
     return NULL;
