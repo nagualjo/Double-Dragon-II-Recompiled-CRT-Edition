@@ -7,6 +7,12 @@
 
 ## Six Paths of Revenge · dirección gráfica
 
+- [Prompt maestro de cartelas NES](docs/Personajes%20Especiales/PROMPT_MAESTRO_CARTELAS_NES.md).
+  Guía exportable para producir cartelas de las seis campañas con otra IA.
+  Incluye storyboard, continuidad visual, texto de hasta cinco filas y
+  reducción reproducible a 156 × 112 dentro de 256 × 240. El ejemplo se
+  ejecutó con una paleta de nueve colores y se verificaron ambos tamaños.
+
 - [Guía de ilustraciones de introducción](docs/Personajes%20Especiales/GUIA_ILUSTRACIONES_INTRO.md).
   Documenta el flujo de los seis redibujos de Abobo para usarlo en las
   próximas campañas, desde la referencia y la paleta hasta la captura a 1:1.
