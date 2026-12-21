@@ -512,6 +512,7 @@ static const uint32_t *present(void *ctx, int *width, int *height)
     if (!native || w != NES_W || h != NES_H) return NULL;              /* a wider/HD picture: leave it */
     if (s_prepared != s_frame) prepare(native);
     const uint32_t *intro = dd2_story_intro_picture(native);
+    if (!intro) intro = dd2_story_transition_picture();
     if (intro) native = intro;
 
     int k = s_scale;

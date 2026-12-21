@@ -3,9 +3,16 @@
 
 #include <stddef.h>
 
-/* A saved version keeps its opening and the shared mission order. */
+static const Dd2StoryCard abobo_cards[DD2_STORY_AREAS + 1] = {
+    [1] = {
+        "LOVE TAKES FLIGHT",
+        {NULL}, 184, DD2_STORY_CARD_LOVE_TAKES_FLIGHT
+    },
+};
+
+/* This scene extends the existing opening without changing the mission order. */
 static const Dd2StoryProfile abobo = {
-    &dd2_story_stock, DD2_STORY_DIFFICULTY_UNLOCK_ALL, 74, NULL, DD2_STORY_INTRO_ABOBO
+    &dd2_story_stock, DD2_STORY_DIFFICULTY_UNLOCK_ALL, 74, abobo_cards, DD2_STORY_INTRO_ABOBO
 };
 const Dd2StoryProfile *dd2_story_for_character(uint8_t character)
 {

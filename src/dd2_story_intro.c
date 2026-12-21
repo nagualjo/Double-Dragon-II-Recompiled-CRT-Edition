@@ -242,3 +242,42 @@ const uint32_t *dd2_story_intro_picture(const uint32_t *native)
     if (cyc_render_line_mask(40) & 0x08) draw_native_caption(&panels[slide]);
     return composed;
 }
+
+const uint32_t *dd2_story_transition_picture(void)
+{
+    static const struct {
+        const unsigned char *png;
+        int size;
+        unsigned until;
+    } scenes[] = {
+        {love_takes_flight_0, sizeof love_takes_flight_0, 45},
+        {love_takes_flight_1, sizeof love_takes_flight_1, 107},
+        {love_takes_flight_2, sizeof love_takes_flight_2, 151},
+        {love_takes_flight_3, sizeof love_takes_flight_3, 184},
+    };
+    static uint32_t picture[PIXELS];
+    static unsigned cached = sizeof scenes / sizeof scenes[0];
+    const Dd2StoryCard *card = dd2_story_active_card();
+    if (!card || card->scene != DD2_STORY_CARD_LOVE_TAKES_FLIGHT) return NULL;
+
+    const unsigned elapsed = dd2_story_card_elapsed(card);
+    unsigned index = 0;
+    while (index < sizeof scenes / sizeof scenes[0] && elapsed >= scenes[index].until)
+        ++index;
+    if (index == sizeof scenes / sizeof scenes[0]) return NULL;
+    if (index == cached) return picture;
+
+    int width, height, channels;
+    unsigned char *rgb = stbi_load_from_memory(scenes[index].png, scenes[index].size,
+                                               &width, &height, &channels, 3);
+    if (!rgb || width != WIDTH || height != HEIGHT) {
+        stbi_image_free(rgb);
+        return NULL;
+    }
+    for (unsigned i = 0; i < PIXELS; ++i)
+        picture[i] = 0xFF000000u | (uint32_t)rgb[i * 3] << 16 |
+                     (uint32_t)rgb[i * 3 + 1] << 8 | rgb[i * 3 + 2];
+    stbi_image_free(rgb);
+    cached = index;
+    return picture;
+}

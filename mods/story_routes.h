@@ -29,10 +29,16 @@ typedef enum {
 
 /* Difficulty policy belongs to the character profile. Multiple characters can
  * share the same story while using different progression rules. */
+typedef enum {
+    DD2_STORY_CARD_OVERLAY,
+    DD2_STORY_CARD_LOVE_TAKES_FLIGHT
+} Dd2StoryCardScene;
+
 typedef struct {
     const char *title;
     const char *lines[DD2_STORY_CARD_LINES];
     uint8_t frames;
+    Dd2StoryCardScene scene;
 } Dd2StoryCard;
 
 typedef enum {

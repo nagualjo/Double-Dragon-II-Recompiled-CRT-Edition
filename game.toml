@@ -45,6 +45,18 @@ addr = 0xFB06
 length = 8
 crc32 = 0xF0D7DDC4
 
+[[mod_function_hook]]
+id = "dd2.story.scene-wait"
+addr = 0xFB4D
+length = 8
+crc32 = 0x5698375D
+
+[[mod_function_hook]]
+id = "dd2.story.scene-end"
+addr = 0xFB72
+length = 8
+crc32 = 0xDE6B0FF9
+
 # Character selection. Signatures from USA Rev 1.
 [[mod_function_hook]]
 id = "dd2.characters.start"

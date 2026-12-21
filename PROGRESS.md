@@ -18,6 +18,16 @@
 
 ## Abobo in Love · guion de campaña
 
+- **Love Takes Flight**. La transición de la misión 1 a la 2 usa las
+  cartelas aprobadas de la victoria en el garaje, la llamada en la oficina y
+  la dimisión con la radio destrozada. El título de misión 2 aparece al final.
+  En una prueba que inyecta el evento de fin de misión, las cuatro capturas
+  a 1× coincidieron píxel por píxel con los PNG. Pasaron la entrada al
+  helipuerto, el salto con Start, el acceso directo al nivel y la selección
+  de Abobo solo en P2. La revisión del aspecto con CRT y una victoria
+  manual sobre Burnov quedan pendientes.
+  [Cartelas](assets/story/abobo-in-love/transitions/)
+
 - [Guion de introducción, transiciones y desenlace](docs/Personajes%20Especiales/ABOBO_IN_LOVE_GUION.md).
   Se contrastaron la biblia narrativa y la continuidad de Abobo. El guion
   identifica el área que activa cada transición y conserva los textos aprobados.

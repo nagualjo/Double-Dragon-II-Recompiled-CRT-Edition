@@ -47,7 +47,7 @@ static unsigned columns_of(const char *text)
 void dd2_story_draw_card(uint32_t *pixels, int width, int height, int scale)
 {
     const Dd2StoryCard *card = dd2_story_active_card();
-    if (!card) return;
+    if (!card || card->scene != DD2_STORY_CARD_OVERLAY) return;
     unsigned columns = columns_of(card->title);
     for (unsigned i = 0; i < DD2_STORY_CARD_LINES; ++i) {
         unsigned length = columns_of(card->lines[i]);
