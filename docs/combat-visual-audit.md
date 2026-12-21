@@ -276,10 +276,12 @@ El anclaje vertical conserva el origen de las poses en que se basaron las
 plantillas. Se midió con ambos jugadores y ambas fases. La variación afecta
 solo a la presentación del Ninja en escalera.
 
-La captura de la escalera de la misión 1 coincidió con **525 píxeles opacos
-por fase**, comparados directamente con los PNG editados. Se conservó el
-transparente como índice de dibujo 0. La comparativa en juego está en
-`build-ninja-ladder/edicion-andres/Ninja-edicion-Andres-en-juego.png`.
+En la edición anterior, la captura de la escalera de la misión 1 coincidió
+con 525 píxeles opacos por fase. La edición nueva de Andrés tiene 446
+píxeles opacos por fase y usa los mismos cinco colores nativos. Se
+verificaron los PNG fuente y la regeneración de la tabla de sprites.
+Andrés confirmó en una prueba manual que la escalada con esta edición
+funciona correctamente.
 `tools/test_held_ladder.py` comprueba las poses y su color en ambos puestos.
 `tools/test_real_ladders.py` reproduce la entrada, la subida y la bajada.
 

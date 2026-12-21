@@ -159,12 +159,12 @@
 - [Guía de modificación de sprites](docs/guia-modificacion-sprites.md).
   Continuar con una variante de la pose base y modificar un personaje por vez.
 
-- H15 · Ninja. Las dos fases editadas por Andrés se incorporaron desde
-  [sus PNG de 32 × 48](assets/sprites/ninja-ladder/). Se conservaron los
-  colores y la transparencia. La captura real coincide en los 525 píxeles
-  opacos de cada fase. La [auditoría del Ninja](docs/combat-visual-audit.md#h15--escalera-del-ninja)
-  registra el anclaje y las pruebas. La comparativa está en
-  `build-ninja-ladder/edicion-andres/Ninja-edicion-Andres-en-juego.png`.
+- H15 · Ninja. La edición nueva de Andrés sustituye ambas fases de escalera.
+  Los [PNG de 32 × 48](assets/sprites/ninja-ladder/) coinciden byte a byte
+  con los archivos entregados. El generador validó la paleta nativa, la
+  transparencia y los 446 píxeles opacos por fase. Andrés confirmó en juego
+  que la escalada funciona con la compilación de
+  `build-abobo-intro/Revision Ninja escalera/`.
 
 - H15 · Linda y Right Arm. Tras la comprobación de Andrés con H13,
   se restauraron las dos poses nativas de escalera que contienen sus
