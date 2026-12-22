@@ -432,6 +432,24 @@ Thank you both.
 
 ## Español
 
+Esta recompilación de *Double Dragon II: The Revenge* para PC conserva el juego original y le añade una capa de presentación CRT, seis luchadores jugables, rutas narrativas y varios MODS opcionales que se activan desde **Esc → Mods**.
+
+## MODS y añadidos
+
+| Añadido | Desde | Qué aporta |
+|---|---|---|
+| [**Fixed attack buttons**](#botones-de-ataque-fijos) | v2.2 | **A** siempre da el puñetazo y **B** la patada hacia atrás, sin cambiar de botón al girar. **A+B** salta y **A** al levantarse ejecuta el uppercut. Opcional. |
+| [**Level select**](#selector-de-niveles) | v2.3 | Permite empezar una partida local en cualquiera de las nueve misiones. Opcional. |
+| [**Character select**](#selector-de-personajes) | v2.4 | Seis luchadores jugables —Linda, Chin Taimei, Ninja Boss, Abobo, Burnov y Right Arm— con dos ataques normales y un especial cada uno. Dos jugadores locales pueden repetir personaje; todos pueden usar armas y agarrar rivales aturdidos. |
+| [**Story routes**](docs/story-routes.md) | v2.5 | Rutas narrativas por personaje. Por ahora solo **Abobo** tiene introducción y transición propias; los otros cinco comparten la historia original. |
+| [**Abobo in Love**](docs/Personajes%20Especiales/README.md) | v2.5–v2.6 | Introducción ilustrada de seis escenas a resolución de NES que desemboca en la Misión 1 (*Love Hurts*), y transición **Love Takes Flight** de la Misión 1 a la 2. Las otras cinco campañas están en desarrollo. |
+
+La capa **CRT Edition** añade [movimiento suave](#movimiento-suave), [imagen más limpia](#imagen-más-limpia), [shaders CRT](#shaders-crt) y [calidad de vida](#calidad-de-vida) (save states, rewind, pantalla completa, VSync y menú en juego). Los MODS se aplican en tiempo de ejecución: la ROM no se modifica. Consulta el [roadmap de v2.6](packaging/RELEASE_NOTES_v2.6.md#roadmap--six-paths-of-revenge) para lo hecho y lo pendiente.
+
+**Documentación técnica:** [Auditoría visual de combate](docs/combat-visual-audit.md) · [Arquitectura](docs/architecture.md) · [Diseño y pruebas del selector de niveles](docs/level-select.md) · [Botones de ataque fijos: diseño y verificación](docs/fixed-controls.md) · [Selector de personajes: pruebas de movimientos](docs/character-select.md)
+
+### Double Dragon II Recompiled CRT Edition
+
 Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), creado con [NESRecomp](https://github.com/mstan/nesrecomp). El programa 6502 del juego se recompila estáticamente a C; el backend de NESRecomp, con precisión de ciclo, aporta el hardware de NES que lo rodea.
 
 **Repositorio:** <https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition>
