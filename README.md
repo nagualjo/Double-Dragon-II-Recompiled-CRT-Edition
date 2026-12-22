@@ -12,6 +12,10 @@
 
 El estreno incluye seis luchadores seleccionables y el prólogo ilustrado **Abobo in Love**, que desemboca en **Love Hurts**. [Campañas y dirección gráfica](docs/Personajes%20Especiales/README.md)
 
+<p align="center">
+  <img src="assets/images/el-secuestro-marian.png" alt="El secuestro de Marian — Abobo in Love" width="900">
+</p>
+
 [Character select](#character-select) · [Selector de personajes](#selector-de-personajes) · [Level select](#level-select) · [Selector de niveles](#selector-de-niveles)
 
 [Combat visual audit / Auditoría visual de combate](docs/combat-visual-audit.md) · [Architecture / Arquitectura](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons](#fixed-attack-buttons)
