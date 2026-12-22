@@ -1,3 +1,5 @@
+![Los seis protagonistas de Six Paths of Revenge](../../assets/images/character-select.png)
+
 # Guía de trabajo · Six Paths of Revenge
 
 Esta guía conecta la biblia narrativa con el sistema de historias del proyecto.
