@@ -1,22 +1,26 @@
 # DOUBLE DRAGON II · SIX PATHS OF REVENGE
 
+[Español](#español) | [English](#english)
+
 ## Windows x64 · v2.6 · Love Takes Flight
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/main/assets/images/el-secuestro-marian.png" alt="El secuestro de Marian — Abobo in Love" width="900">
 </p>
 
+## Español
+
 **Seis luchadores. Seis historias. Una misma venganza.**
 
 **Six Paths of Revenge** convierte a seis adversarios clásicos en protagonistas jugables. Cada uno tiene dos ataques normales y un movimiento especial, y cada uno tendrá su propia versión de la historia. **v2.6** continúa la primera ruta, **Abobo in Love**, con la transición **Love Takes Flight**.
 
-## Novedades de v2.6
+### Novedades de v2.6
 
 - **Love Takes Flight · Misión 1 → 2.** Al completar la Misión 1 con Abobo en P1 se reproduce una nueva transición ilustrada en cuatro pantallas: la victoria en el garaje, la llamada en la oficina, la dimisión de Abobo y el título de la Misión 2 antes de entrar al helipuerto.
 - **Poses revisadas de Abobo.** Conserva sus poses cuando Burnov lo agarra o cuando Bolo lo lanza. Esta versión incluye sus dos poses revisadas de escalera.
 - **Perfil inicial.** Los perfiles nuevos arrancan con Abobo en P1, la ruta narrativa activa, P2 en None, pantalla completa sin bordes y CRT Fast.
 
-## Los seis luchadores
+### Los seis luchadores
 
 | Personaje | Primer ataque | Segundo ataque | Especial |
 |---|---|---|---|
@@ -34,15 +38,15 @@
 - **Colores originales.** Se conservan las paletas del cartucho. Algunas acciones usan poses adaptadas, por lo que la mano puede quedar algo separada del objeto o del rival.
 - **Progresión.** Un personaje especial en cualquiera de los dos puestos abre las nueve misiones en cualquier dificultad. **Level select** permite empezar en cualquiera. **Continuar** y las partidas guardadas conservan la pareja.
 
-## La historia: Abobo in Love
+### La historia: Abobo in Love
 
 En esta ruta, Marian no es asesinada: los Shadow Warriors la secuestran para tender una trampa a Billy. Cuando Abobo se entera, su corazón casi se detiene. Meses atrás, Marian lo había curado en un callejón y le había sonreído; él confundió su amabilidad con amor. Convencido de que puede salvarla, Abobo se vuelve contra su propia banda y desata un temporal devastador de furia.
 
 La introducción jugable combina la cartela original «IN 19XX…» con **seis ilustraciones originales a resolución de NES (256 × 240)** y texto con los glifos del cartucho, y desemboca en la **Misión 1: Love Hurts**. Al completarla, la transición **Love Takes Flight** presenta la **Misión 2** y da paso al helipuerto.
 
-## Roadmap · Six Paths of Revenge
+### Roadmap · Six Paths of Revenge
 
-### ✅ Hecho
+#### ✅ Hecho
 
 | Versión | Contenido |
 |---|---|
@@ -52,7 +56,7 @@ La introducción jugable combina la cartela original «IN 19XX…» con **seis i
 | v2.5 | Introducción ilustrada de *Abobo in Love*; mejoras de agarres, lanzamiento de armas y escalada; habilidades del Ninja; sistema de rutas narrativas; perfil inicial. |
 | v2.6 | Transición *Love Takes Flight* (Misión 1 → 2); poses revisadas de agarre y escalera de Abobo; perfil inicial actualizado. |
 
-### 🚧 En desarrollo
+#### 🚧 En desarrollo
 
 | Luchador | Campaña | Estado |
 |---|---|---|
@@ -65,11 +69,11 @@ La introducción jugable combina la cartela original «IN 19XX…» con **seis i
 
 Los títulos, las equivalencias de Chin Taimei (Roper), Ninja Boss (Werewolf Ninja) y Right Arm (Right Hand), y los finales son provisionales.
 
-### ⏳ Pendiente de validar
+#### ⏳ Pendiente de validar
 
 - Una partida completa de principio a fin con mandos reales y sin ayudas. Las pruebas automáticas de progresión simulan el cierre de las áreas y conservan las vidas.
 
-## Cómo empezar
+### Cómo empezar
 
 1. Descarga el ZIP de v2.6 y extrae la carpeta completa.
 2. Abre **Double Dragon II CRT.exe**.
