@@ -2,8 +2,9 @@
 
 ## SIX PATHS OF REVENGE · estreno en Windows x64
 
-*Abobo in Love* abre la primera ruta narrativa de **Six Paths of Revenge**. Al enterarse del secuestro de Marian, Abobo se vuelve contra los Shadow Warriors. Su introducción combina la cartela original con seis ilustraciones propias y termina en **Love Hurts**.
+*Abobo in Love* abre la primera ruta narrativa de **Six Paths of Revenge**. En esta nueva ruta narrativa Marian no es Asesinada, sino Secuestrada,, con tremendas implicaciones para el futuro de Shadow Warriors... Al enterarse del secuestro de Marian, Abobo se vuelve contra su propia banda, desatando un temporal devastador de furia.  
 
+SIX PATHS OF REVENGE INCLUYE
 - Seis personajes especiales seleccionables. La introducción ilustrada de estreno corresponde a Abobo. Las otras cinco rutas conservan la apertura común mientras se desarrollan sus historias.
 - Los seis redibujos del prólogo se revisaron en la resolución del juego. El texto conserva los glifos del cartucho y se presenta por separado de la ilustración.
 - La edición incorpora las mejoras de agarres, lanzamiento de armas y escalada, junto con la carrera agachada, la velocidad y el lanzamiento de estrellas del Ninja.
