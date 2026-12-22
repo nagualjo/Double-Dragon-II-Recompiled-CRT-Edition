@@ -15,11 +15,21 @@
   <img src="assets/images/el-secuestro-marian.png" alt="El secuestro de Marian — Abobo in Love" width="900">
 </p>
 
-La versión actual incluye seis luchadores seleccionables, el prólogo ilustrado **Abobo in Love** y su primera transición, **Love Takes Flight**. [Campañas y dirección gráfica](docs/Personajes%20Especiales/README.md)
+Esta recompilación de *Double Dragon II: The Revenge* para PC conserva el juego original y le añade una capa de presentación CRT, seis luchadores jugables, rutas narrativas y varios MODS opcionales que se activan desde **Esc → Mods**.
 
-[Character select](#character-select) · [Selector de personajes](#selector-de-personajes) · [Level select](#level-select) · [Selector de niveles](#selector-de-niveles)
+## MODS y añadidos
 
-[Combat visual audit / Auditoría visual de combate](docs/combat-visual-audit.md) · [Architecture / Arquitectura](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons](#fixed-attack-buttons)
+| Añadido | Desde | Qué aporta |
+|---|---|---|
+| [**Fixed attack buttons**](#botones-de-ataque-fijos) | v2.2 | **A** siempre da el puñetazo y **B** la patada hacia atrás, sin cambiar de botón al girar. **A+B** salta y **A** al levantarse ejecuta el uppercut. Opcional. |
+| [**Level select**](#selector-de-niveles) | v2.3 | Permite empezar una partida local en cualquiera de las nueve misiones. Opcional. |
+| [**Character select**](#selector-de-personajes) | v2.4 | Seis luchadores jugables —Linda, Chin Taimei, Ninja Boss, Abobo, Burnov y Right Arm— con dos ataques normales y un especial cada uno. Dos jugadores locales pueden repetir personaje; todos pueden usar armas y agarrar rivales aturdidos. |
+| [**Story routes**](docs/story-routes.md) | v2.5 | Rutas narrativas por personaje. Por ahora solo **Abobo** tiene introducción y transición propias; los otros cinco comparten la historia original. |
+| [**Abobo in Love**](docs/Personajes%20Especiales/README.md) | v2.5–v2.6 | Introducción ilustrada de seis escenas a resolución de NES que desemboca en la Misión 1 (*Love Hurts*), y transición **Love Takes Flight** de la Misión 1 a la 2. Las otras cinco campañas están en desarrollo. |
+
+La capa **CRT Edition** añade [movimiento suave](#movimiento-suave), [imagen más limpia](#imagen-más-limpia), [shaders CRT](#shaders-crt) y [calidad de vida](#calidad-de-vida) (save states, rewind, pantalla completa, VSync y menú en juego). Los MODS se aplican en tiempo de ejecución: la ROM no se modifica. Consulta el [roadmap de v2.6](packaging/RELEASE_NOTES_v2.6.md#roadmap--six-paths-of-revenge) para lo hecho y lo pendiente.
+
+**Documentación técnica:** [Auditoría visual de combate](docs/combat-visual-audit.md) · [Arquitectura](docs/architecture.md) · [Diseño y pruebas del selector de niveles](docs/level-select.md) · [Botones de ataque fijos: diseño y verificación](docs/fixed-controls.md) · [Selector de personajes: pruebas de movimientos](docs/character-select.md)
 
 ---
 
@@ -41,6 +51,22 @@ A native PC port of *Double Dragon II: The Revenge* (NES, USA Rev 1), produced w
 | Platform | Windows x64 (validated) |
 | License | PolyForm Noncommercial License 1.0.0 |
 | ROM | Required to build and play; not included |
+
+### Mods and additions
+
+This recompilation of *Double Dragon II: The Revenge* for PC keeps the original game and adds a CRT presentation layer, six playable fighters, story routes and several optional mods available from **Esc → Mods**.
+
+| Addition | Since | What it adds |
+|---|---|---|
+| [**Fixed attack buttons**](#fixed-attack-buttons) | v2.2 | **A** always punches and **B** always kicks backward, whichever way you face. **A+B** jumps and **A** while rising performs the uppercut. Optional. |
+| [**Level select**](#level-select) | v2.3 | Start a local game on any of the nine missions. Optional. |
+| [**Character select**](#character-select) | v2.4 | Six playable fighters — Linda, Chin Taimei, Ninja Boss, Abobo, Burnov and Right Arm — with two regular attacks and a special each. Both local players may pick the same fighter; all six can use weapons and grab stunned enemies. |
+| [**Story routes**](docs/story-routes.md) | v2.5 | Per-character story routes. So far only **Abobo** has his own intro and transition; the other five share the original story. |
+| [**Abobo in Love**](docs/Personajes%20Especiales/README.md) | v2.5–v2.6 | Six-scene NES-resolution illustrated intro leading into Mission 1 (*Love Hurts*), plus the **Love Takes Flight** transition from Mission 1 to Mission 2. The other five campaigns are in development. |
+
+The **CRT Edition** layer adds [smooth motion](#smooth-motion), [cleaner picture](#cleaner-picture), [CRT shaders](#crt-display-shaders) and [quality of life](#quality-of-life) (save states, rewind, fullscreen, VSync and the in-game menu). Mods run at runtime: the ROM is not modified. See the [v2.6 roadmap](packaging/RELEASE_NOTES_v2.6.md#roadmap--six-paths-of-revenge-1) for what is done and what is pending.
+
+**Technical documentation:** [Combat visual audit](docs/combat-visual-audit.md) · [Architecture](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons: design and verification](docs/fixed-controls.md) · [Character select: movement tests](docs/character-select.md)
 
 ### 💡 Suggestions & Feedback
 
@@ -259,10 +285,12 @@ Hold **Up + one attack button** for the special. **A+B** jumps. With
 | Burnov | Punch | Heavy punch | Shoulder charge |
 | Right Arm | Punch | Follow-up strike | Shoulder charge |
 
-**Difficulty and story.** The selector starts enabled with Billy and Jimmy
-and sets the initial difficulty to extreme. Disable it before starting to
-restore the original defaults. A special fighter in either slot opens all
-nine missions at any difficulty. All six follow the original story.
+**Difficulty and story.** New profiles start with the selector enabled,
+Abobo in P1 and the initial difficulty set to extreme. Disable it before
+starting to restore the original defaults. A special fighter in either slot
+opens all nine missions at any difficulty. Abobo in P1 has his own illustrated
+intro and the *Love Takes Flight* transition; the other five currently share
+the original story.
 
 **Two-player combat.** The six fighters can pick up weapons and grab
 stunned opponents. In **2P B**, attacks can hurt your partner. The game
@@ -421,6 +449,7 @@ Un port nativo para PC de *Double Dragon II: The Revenge* (NES, USA Rev 1), crea
 | Licencia | PolyForm Noncommercial License 1.0.0 |
 | ROM | Necesaria para compilar y jugar; no incluida |
 
+Los añadidos de esta recompilación se resumen al inicio: [MODS y añadidos](#mods-y-añadidos).
 
 ### 💡 Sugerencias y comentarios
 
@@ -633,16 +662,18 @@ según la dirección en la que miras.
 |---|---|---|---|
 | Linda | Puñetazo | Patada | Codazo |
 | Chin Taimei | Golpe con arma | Patada baja | Voltereta con cambio de línea |
-| Ninja Boss | Puñetazo | Patada | Golpe en avance |
+| Ninja Boss | Puñetazo | Patada | Estrella ninja |
 | Abobo | Puñetazo | Patada en avance | Puñetazo fuerte |
 | Burnov | Puñetazo | Puñetazo fuerte | Embestida |
 | Right Arm | Puñetazo | Segundo golpe | Embestida |
 
-**Dificultad e historia.** El selector viene activo con Billy y Jimmy y
-dificultad inicial extrema. Desactívalo antes de empezar para recuperar
-los ajustes originales. Un personaje especial en cualquiera de los dos
-puestos abre las nueve misiones en cualquier dificultad. Los seis
-comparten la trama original.
+**Dificultad e historia.** Los perfiles nuevos arrancan con el selector
+activo, Abobo en P1 y dificultad inicial extrema. Desactívalo antes de
+empezar para recuperar los ajustes originales. Un personaje especial en
+cualquiera de los dos puestos abre las nueve misiones en cualquier
+dificultad. Abobo en P1 tiene introducción ilustrada y transición
+*Love Takes Flight* propias; los otros cinco comparten por ahora la
+historia original.
 
 **Combate en pareja.** Los seis pueden recoger armas y agarrar a rivales
 aturdidos. En **2P B** puedes dañar a tu compañero. Se conservan los colores
