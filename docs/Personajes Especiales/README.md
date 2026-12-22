@@ -7,7 +7,7 @@ activada por esta integración documental.
 
 ## Fuentes y prioridad
 
-- [Biblia narrativa v0.2](Double_Dragon_II_Biblia_Narrativa_v02.docx) define el universo, los seis protagonistas y los arcos generales. Sus títulos, recorridos y finales son provisionales.
+- [Biblia narrativa v0.2](Double_Dragon_II_Biblia_Narrativa_v02.md) define el universo, los seis protagonistas y los arcos generales. Sus títulos, recorridos y finales son provisionales. El original editable se conserva en [DOCX](Double_Dragon_II_Biblia_Narrativa_v02.docx).
 - [Abobo in Love · continuidad v0.3](ABOBO_IN_LOVE_CONTINUIDAD.md) desarrolla la primera campaña. Sus decisiones expresamente aprobadas guían a Abobo. Los borradores y las opciones pendientes requieren revisión.
 - [Dirección gráfica de las seis campañas](DIRECCION_GRAFICA_CAMPANAS.md) fija el retrato de Marian como referencia para la luz, la trama y el marco de las ilustraciones.
 - [Prompt maestro de cartelas NES](PROMPT_MAESTRO_CARTELAS_NES.md) reúne el proceso de storyboard, generación, reducción y revisión para las seis campañas. Se puede entregar a otra IA junto con la Biblia y las referencias aprobadas.

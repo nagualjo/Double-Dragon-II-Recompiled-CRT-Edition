@@ -122,6 +122,6 @@ Para continuar en otra sesión, conserva la ficha y el nombre de la última vers
 
 La otra IA puede aplicar el prompt sin acceso a estos enlaces. Adjunta la Biblia y las imágenes de identidad que quieras usar. Si existe un guion o una decisión aprobada más reciente para la transición, adjúntala también.
 
-- [Biblia Narrativa v0.2](Double_Dragon_II_Biblia_Narrativa_v02.docx) · [Protocolo de Abobo](ABOBO_IN_LOVE_CONTINUIDAD.md) · [Guion de Abobo](ABOBO_IN_LOVE_GUION.md)
+- [Biblia Narrativa v0.2](Double_Dragon_II_Biblia_Narrativa_v02.md) · [Protocolo de Abobo](ABOBO_IN_LOVE_CONTINUIDAD.md) · [Guion de Abobo](ABOBO_IN_LOVE_GUION.md)
 - [Guía de ilustraciones](GUIA_ILUSTRACIONES_INTRO.md) · [Dirección gráfica común](DIRECCION_GRAFICA_CAMPANAS.md) · [Ficha gráfica de Abobo](ABOBO_IN_LOVE_DIRECCION_GRAFICA.md)
 - [Concepto aprobado de Abobo](../../assets/story/abobo-in-love/characters/abobo-estudio-v02.png) · [Referencia de luz y tramado](../../assets/story/abobo-in-love/intro/01-el-secuestro-direccion-v2.png) · [Abobo ante la puerta](../../assets/story/abobo-in-love/intro/07-la-puerta-redibujo.png) · [Cartelas de Love Takes Flight](../../assets/story/abobo-in-love/transitions/)

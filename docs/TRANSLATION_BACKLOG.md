@@ -7,9 +7,9 @@ repositorio, su estado y el orden en que conviene traducirlos.
 
 ## Resumen
 
-- **32 documentos** versionados: 31 Markdown y 1 DOCX.
-- **14 Markdown pendientes** de traducción (≈16.900 palabras) más la biblia en
-  DOCX (2.191 palabras).
+- **33 documentos** versionados: 32 Markdown y 1 DOCX.
+- **15 Markdown pendientes** de traducción (≈19.100 palabras). La biblia
+  narrativa ya está en Markdown; el DOCX se conserva como original editable.
 - **6 documentos ya bilingües**, uno de ellos en dos archivos.
 - **6 borradores locales** sin seguimiento, todos en español.
 
@@ -38,7 +38,7 @@ repositorio, su estado y el orden en que conviene traducirlos.
 | `docs/architecture.md` | 1.709 | Parcial | Inglés arriba y en H14–H15; el bloque central está en español |
 | `docs/Personajes Especiales/ABOBO_IN_LOVE_GUION.md` | 1.925 | Pendiente | El texto de pantalla ya está en inglés; la explicación editorial no |
 | `docs/Personajes Especiales/ABOBO_IN_LOVE_CONTINUIDAD.md` | 2.066 | Pendiente | Biblia y protocolo de continuidad de Abobo |
-| `docs/Personajes Especiales/Double_Dragon_II_Biblia_Narrativa_v02.docx` | 2.191 | Pendiente | DOCX; fuente narrativa de las seis campañas. Proyecto aparte |
+| `docs/Personajes Especiales/Double_Dragon_II_Biblia_Narrativa_v02.md` | 2.191 | Pendiente | Fuente narrativa de las seis campañas; convertida a Markdown desde el DOCX original |
 
 ## Prioridad media · producción y apoyo técnico
 

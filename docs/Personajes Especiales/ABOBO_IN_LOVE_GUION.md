@@ -1,6 +1,6 @@
 # Abobo in Love
 
-Guion de campaña para revisión. Las fuentes son la [biblia narrativa v0.2](Double_Dragon_II_Biblia_Narrativa_v02.docx) y la [continuidad de Abobo v0.3](ABOBO_IN_LOVE_CONTINUIDAD.md). La continuidad específica fija el orden y el tono cuando ambas versiones difieren. El texto inglés es el texto de pantalla. La versión española sirve de referencia editorial.
+Guion de campaña para revisión. Las fuentes son la [biblia narrativa v0.2](Double_Dragon_II_Biblia_Narrativa_v02.md) y la [continuidad de Abobo v0.3](ABOBO_IN_LOVE_CONTINUIDAD.md). La continuidad específica fija el orden y el tono cuando ambas versiones difieren. El texto inglés es el texto de pantalla. La versión española sirve de referencia editorial.
 
 ## Historia
 
