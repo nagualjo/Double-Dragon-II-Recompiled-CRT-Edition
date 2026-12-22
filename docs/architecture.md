@@ -206,5 +206,5 @@ list reversal and save-state restoration retain the correct artwork.
 `mods/ladder_sprites.h`. Each opaque pixel stores a 4-bit index into the selected fighter's
 cartridge palette. The renderer uses the same indices in its normal
 and smoothed drawing paths. The PPU sprite list retains the native
-positioning and size constraints. The [visual audit](combat-visual-audit.md)
+positioning and size constraints. The [visual audit](combat-visual-audit.en.md)
 records the test procedure, sprite budget fallback and remaining checks.

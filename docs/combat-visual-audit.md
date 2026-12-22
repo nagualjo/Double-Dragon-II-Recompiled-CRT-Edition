@@ -1,5 +1,7 @@
 # Auditoría visual de combate · H13–H15
 
+[Español](combat-visual-audit.md) | [English](combat-visual-audit.en.md)
+
 ## Ninja · carrera agachada
 
 El desplazamiento en suelo (estado `$01`) solicita las poses `$00`, `$01`,

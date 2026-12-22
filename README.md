@@ -66,7 +66,7 @@ This recompilation of *Double Dragon II: The Revenge* for PC keeps the original 
 
 The **CRT Edition** layer adds [smooth motion](#smooth-motion), [cleaner picture](#cleaner-picture), [CRT shaders](#crt-display-shaders) and [quality of life](#quality-of-life) (save states, rewind, fullscreen, VSync and the in-game menu). Mods run at runtime: the ROM is not modified. See the [v2.6 roadmap](packaging/RELEASE_NOTES_v2.6.md#roadmap--six-paths-of-revenge-1) for what is done and what is pending.
 
-**Technical documentation:** [Combat visual audit](docs/combat-visual-audit.md) · [Architecture](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons: design and verification](docs/fixed-controls.md) · [Character select: movement tests](docs/character-select.md)
+**Technical documentation:** [Combat visual audit](docs/combat-visual-audit.en.md) · [Architecture](docs/architecture.md) · [Level select design and tests](docs/level-select.md) · [Fixed attack buttons: design and verification](docs/fixed-controls.md) · [Character select: movement tests](docs/character-select.md)
 
 ### 💡 Suggestions & Feedback
 
