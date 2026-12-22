@@ -116,7 +116,7 @@ fuera.
 
 1. **Cerrar la documentación pública:** `Personajes Especiales/README.md`,
    `story-routes.md`, `character-select.md` y `architecture.md`.
-2. **Núcleo narrativo de Abobo:** `GUION`, `CONTINUIDAD` y la biblia en DOCX.
+2. **Núcleo narrativo de Abobo:** `GUION`, `CONTINUIDAD` y la biblia narrativa.
 3. **Producción:** `GUIA_ILUSTRACIONES_INTRO`, las dos direcciones gráficas,
    `MARIAN` y `EVOLUCION`.
 4. **Soporte:** `guia-modificacion-sprites.md`, `story-intro-research.md` y

@@ -58,9 +58,10 @@ para retomar el trabajo sin perder contexto ni cambios.
 - Para preparar un storyboard o ilustrar una introducción, transición o
   desenlace de cualquiera de las seis campañas, lee primero el
   [prompt maestro de cartelas NES](docs/Personajes%20Especiales/PROMPT_MAESTRO_CARTELAS_NES.md).
-  Consulta la Biblia Narrativa, las decisiones aprobadas para la escena y
-  las referencias visuales antes de generar. Aplica la revisión a 1× y conserva
-  el original, el arte reducido y la cartela con el texto aprobado.
+  Consulta la [Biblia Narrativa](docs/Personajes%20Especiales/Double_Dragon_II_Biblia_Narrativa_v02.md),
+  las decisiones aprobadas para la escena y las referencias visuales antes de
+  generar. Aplica la revisión a 1× y conserva el original, el arte reducido y
+  la cartela con el texto aprobado.
 - Si la producción se delega a otra IA, entrégale el prompt maestro completo,
   la Biblia Narrativa y las referencias aprobadas que correspondan al encargo.
   La [guía de ilustraciones](docs/Personajes%20Especiales/GUIA_ILUSTRACIONES_INTRO.md)
