@@ -24,6 +24,19 @@
 
 ## Abobo in Love · guion de campaña
 
+- **Love Is in the Air · M2 → M3 (4 pantallas; textos confirmados, listo para relevo)**.
+  El autor confirmó los textos exactos de las 4 pantallas (`156 × 112` en `256 × 240`, paleta compartida de 11 colores):
+  P01 (`"WAIT, MARIAN!"` / `"I AM COMING` / `FOR YOU!"`),
+  P02 (`LOVE GAVE ABOBO WINGS.` / `G-R-A-S-P!`),
+  P03 (`UNFORTUNATELY,` / `HE STILL COULD NOT FLY.`) y
+  P04 (título `MISSION 3` / `LOVE IS IN THE AIR`).
+  En [love-is-in-the-air](assets/story/abobo-in-love/transitions/love-is-in-the-air/)
+  se conservan sin sobrescribir **P02** (aprobado, `Box`, 9 colores) y **P03** (aprobado, `Box`, 11 colores).
+  En [propuesta-sesion](assets/story/abobo-in-love/transitions/love-is-in-the-air/propuesta-sesion/README.md)
+  quedan guardados para relevo: **P01 `v2`** (maestro `v1` de respaldo, ampliación local de cabeza `1,24×` por límite `HTTP 429` del generador integrado, `156 × 112` y cartela `256 × 240` con el texto aprobado), **P03 `v4`** (variante con cabeza agrandada), **P04** (`256 × 240`, 2 colores `#000000` y `#F5D98B`), `tablero-4-planos-2x.png` y `comparativa-p03-repo-vs-v4-3x.png`.
+  Pendiente: confirmar P01 `v2` (o redibujo IA de la cabeza si se desea), elegir entre P03 del repo y P03 `v4`, unificar glifos si procede e integrar las 4 cartelas en `CMakeLists.txt` con revisión en CRT Fast.
+  La carpeta previa [love-is-in-the-air-referencia](assets/story/abobo-in-love/transitions/love-is-in-the-air-referencia/) se conserva intacta.
+
 - **Love Takes Flight**. La transición de la misión 1 a la 2 usa las
   cartelas aprobadas de la victoria en el garaje, la llamada en la oficina y
   la dimisión con la radio destrozada. El título de misión 2 aparece al final.
