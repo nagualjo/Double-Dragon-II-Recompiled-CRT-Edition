@@ -74,7 +74,7 @@ nesrecomp_add_cycle_game(dd2recomp
     REGION       NTSC
     ${dd2_boxart}
     MODS
-    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "src/dd2_story_card.c" "src/dd2_story_intro.c" "mods/fixed_attacks.c" "mods/level_select.c"
+    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "src/dd2_widescreen.c" "src/dd2_world_view.c" "src/dd2_wide_sprites.c" "src/dd2_story_card.c" "src/dd2_story_intro.c" "mods/fixed_attacks.c" "mods/level_select.c"
                  "mods/story_routes.c" "mods/story_progression.c" "mods/characters.c" "${DD2_STORY_PROFILES}"
     ${dd2_options})
 
@@ -135,7 +135,7 @@ endif()
 
 # Stage only the bundled features, even on manifest-only rebuilds. Never
 # replace the user's mods/state.toml or third-party packages.
-foreach(package IN ITEMS controls levels story characters)
+foreach(package IN ITEMS controls levels story characters widescreen)
     set(package_dir "mods/packages/dd2.${package}/1.0.0")
     add_custom_target(dd2_${package}_package
         COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:dd2recomp>/${package_dir}"

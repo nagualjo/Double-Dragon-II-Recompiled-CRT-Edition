@@ -187,3 +187,28 @@ id = "dd2.characters.dma"
 addr = 0xFE59
 length = 8
 crc32 = 0x01DA65EB
+
+# Presentation-only observer at the native projector's horizontal clip.
+[[mod_function_hook]]
+id = "dd2.widescreen.oam-piece"
+addr = 0xEAB4
+length = 8
+crc32 = 0x557A27E7
+
+[[mod_function_hook]]
+id = "dd2.widescreen.oam-build"
+addr = 0xE7A2
+length = 8
+crc32 = 0x2D6FE6D3
+
+[[mod_function_hook]]
+id = "dd2.widescreen.oam-ready"
+addr = 0xE867
+length = 8
+crc32 = 0xD0105C35
+
+[[mod_function_hook]]
+id = "dd2.widescreen.oam-dma"
+addr = 0xFE59
+length = 8
+crc32 = 0x01DA65EB

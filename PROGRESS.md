@@ -1,5 +1,13 @@
 # PROGRESS.md
 
+## Widescreen 16:9 · WS-06 listo para prueba humana
+
+- **WS-F01 y primera entrada de WS-F02 aceptados.** Andrés confirmó que desapareció el parpadeo y que el primer enemigo entra de forma continua desde el margen derecho.
+- **WS-06 implementado en misión 1, área 0.** La cámara panorámica se ancla a los límites del terreno y el HUD permanece centrado. A escala 1, P1 llega a X=408 de 426 en el extremo derecho, frente a X=324 con la vista centrada. La prueba breve confirmó la igualdad de la simulación con Original, el cruce del primer enemigo y la composición con los ajustes de fábrica.
+- Candidato Windows x64 en `build-widescreen-candidate/Release/Double Dragon II CRT.exe` con SHA-256 `9429078c8fb73cf90c0f16d4f9c370d970e32b80ef922eacd6c22acf9c06e2bd`. Activar **Escape → Mods → Display → Widescreen 16:9 (experimental)**. Evidencia y copia de WS-05 en `build-widescreen-ws06/`. [Detalle WS-06](docs/widescreen-maestro.md#resultado-ws-06-con-cámara-anclada).
+- **Siguiente paso.** Validación humana del movimiento de P1 en ambos extremos, las colisiones y la cámara durante un encuentro. La vista anclada conserva las reglas de movimiento y colisión. Los otros tipos de enemigo, fullscreen, rewind y cadencia de 240 imágenes/s siguen pendientes.
+- Caso de estudio sobre dirección técnica, uso de IA y resultados verificados. [Portafolio](docs/portafolio-dd2-widescreen.md).
+
 ## Windows v2.5 · estreno de Six Paths of Revenge
 
 - [Notas de estreno](packaging/RELEASE_NOTES_v2.5.md). La versión incluye las seis

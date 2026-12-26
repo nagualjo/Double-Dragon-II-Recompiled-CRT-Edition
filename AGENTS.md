@@ -42,6 +42,10 @@ para retomar el trabajo sin perder contexto ni cambios.
   `docs/fixed-controls.md` y valida el menú con un perfil temporal. No sustituyas
   la referencia original de 3.000 fotogramas por el resultado de una prueba fallida.
   Si la tarea es documental, no compiles ni ejecutes el juego.
+- Para widescreen, aplica el reparto de pruebas acordado en el
+  [documento maestro](docs/widescreen-maestro.md#nueva-política-de-pruebas-para-este-proyecto).
+  El Builder ejecuta la compilación incremental y el caso breve del cambio.
+  Andrés realiza las partidas y las comprobaciones exhaustivas.
 - Haz cambios mínimos y coherentes con el estilo existente. `README.md` es el
   documento mantenido; `README.en.md` y `README.es.md` pueden estar desfasados
   (ver `PROGRESS.md`).

@@ -48,6 +48,8 @@
 #include "cyc_core.h"
 #include "cyc_render.h"
 #include "dd2_smooth.h"
+#include "dd2_widescreen.h"
+#include "dd2_wide_sprites.h"
 #include "../mods/characters.h"
 #include "../mods/story_runtime.h"
 #include "dd2_story_card.h"
@@ -98,6 +100,7 @@ static int       s_line = 100;                /* playfield line sampled */
 static Dd2Smooth s_smx, s_smy;
 static int       s_ox, s_oy;                  /* shifts for the last frame's picture */
 static int       s_prev_x = -1, s_prev_y = -1;
+static int       s_wide_camera = -1, s_wide_previous = -1;
 static int       s_top = -1, s_hud = -1;      /* playfield rows [s_top, s_hud) */
 static int       s_hud_steady = -1;           /* latest HUD line over SPLIT_HISTORY */
 static int       s_hud_hist[SPLIT_HISTORY], s_hud_n, s_hud_head;
@@ -383,6 +386,25 @@ static void char_frame(bool on, int dx, int dy)
  * the forward list on top), over the background already in out. op: the
  * background's opacity per output pixel. Rows: native [ytop, ylast]. */
 static uint8_t s_taken[NES_W * 6 * NES_H * 6];
+static void wide_sprite_groups(int groups[DD2_WIDE_SPRITE_ACTORS])
+{
+    size_t count;
+    const Dd2WideSprite *pieces = dd2_wide_sprites_visible(&count);
+    for (unsigned actor = 0; actor < DD2_WIDE_SPRITE_ACTORS; ++actor) groups[actor] = -1;
+    for (size_t i = 0; i < count; ++i) {
+        const Dd2WideSprite *piece = &pieces[i];
+        int *group = &groups[piece->actor];
+        if (*group == -2 || piece->x < 0 || piece->x >= NES_W) continue;
+        for (int j = 0; j < s_cs_n; ++j) {
+            const CsSprite *native = &s_cs[j];
+            if (native->x != piece->x || native->y + 1 != piece->y || native->tile != piece->tile ||
+                ((native->attr ^ piece->attributes) & 0xe3)) continue;
+            if (*group == -1) *group = native->ch;
+            else if (*group != native->ch) { *group = -2; break; }
+        }
+    }
+}
+
 static void char_draw(uint32_t *out, const uint8_t *op, int ow, int oh, int k, Crop c,
                       double fx, double fy, int ytop, int ylast)
 {
@@ -496,9 +518,8 @@ static void roster_frame(void)
     s_roster_seen |= 1u << id;
 }
 
-static const uint32_t *present(void *ctx, int *width, int *height)
+static const uint32_t *present_dd2(int *width, int *height, bool wide, Dd2WorldView *view)
 {
-    (void)ctx;
     if (s_roster && s_roster_seen == (1u << DD2_CHARACTER_COUNT) - 2u) {
         *width = ROSTER_W * s_scale;
         *height = PANEL_H * s_scale;
@@ -507,8 +528,8 @@ static const uint32_t *present(void *ctx, int *width, int *height)
                 s_big[y * (*width) + x] = s_roster_pixels[y / s_scale * ROSTER_W + x / s_scale];
         return s_big;
     }
-    int w, h;
-    const uint32_t *native = cyc_render_present(&w, &h);
+    int w = NES_W, h = NES_H;
+    const uint32_t *native = wide ? cyc_frame_argb() : cyc_render_present(&w, &h);
     if (!native || w != NES_W || h != NES_H) return NULL;              /* a wider/HD picture: leave it */
     if (s_prepared != s_frame) prepare(native);
     const uint32_t *intro = dd2_story_intro_picture(native);
@@ -530,6 +551,28 @@ static const uint32_t *present(void *ctx, int *width, int *height)
     bool fix = s_split && s_hud_steady >= s_hud;
     bool glide = !intro && s_charsmooth && s_cs_valid && s_have_layers;
     bool layers = !intro && s_have_layers && (kx || ky || fix || s_unlimit || glide || dd2_character_has_sprites());
+    if (wide && s_have_layers && !intro && !dd2_story_active_card()) {
+        *view = (Dd2WorldView){
+            .camera = s_wide_camera, .top = s_top, .bottom = s_hud,
+            .scale = k, .crop_left = c.left, .crop_top = c.top,
+            .shift_x = kx, .shift_y = ky,
+            .sprite_glide = glide,
+            .reverse_sprite_priority = !glide && !s_unlimit && !s_oam_backwards,
+        };
+        int groups[DD2_WIDE_SPRITE_ACTORS];
+        if (glide) wide_sprite_groups(groups);
+        for (unsigned actor = 0; actor < DD2_WIDE_SPRITE_ACTORS; ++actor) {
+            const bool moves = glide || s_smooth == SMOOTH_PLAYFIELD;
+            view->sprite_shift_x[actor] = moves ? kx : 0;
+            view->sprite_shift_y[actor] = moves ? ky : 0;
+            if (glide && groups[actor] >= 0) {
+                const CsChar *ch = &s_cc[groups[actor]];
+                const double left = cs_left(ch, ch->t + s_phase);
+                view->sprite_shift_x[actor] = (int)lround((fx - ch->gx * left) * k);
+                view->sprite_shift_y[actor] = (int)lround((fy - ch->gy * left) * k);
+            }
+        }
+    }
     if (!layers && k == 1 && !c.top && !c.bottom && !c.left && !c.right &&
         !intro && !dd2_story_active_card()) return NULL;   /* host default */
 
@@ -579,6 +622,23 @@ static const uint32_t *present(void *ctx, int *width, int *height)
     *width = ow;
     *height = oh;
     return s_big;
+}
+
+static const uint32_t *present(void *ctx, int *width, int *height)
+{
+    (void)ctx;
+    const bool wide = dd2_widescreen_active();
+    Dd2WorldView view = { .camera = -1 };
+    const uint32_t *pixels = present_dd2(width, height, wide, &view);
+    if (!wide || (s_roster && s_roster_seen == (1u << DD2_CHARACTER_COUNT) - 2u))
+        return pixels;
+
+    if (!pixels) {
+        pixels = cyc_frame_argb();
+        *width = NES_W;
+        *height = NES_H;
+    }
+    return dd2_widescreen_compose(pixels, width, *height, s_scale, &view, s_bg);
 }
 
 static void present_phase(void *ctx, double phase)
@@ -641,6 +701,8 @@ static FILE *s_oam_log;   /* --oam-log: the frame's 64 OAM entries */
 
 static void restart(void)
 {
+    s_wide_camera = s_wide_previous = -1;
+    dd2_wide_sprites_clear();
     s_prev_x = s_prev_y = -1;
     dd2_smooth_set_margin(&s_smx, s_margin, s_ease);
     dd2_smooth_set_margin(&s_smy, s_margin, s_ease);
@@ -694,7 +756,22 @@ static void frame_end(void *ctx)
     int y = cyc_render_line_scroll_y(s_line) - (s_line - s_top);   /* the playfield's top row */
     if (on) y = ((y % SCROLL_H) + SCROLL_H) % SCROLL_H;
 
-    /* DD2 never sets the nametable X bit: X wraps 255 -> 0 in one nametable. */
+    /* Frame-end RAM anchors the world page, but can lead the rendered PPU
+     * scroll while a new column is queued. Use the raster's nearest position
+     * on that page and reject jumps before admitting terrain. */
+    enum { MAX_CAMERA_STEP = 8 };
+    const uint8_t *ram = cyc_cpu_ram();
+    const int world_camera = ram[0xd0] | ram[0xd1] << 8;
+    const int world_step = world_camera - s_wide_previous;
+    const int raster_offset = wrap_step(x - s_wide_previous, NES_W);
+    const bool mission_one_view = dd2_widescreen_active() && ram[0x422] == 0 &&
+                                  on && x >= 0 && x < NES_W && y == NES_H && s_hud == 186;
+    const bool continuous = s_wide_previous >= 0 &&
+                            world_step >= -MAX_CAMERA_STEP && world_step <= MAX_CAMERA_STEP &&
+                            raster_offset >= -MAX_CAMERA_STEP && raster_offset <= MAX_CAMERA_STEP;
+    s_wide_camera = mission_one_view && continuous ? s_wide_previous + raster_offset : -1;
+    s_wide_previous = mission_one_view ? world_camera : -1;
+
     int dx = on && s_prev_x >= 0 ? wrap_step(x - s_prev_x, 256) : 0;
     int dy = on && s_prev_y >= 0 ? wrap_step(y - s_prev_y, SCROLL_H) : 0;
     s_prev_x = on ? x : -1;
