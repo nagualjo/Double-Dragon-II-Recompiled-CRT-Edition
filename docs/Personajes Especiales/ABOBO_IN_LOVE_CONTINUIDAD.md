@@ -2,6 +2,16 @@
 
 Versión 0.3 --- 19 de diciembre de 2026
 
+## Punto de reanudación · Love Is in the Air (Misión 2 → 3)
+
+Hito integrado. Al terminar la Misión 2 con Abobo en P1 y Story routes activo, se reproducen P01, P02, P03 y P04 antes de cargar la Misión 3. P01 y P03 usan los maestros entregados por Andrés. P02 conserva el agarre aprobado y P04 muestra el título de la misión.
+
+La revisión con duración doble midió **334 / 270 / 336 / 266 fotogramas** a 60 Hz. Se comprobó la secuencia con CRT Fast, la carga de una partida guardada durante P01, el comportamiento de Start y la entrada a la Misión 3. La prueba activó el evento de fin de fase. Queda pendiente una partida manual completa.
+
+- [Cartelas, maestros y evidencia](../../assets/story/abobo-in-love/transitions/love-is-in-the-air/README.md)
+- Paquete de revisión: `Double.Dragon.II.Love.Is.in.the.Air-Windows-x64-duracion-doble.zip`.
+- Siguiente punto: retomar el guion de la campaña para la transición posterior a la Misión 3.
+
 ## Punto de reanudación · Windows v2.5 y revisión de Abobo
 
 La edición Windows v2.5 ya incluye la introducción de *Abobo in Love*.

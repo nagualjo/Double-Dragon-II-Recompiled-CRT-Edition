@@ -31,7 +31,8 @@ typedef enum {
  * share the same story while using different progression rules. */
 typedef enum {
     DD2_STORY_CARD_OVERLAY,
-    DD2_STORY_CARD_LOVE_TAKES_FLIGHT
+    DD2_STORY_CARD_LOVE_TAKES_FLIGHT,
+    DD2_STORY_CARD_LOVE_IS_IN_THE_AIR
 } Dd2StoryCardScene;
 
 typedef struct {

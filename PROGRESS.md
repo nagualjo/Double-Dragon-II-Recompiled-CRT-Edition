@@ -24,7 +24,7 @@
 
 ## Abobo in Love · guion de campaña
 
-- **Love Is in the Air · M2 → M3 (4 pantallas; textos confirmados, listo para relevo)**.
+- **Love Is in the Air · M2 → M3 (4 cartelas integradas y verificadas con CRT Fast)**.
   El autor confirmó los textos exactos de las 4 pantallas (`156 × 112` en `256 × 240`, paleta compartida de 11 colores):
   P01 (`"WAIT, MARIAN!"` / `"I AM COMING` / `FOR YOU!"`),
   P02 (`LOVE GAVE ABOBO WINGS.` / `G-R-A-S-P!`),
@@ -34,7 +34,7 @@
   se conservan sin sobrescribir **P02** (aprobado, `Box`, 9 colores) y **P03** (aprobado, `Box`, 11 colores).
   En [propuesta-sesion](assets/story/abobo-in-love/transitions/love-is-in-the-air/propuesta-sesion/README.md)
   quedan guardados para relevo: **P01 `v2`** (maestro `v1` de respaldo, ampliación local de cabeza `1,24×` por límite `HTTP 429` del generador integrado, `156 × 112` y cartela `256 × 240` con el texto aprobado), **P03 `v4`** (variante con cabeza agrandada), **P04** (`256 × 240`, 2 colores `#000000` y `#F5D98B`), `tablero-4-planos-2x.png` y `comparativa-p03-repo-vs-v4-3x.png`.
-  Pendiente: confirmar P01 `v2` (o redibujo IA de la cabeza si se desea), elegir entre P03 del repo y P03 `v4`, unificar glifos si procede e integrar las 4 cartelas en `CMakeLists.txt` con revisión en CRT Fast.
+  El autor eligió [nuevos maestros de P01 y P03](assets/story/abobo-in-love/transitions/love-is-in-the-air/README.md#maestros-vigentes-de-p01-y-p03). Ambos PNG fuente de 1152 × 864 se conservan íntegros. P01 tiene [cartela de revisión](assets/story/abobo-in-love/transitions/love-is-in-the-air/abobo-m02-m03-p01-vigente-cartela-256x240.png) de 256 × 240 con 11 colores, texto preservado píxel por píxel e inspección a 1× y 4×. P03 tiene [cartela de revisión](assets/story/abobo-in-love/transitions/love-is-in-the-air/abobo-m02-m03-p03-vigente-cartela-256x240.png) de 256 × 240 con 11 colores, texto preservado píxel por píxel e inspección a 1× y 4×. P02 conserva la cartela aprobada, contrastada con la reducción Box del maestro. Las cuatro cartelas se reproducen al terminar la Misión 2 con Abobo en P1. Verificación por evento nativo de fin de fase: P01 a P04 coinciden píxel por píxel con sus PNG, se carga la Misión 3 y se comprobó la secuencia en el renderizador Windows con CRT Fast. Paquete actualizado en `build-love-is-in-the-air-windows/Double.Dragon.II.Love.Is.in.the.Air-Windows-x64-duracion-doble.zip`. Duraciones verificadas P01–P04: 334, 270, 336 y 266 fotogramas (doble con una tolerancia de dos fotogramas). Pendiente: partida manual de validación.
   La carpeta previa [love-is-in-the-air-referencia](assets/story/abobo-in-love/transitions/love-is-in-the-air-referencia/) se conserva intacta.
 
 - **Love Takes Flight**. La transición de la misión 1 a la 2 usa las

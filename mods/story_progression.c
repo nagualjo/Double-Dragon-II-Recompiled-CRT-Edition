@@ -176,6 +176,16 @@ static int scene_wait(uint16_t pc)
     const Dd2StoryCard *card = dd2_story_active_card();
     if (!card || card->scene == DD2_STORY_CARD_OVERLAY) return 0;
     uint8_t timer = cyc_mod_peek(CARD_TIMER);
+    if (card->scene == DD2_STORY_CARD_LOVE_IS_IN_THE_AIR) {
+        /* The hook runs before the native DEC. Use its countdown to store
+         * which half of the story tick is active, including in save states. */
+        enum { SECOND_HALF = 0xFD };
+        if (cyc_mod_peek(NATIVE_SCENE_TIMER) != SECOND_HALF) {
+            cyc_mod_poke(NATIVE_SCENE_TIMER, SECOND_HALF + 1);
+            return 0;
+        }
+        cyc_mod_poke(NATIVE_SCENE_TIMER, SECOND_HALF);
+    }
     if (timer > 1) cyc_mod_poke(CARD_TIMER, timer - 1);
     else cyc_mod_poke(NATIVE_SCENE_TIMER, 1);
     return 0;

@@ -8,6 +8,10 @@ static const Dd2StoryCard abobo_cards[DD2_STORY_AREAS + 1] = {
         "LOVE TAKES FLIGHT",
         {NULL}, 184, DD2_STORY_CARD_LOVE_TAKES_FLIGHT
     },
+    [2] = {
+        "LOVE IS IN THE AIR",
+        {NULL}, 192, DD2_STORY_CARD_LOVE_IS_IN_THE_AIR
+    },
 };
 
 /* This scene extends the existing opening without changing the mission order. */

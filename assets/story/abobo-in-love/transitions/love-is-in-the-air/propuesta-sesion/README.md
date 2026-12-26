@@ -1,5 +1,7 @@
 # Love Is in the Air · Propuesta de sesión para relevo
 
+> **Estado actual:** P01 y P03 ya tienen [nuevos maestros elegidos por el autor](../README.md#maestros-vigentes-de-p01-y-p03). Los tableros, comparativas y pendientes de abajo documentan la sesión anterior.
+
 Esta carpeta conserva sin sobrescribir la carpeta principal los entregables generados para **M2 → M3** (*Love Is in the Air*), junto con la comparativa de los 4 planos y de las dos variantes del plano 3.
 
 ## Textos confirmados por el autor (los 4 aprobados)

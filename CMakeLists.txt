@@ -102,6 +102,19 @@ foreach(_scene IN ITEMS 01-love-takes-flight-victoria 02-love-takes-flight-ofici
     string(APPEND _dd2_intro_header "static const unsigned char love_takes_flight_${_dd2_transition_index}[] = {\n${_dd2_transition_bytes}};\n")
     math(EXPR _dd2_transition_index "${_dd2_transition_index} + 1")
 endforeach()
+set(_dd2_transition_index 0)
+foreach(_scene IN ITEMS
+        abobo-m02-m03-p01-vigente-cartela-256x240
+        abobo-m02-m03-p02-cartela-256x240
+        abobo-m02-m03-p03-vigente-cartela-256x240
+        propuesta-sesion/abobo-m02-m03-p04-titulo-256x240)
+    set(_png "${CMAKE_CURRENT_SOURCE_DIR}/assets/story/abobo-in-love/transitions/love-is-in-the-air/${_scene}.png")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_png}")
+    file(READ "${_png}" _dd2_transition_hex HEX)
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1,\n" _dd2_transition_bytes "${_dd2_transition_hex}")
+    string(APPEND _dd2_intro_header "static const unsigned char love_is_in_the_air_${_dd2_transition_index}[] = {\n${_dd2_transition_bytes}};\n")
+    math(EXPR _dd2_transition_index "${_dd2_transition_index} + 1")
+endforeach()
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/dd2_intro_png.h" CONTENT "${_dd2_intro_header}")
 target_include_directories(dd2recomp PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${NESRECOMP_ROOT}/runner/src")
 
