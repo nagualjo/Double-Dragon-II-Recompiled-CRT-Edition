@@ -1,5 +1,30 @@
 # PROGRESS.md
 
+## Widescreen 16:9 · Estado actual
+
+El candidato integrado de Windows x64 es `build-widescreen-heliport-glide/Release/Double Dragon II CRT.exe`, con SHA-256 `9cf616188a321abea8656f6c294ace4feea373a2d300363e2f3b863c1be15b41`. Se activa desde **Escape → Mods → Display → Widescreen 16:9 (experimental)**. [Guía maestra y cobertura por misión](docs/widescreen-maestro.md#cobertura-de-la-ampliación).
+
+- **Widescreen 16:9 v1.0.** El README principal documenta el mod en español e inglés. La primera compilación pública para Windows x64, Preview 1, prepara Widescreen 16:9, pantalla completa sin bordes y CRT Fast. Billy abre la partida y Widescreen es el único mod activo. El arranque desde una extracción limpia verificó el catálogo, la imagen panorámica, el shader y la ausencia de datos del cartucho en el ZIP. [Publicación](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/widescreen-preview-1) · [Anuncio](packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md).
+- **Agarre al primer Roper de la derecha.** Se reprodujo el recorte de la misión 1 con P1 en X=494. El mod recupera a Roper y las partes de la pose que cruzan el borde, con los gráficos y la paleta del luchador seleccionado. La corrección recuperó píxeles en 33 fotogramas por luchador con Billy y Abobo. Coincidieron con el agarre de referencia en el centro y con la traza nativa de Original. También pasó con CRT Fast, suavizado y recorte a 4×. [Diseño y prueba del agarre](docs/widescreen-maestro.md#agarre-del-primer-roper-en-la-calle).
+- **Lanzamientos.** Cinco reproducciones con Billy y Abobo en las misiones 1 y 4 recuperaron las piezas del enemigo en 240 fotogramas de margen. Se probaron ambos bordes, los dos huecos de enemigo, la caída y una recarga a mitad del vuelo. La traza nativa coincidió con la referencia anterior. [Diseño y pruebas de los lanzamientos](docs/widescreen-maestro.md#lanzamientos-en-los-márgenes).
+- **Misiones 1 y 2.** Andrés aprobó la calle y sus primeras oleadas, las correcciones de unión y la bajada del helipuerto con CRT. Los hitos previos verificaron las tres escaleras de la misión 1. La compilación integrada repitió las pruebas de las dos puertas y la azotea, las tres subidas y la llegada al helipuerto, además de 69 fotogramas idénticos de la bajada aprobada. Las pruebas de los recorridos están en `build-widescreen-mission1-doors/evidence/` y `build-widescreen-heliport-ascent/evidence/`.
+- **Enemigos en las escaleras de la misión 2.** El compositor sincroniza las piezas de cada enemigo con la altura del fondo mostrado. En pruebas controladas a 4× sobre las dos subidas, el salto máximo respecto del muro bajó de 4 a 1 px para los Roper y de 4 a 2 px para los Williams. Pasaron las dos capturas con CRT Fast, 404 fotogramas de las subidas y los 69 de la bajada aprobada. [Diseño y evidencia](docs/widescreen-maestro.md#estabilidad-de-los-enemigos-al-subir).
+- **Misiones 3, 4 y 7.** La prueba integrada confirmó el encuadre centrado del helicóptero, del recorrido de las cintas de Undersea Base desde la bajada hasta la puerta de salida y de las cinco salas de Trap Room. La regresión del primer ascensor de Undersea Base comprobó 642 fotogramas de los dos cruces de piso y la salida panorámica.
+- **Misiones 5, 6, 8 y 9.** La prueba integrada mantuvo los márgenes y el HUD en 1.651 fotogramas de Forest of Death, 823 de Mansion of Terror, 497 del pasillo de The Double Illusion y 487 de la arena final. Las trazas coincidieron con Original, al igual que el centro muestreado fuera del recorte NES con la interpolación de personajes desactivada. La regresión completa anterior al ajuste del agarre reúne 12.029 fotogramas de presentación en 27 reproducciones. Su informe está en `build-widescreen-throws/evidence/continuation-verification.json`.
+- **Segundo tramo de Mansion of Terror.** Quedó unido en una sola reproducción desde un estado posterior al combate hasta Trap Room, con solo entradas de mando. Se corrigieron dos plataformas que hacían volver al encuadre centrado en 254 fotogramas. Tras el cambio pasaron los 923 fotogramas jugables, y la traza de los 1.298 fotogramas hasta la carga de Trap Room fue idéntica en Original y 16:9. El tramo también pasó en CRT Fast con retroceso y conmutación de pantalla completa en una ventana oculta de Windows.
+- **Salida de Forest of Death.** La reproducción desde antes de la máquina, con vida y posiciones nativas durante los combates, cargó Mansion of Terror. Original y 16:9 coincidieron en 4.016 fotogramas de traza. La presentación centrada se comprobó durante la llegada a la cubierta y en los 2.803 fotogramas hasta la salida.
+- **Oleadas.** Las primeras oleadas de Roper y Linda terminaron con solo entradas de mando, tanto en Original como en 16:9. El bumerán de Roper cruza el margen. Las entradas de Right Arm y Chin en la mansión conservan su comportamiento nativo.
+- **Piso inferior de The Double Illusion.** Se amplió la bajada y el pasillo inferior hasta X=767. Se verificaron 444 fotogramas de la transición y 301 del desplazamiento hacia el extremo derecho, con HUD estable y sin pérdidas de los márgenes. La comparación de las oleadas inferiores cubrió 3.456 fotogramas con solo entradas de mando y trazas idénticas en ambos modos. CRT Fast conservó el lienzo de 426 × 240 durante el rewind del fotograma 2398 al 2393.
+- **Cierre de la misión 8 y entrada a la 9.** El combate final de Warrior terminó con la pantalla de cierre centrada. Con Supreme Master preparado al cargar la copia de prueba, las entradas de mando derrotaron al doble y el motor cargó Final Confrontation. Original y 16:9 coincidieron en la traza. Se compararon los 83 fotogramas de la cartela y los primeros 378 de panorama en la misión 9.
+- **Misión 9 hasta los créditos.** Una reproducción con el mando desde un guardado de Supreme Master rescató a Marion, derrotó al jefe y alcanzó los créditos y la pantalla final. Coincidieron las trazas de Original y 16:9 en 12.200 fotogramas. La escena de Marion y los apagones quedaron centrados, y el destello gris del golpe final conservó el panorama. Se comprobaron 27 muestras con el jefe visible en el margen derecho y ocho del epílogo, los créditos y la pantalla final. [Detalle de la verificación](docs/widescreen-maestro.md#combate-final-y-créditos).
+- **Regresión de la compilación.** Pasaron la referencia de 3.000 fotogramas de Original, el menú y su persistencia, dos jugadores, ataques fijos y originales, las referencias de terreno y suavizado, la primera oleada de la calle, la carga en pleno lanzamiento y el rewind. La comprobación de `CRT Fast` usó el renderizador de Windows en una ventana oculta. La prueba activó y desactivó pantalla completa y conservó el lienzo de 426 × 240 durante el rewind de la escena del lanzamiento.
+
+### Pendiente de verificación
+
+1. Repetir las escaleras y puertas de las misiones 1 y 2 y el ascensor de la misión 4 en la configuración CRT de Andrés. La prueba automatizada de CRT Fast usó el renderizador de Windows en una ventana oculta.
+
+[Orden completo y criterios de cierre](docs/widescreen-maestro.md#trabajo-pendiente-y-orden-de-implementación) · [Caso de estudio para el portafolio](docs/portafolio-dd2-widescreen.md).
+
 ## Windows v2.5 · estreno de Six Paths of Revenge
 
 - [Notas de estreno](packaging/RELEASE_NOTES_v2.5.md). La versión incluye las seis
@@ -23,6 +48,19 @@
   de personaje, escena y color.
 
 ## Abobo in Love · guion de campaña
+
+- **Love Is in the Air · M2 → M3 (4 cartelas integradas y verificadas con CRT Fast)**.
+  El autor confirmó los textos exactos de las 4 pantallas (`156 × 112` en `256 × 240`, paleta compartida de 11 colores):
+  P01 (`"WAIT, MARIAN!"` / `"I AM COMING` / `FOR YOU!"`),
+  P02 (`LOVE GAVE ABOBO WINGS.` / `G-R-A-S-P!`),
+  P03 (`UNFORTUNATELY,` / `HE STILL COULD NOT FLY.`) y
+  P04 (título `MISSION 3` / `LOVE IS IN THE AIR`).
+  En [love-is-in-the-air](assets/story/abobo-in-love/transitions/love-is-in-the-air/)
+  se conservan sin sobrescribir **P02** (aprobado, `Box`, 9 colores) y **P03** (aprobado, `Box`, 11 colores).
+  En [propuesta-sesion](assets/story/abobo-in-love/transitions/love-is-in-the-air/propuesta-sesion/README.md)
+  quedan guardados para relevo: **P01 `v2`** (maestro `v1` de respaldo, ampliación local de cabeza `1,24×` por límite `HTTP 429` del generador integrado, `156 × 112` y cartela `256 × 240` con el texto aprobado), **P03 `v4`** (variante con cabeza agrandada), **P04** (`256 × 240`, 2 colores `#000000` y `#F5D98B`), `tablero-4-planos-2x.png` y `comparativa-p03-repo-vs-v4-3x.png`.
+  El autor eligió [nuevos maestros de P01 y P03](assets/story/abobo-in-love/transitions/love-is-in-the-air/README.md#maestros-vigentes-de-p01-y-p03). Ambos PNG fuente de 1152 × 864 se conservan íntegros. P01 tiene [cartela de revisión](assets/story/abobo-in-love/transitions/love-is-in-the-air/abobo-m02-m03-p01-vigente-cartela-256x240.png) de 256 × 240 con 11 colores, texto preservado píxel por píxel e inspección a 1× y 4×. P03 tiene [cartela de revisión](assets/story/abobo-in-love/transitions/love-is-in-the-air/abobo-m02-m03-p03-vigente-cartela-256x240.png) de 256 × 240 con 11 colores, texto preservado píxel por píxel e inspección a 1× y 4×. P02 conserva la cartela aprobada, contrastada con la reducción Box del maestro. Las cuatro cartelas se reproducen al terminar la Misión 2 con Abobo en P1. Verificación por evento nativo de fin de fase: P01 a P04 coinciden píxel por píxel con sus PNG, se carga la Misión 3 y se comprobó la secuencia en el renderizador Windows con CRT Fast. Paquete actualizado en `build-love-is-in-the-air-windows/Double.Dragon.II.Love.Is.in.the.Air-Windows-x64-duracion-doble.zip`. Duraciones verificadas P01–P04: 334, 270, 336 y 266 fotogramas (doble con una tolerancia de dos fotogramas). Pendiente: partida manual de validación.
+  La carpeta previa [love-is-in-the-air-referencia](assets/story/abobo-in-love/transitions/love-is-in-the-air-referencia/) se conserva intacta.
 
 - **Love Takes Flight**. La transición de la misión 1 a la 2 usa las
   cartelas aprobadas de la victoria en el garaje, la llamada en la oficina y

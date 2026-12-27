@@ -74,7 +74,7 @@ nesrecomp_add_cycle_game(dd2recomp
     REGION       NTSC
     ${dd2_boxart}
     MODS
-    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "src/dd2_story_card.c" "src/dd2_story_intro.c" "mods/fixed_attacks.c" "mods/level_select.c"
+    HOST_EXTRAS  "src/dd2_extras.c" "src/dd2_smooth.c" "src/dd2_widescreen.c" "src/dd2_world_view.c" "src/dd2_wide_sprites.c" "src/dd2_story_card.c" "src/dd2_story_intro.c" "mods/fixed_attacks.c" "mods/level_select.c"
                  "mods/story_routes.c" "mods/story_progression.c" "mods/characters.c" "${DD2_STORY_PROFILES}"
     ${dd2_options})
 
@@ -102,6 +102,19 @@ foreach(_scene IN ITEMS 01-love-takes-flight-victoria 02-love-takes-flight-ofici
     string(APPEND _dd2_intro_header "static const unsigned char love_takes_flight_${_dd2_transition_index}[] = {\n${_dd2_transition_bytes}};\n")
     math(EXPR _dd2_transition_index "${_dd2_transition_index} + 1")
 endforeach()
+set(_dd2_transition_index 0)
+foreach(_scene IN ITEMS
+        abobo-m02-m03-p01-vigente-cartela-256x240
+        abobo-m02-m03-p02-cartela-256x240
+        abobo-m02-m03-p03-vigente-cartela-256x240
+        propuesta-sesion/abobo-m02-m03-p04-titulo-256x240)
+    set(_png "${CMAKE_CURRENT_SOURCE_DIR}/assets/story/abobo-in-love/transitions/love-is-in-the-air/${_scene}.png")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_png}")
+    file(READ "${_png}" _dd2_transition_hex HEX)
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1,\n" _dd2_transition_bytes "${_dd2_transition_hex}")
+    string(APPEND _dd2_intro_header "static const unsigned char love_is_in_the_air_${_dd2_transition_index}[] = {\n${_dd2_transition_bytes}};\n")
+    math(EXPR _dd2_transition_index "${_dd2_transition_index} + 1")
+endforeach()
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/dd2_intro_png.h" CONTENT "${_dd2_intro_header}")
 target_include_directories(dd2recomp PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${NESRECOMP_ROOT}/runner/src")
 
@@ -122,7 +135,7 @@ endif()
 
 # Stage only the bundled features, even on manifest-only rebuilds. Never
 # replace the user's mods/state.toml or third-party packages.
-foreach(package IN ITEMS controls levels story characters)
+foreach(package IN ITEMS controls levels story characters widescreen)
     set(package_dir "mods/packages/dd2.${package}/1.0.0")
     add_custom_target(dd2_${package}_package
         COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:dd2recomp>/${package_dir}"

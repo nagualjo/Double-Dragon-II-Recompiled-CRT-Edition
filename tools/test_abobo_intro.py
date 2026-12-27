@@ -13,7 +13,7 @@ from test_level_select import COOP, NEW_GAME
 DISPLAY = ("--smooth", "0", "--overscan", "0,0,0,0", "--present-scale", "1")
 
 
-def read_rgb(path):
+def read_rgb(path, dimensions=(256, 240)):
     """Read the host's RGB/RGBA PNG output without an extra dependency."""
     png = path.read_bytes()
     stream = bytearray()
@@ -23,7 +23,7 @@ def read_rgb(path):
         data = png[offset + 8:offset + 8 + size]
         if kind == b"IHDR":
             w, h, bits, kind, c, f, interlace = struct.unpack(">IIBBBBB", data)
-            expect((w, h, bits, c, f, interlace), (256, 240, 8, 0, 0, 0), path.name)
+            expect((w, h, bits, c, f, interlace), (*dimensions, 8, 0, 0, 0), path.name)
             stride = {2: 3, 6: 4}[kind]
         elif kind == b"IDAT":
             stream.extend(data)

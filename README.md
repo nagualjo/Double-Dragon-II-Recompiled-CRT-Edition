@@ -8,6 +8,8 @@
 
 ---
 
+**Windows x64 · Widescreen 16:9 v1.0** · [Preview 1 / Primera compilación](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/widescreen-preview-1) · [Release notes / Novedades](packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md)
+
 **Windows v2.6 · DOUBLE DRAGON II — SIX PATHS OF REVENGE** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/love-takes-flight-windows/Double.Dragon.II.Six.Paths.of.Revenge-Windows-x64.v2.6.zip) · [Release notes / Novedades](packaging/RELEASE_NOTES_v2.6.md)
 
 
@@ -21,6 +23,7 @@ Esta recompilación de *Double Dragon II: The Revenge* para PC conserva el juego
 
 | Añadido | Desde | Qué aporta |
 |---|---|---|
+| [**Widescreen 16:9**](packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md#español) | v1.0 del mod | Amplía a 16:9 los escenarios con terreno compatible, mantiene el HUD centrado y muestra las entradas de oleadas seleccionadas desde los márgenes. Opcional. |
 | [**Fixed attack buttons**](#botones-de-ataque-fijos) | v2.2 | **A** siempre da el puñetazo y **B** la patada hacia atrás, sin cambiar de botón al girar. **A+B** salta y **A** al levantarse ejecuta el uppercut. Opcional. |
 | [**Level select**](#selector-de-niveles) | v2.3 | Permite empezar una partida local en cualquiera de las nueve misiones. Opcional. |
 | [**Character select**](#selector-de-personajes) | v2.4 | Seis luchadores jugables —Linda, Chin Taimei, Ninja Boss, Abobo, Burnov y Right Arm— con dos ataques normales y un especial cada uno. Dos jugadores locales pueden repetir personaje; todos pueden usar armas y agarrar rivales aturdidos. |
@@ -58,6 +61,7 @@ This recompilation of *Double Dragon II: The Revenge* for PC keeps the original 
 
 | Addition | Since | What it adds |
 |---|---|---|
+| [**Widescreen 16:9**](packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md#english) | Mod v1.0 | Extends supported scenes to 16:9, keeps the HUD centered, and brings selected enemy waves in from the edges. Optional. |
 | [**Fixed attack buttons**](#fixed-attack-buttons) | v2.2 | **A** always punches and **B** always kicks backward, whichever way you face. **A+B** jumps and **A** while rising performs the uppercut. Optional. |
 | [**Level select**](#level-select) | v2.3 | Start a local game on any of the nine missions. Optional. |
 | [**Character select**](#character-select) | v2.4 | Six playable fighters — Linda, Chin Taimei, Ninja Boss, Abobo, Burnov and Right Arm — with two regular attacks and a special each. Both local players may pick the same fighter; all six can use weapons and grab stunned enemies. |
@@ -438,6 +442,7 @@ Esta recompilación de *Double Dragon II: The Revenge* para PC conserva el juego
 
 | Añadido | Desde | Qué aporta |
 |---|---|---|
+| [**Widescreen 16:9**](packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md#español) | v1.0 del mod | Amplía a 16:9 los escenarios con terreno compatible, mantiene el HUD centrado y muestra las entradas de oleadas seleccionadas desde los márgenes. Opcional. |
 | [**Fixed attack buttons**](#botones-de-ataque-fijos) | v2.2 | **A** siempre da el puñetazo y **B** la patada hacia atrás, sin cambiar de botón al girar. **A+B** salta y **A** al levantarse ejecuta el uppercut. Opcional. |
 | [**Level select**](#selector-de-niveles) | v2.3 | Permite empezar una partida local en cualquiera de las nueve misiones. Opcional. |
 | [**Character select**](#selector-de-personajes) | v2.4 | Seis luchadores jugables —Linda, Chin Taimei, Ninja Boss, Abobo, Burnov y Right Arm— con dos ataques normales y un especial cada uno. Dos jugadores locales pueden repetir personaje; todos pueden usar armas y agarrar rivales aturdidos. |
