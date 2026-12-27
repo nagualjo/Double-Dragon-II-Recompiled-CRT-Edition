@@ -122,19 +122,18 @@ def check(exe, baseline, rom, work):
 
     stock = headless(baseline, rom, work, "stock", empty, UNCROPPED)
     off = headless(exe, rom, work, "default", default, UNCROPPED)
-    wide = headless(exe, rom, work, "wide", on, UNCROPPED)
     for expected, got in zip(stock, off, strict=True):
         expect(got.read_bytes() == expected.read_bytes(), True, f"default Off {got.name}")
-    for expected, got in zip(stock[:2], wide[:2], strict=True):
-        expect(got.read_bytes() == expected.read_bytes(), True, f"16:9 native {got.name}")
     off_menu = headless(exe, rom, work, "menu-stock", default, UNCROPPED, frames=760)
     wide_menu = headless(exe, rom, work, "menu-wide", on, UNCROPPED, frames=760)
+    for expected, got in zip(off_menu[:2], wide_menu[:2], strict=True):
+        expect(got.read_bytes() == expected.read_bytes(), True, f"16:9 native menu {got.name}")
     compare_center(off_menu[2], wide_menu[2], (256, 240), (426, 240))
 
     off_crop = headless(exe, rom, work, "crop-stock", default, CROPPED, frames=760)
     on_crop = headless(exe, rom, work, "crop-wide", on, CROPPED, frames=760)
     compare_center(off_crop[2], on_crop[2], (240, 222), (394, 222))
-    print("PASS 3000-frame machine parity and centered pre-CRT fallback with and without overscan")
+    print("PASS 3000-frame Original baseline and 16:9 menu fallback with and without overscan")
     compare_abobo(exe, rom, work)
     test_menu(exe, rom, work)
 

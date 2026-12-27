@@ -212,3 +212,10 @@ id = "dd2.widescreen.oam-dma"
 addr = 0xFE59
 length = 8
 crc32 = 0x01DA65EB
+
+# Place grounded Mission 1 street arrivals before their first native tick.
+[[mod_function_hook]]
+id = "dd2.widescreen.street-spawn"
+addr = 0x93B4
+length = 8
+crc32 = 0x29631164

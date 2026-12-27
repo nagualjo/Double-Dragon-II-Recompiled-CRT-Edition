@@ -100,7 +100,9 @@ static int       s_line = 100;                /* playfield line sampled */
 static Dd2Smooth s_smx, s_smy;
 static int       s_ox, s_oy;                  /* shifts for the last frame's picture */
 static int       s_prev_x = -1, s_prev_y = -1;
-static int       s_wide_camera = -1, s_wide_previous = -1;
+static int       s_wide_camera = -1, s_wide_previous = -1, s_wide_camera_y, s_wide_top;
+static const Dd2WorldBand *s_wide_band;
+static bool      s_wide_returning;
 static int       s_top = -1, s_hud = -1;      /* playfield rows [s_top, s_hud) */
 static int       s_hud_steady = -1;           /* latest HUD line over SPLIT_HISTORY */
 static int       s_hud_hist[SPLIT_HISTORY], s_hud_n, s_hud_head;
@@ -272,19 +274,37 @@ static double s_phase;            /* fraction of a frame since the machine frame
  * game drew it. Sprites move with the smoothed camera, so standing ones stay
  * put on the floor. */
 enum { CS_PERIOD = 2, CS_REACH = 12, CS_MAX_GLIDE = 8, CS_MAX_SPRITES = 60 };
-typedef struct { int y, tile, attr, x, ch, slot; } CsSprite;
+typedef struct { int y, tile, attr, x, ch, slot, wide_actor; } CsSprite;
 typedef struct { double gx, gy; int t; bool ok; int from; } CsChar;   /* from: matched previous character, -1 */
 static CsSprite s_cs[64], s_cs_prev[64];
 static CsChar   s_cc[64], s_cc_prev[64];
 static int      s_cs_n, s_cs_prev_n, s_cc_n;
 static long     s_wx, s_wy, s_prev_wx, s_prev_wy;   /* the real camera, unwrapped */
 static bool     s_cs_valid, s_cs_prev_valid;
+static Dd2WideActorFrame s_wide_actors[DD2_WIDE_SPRITE_ACTORS];
+static CsChar s_wide_chars[DD2_WIDE_SPRITE_ACTORS];
 static int      s_charsmooth_saved = 1, s_charsmooth = 1;
 
 static double cs_left(const CsChar *c, double t)    /* fraction of the glide still to go */
 {
     double f = 1.0 - t / CS_PERIOD;
     return c->ok && f > 0 ? f : 0;
+}
+
+static void cs_step(CsChar *cur, const CsChar *prev, int dx, int dy)
+{
+    const int t = prev->t + 1;
+    const double remaining = cs_left(prev, t);
+    if (dx || dy) {
+        cur->gx = dx + prev->gx * remaining;
+        cur->gy = dy + prev->gy * remaining;
+        cur->t = 0;
+    } else {
+        cur->gx = prev->ok ? prev->gx : 0;
+        cur->gy = prev->ok ? prev->gy : 0;
+        cur->t = t;
+    }
+    cur->ok = fabs(cur->gx) <= CS_MAX_GLIDE && fabs(cur->gy) <= CS_MAX_GLIDE;
 }
 
 static void char_frame(bool on, int dx, int dy)
@@ -305,7 +325,7 @@ static void char_frame(bool on, int dx, int dy)
         int slot = s_oam_backwards ? 63 - k : k;
         const uint8_t *o = oam + slot * 4;
         if (o[0] >= 0xEF) continue;
-        s_cs[s_cs_n++] = (CsSprite){ o[0], o[1], o[2], o[3], 0, slot };
+        s_cs[s_cs_n++] = (CsSprite){ o[0], o[1], o[2], o[3], 0, slot, -1 };
     }
     if (s_cs_n == 0 || s_cs_n >= CS_MAX_SPRITES) { s_cs_n = 0; return; }   /* menus, title */
     s_cs_valid = true;
@@ -343,19 +363,7 @@ static void char_frame(bool on, int dx, int dy)
         if (topn * 10 < m * 7) continue;               /* pieces disagree: two characters, or tearing */
         const CsChar *prev = &s_cc_prev[mch[top]];
         s_cc[c].from = mch[top];
-        int t = prev->t + 1;
-        double left = cs_left(prev, t);
-        CsChar *cur = &s_cc[c];
-        if (mdx[top] || mdy[top]) {
-            cur->gx = mdx[top] + prev->gx * left;
-            cur->gy = mdy[top] + prev->gy * left;
-            cur->t = 0;
-        } else {
-            cur->gx = prev->ok ? prev->gx : 0;
-            cur->gy = prev->ok ? prev->gy : 0;
-            cur->t = t;
-        }
-        cur->ok = fabs(cur->gx) <= CS_MAX_GLIDE && fabs(cur->gy) <= CS_MAX_GLIDE;
+        cs_step(&s_cc[c], prev, mdx[top], mdy[top]);
     }
 
     /* A character the split cut in two (a body lying down, a held weapon) is
@@ -385,30 +393,63 @@ static void char_frame(bool on, int dx, int dy)
  * shift in native px), in DD2's drawing order (the backward list's: last of
  * the forward list on top), over the background already in out. op: the
  * background's opacity per output pixel. Rows: native [ytop, ylast]. */
-static uint8_t s_taken[NES_W * 6 * NES_H * 6];
-static void wide_sprite_groups(int groups[DD2_WIDE_SPRITE_ACTORS])
+enum { SPRITE_OCCLUDED = 1 };
+static uint8_t s_sprite_coverage[NES_W * 6 * NES_H * 6];
+static void wide_char_frame(bool on)
 {
+    if (!on) {
+        memset(s_wide_actors, 0, sizeof(s_wide_actors));
+        memset(s_wide_chars, 0, sizeof(s_wide_chars));
+        return;
+    }
+
+    const Dd2WideActorFrame *actors = dd2_wide_sprites_actors();
+    for (unsigned i = 0; i < DD2_WIDE_SPRITE_ACTORS; ++i) {
+        const Dd2WideActorFrame *next = &actors[i];
+        const Dd2WideActorFrame *prev = &s_wide_actors[i];
+        const int dx = next->world_x - prev->world_x;
+        const int dy = next->world_y - prev->world_y;
+        CsChar step = {0};
+        if (next->active && prev->active && next->id == prev->id && abs(dx) <= CS_REACH && abs(dy) <= CS_REACH)
+            cs_step(&step, &s_wide_chars[i], dx, dy);
+        s_wide_chars[i] = step;
+        s_wide_actors[i] = *next;
+    }
+
     size_t count;
     const Dd2WideSprite *pieces = dd2_wide_sprites_visible(&count);
-    for (unsigned actor = 0; actor < DD2_WIDE_SPRITE_ACTORS; ++actor) groups[actor] = -1;
+    bool shared_glide[DD2_WIDE_SPRITE_ACTORS];
+    for (unsigned i = 0; i < DD2_WIDE_SPRITE_ACTORS; ++i)
+        shared_glide[i] = actors[i].shared_glide;
+    const int crop_pad = s_smooth == SMOOTH_OFF ? 0 : s_margin;
     for (size_t i = 0; i < count; ++i) {
         const Dd2WideSprite *piece = &pieces[i];
-        int *group = &groups[piece->actor];
-        if (*group == -2 || piece->x < 0 || piece->x >= NES_W) continue;
-        for (int j = 0; j < s_cs_n; ++j) {
-            const CsSprite *native = &s_cs[j];
-            if (native->x != piece->x || native->y + 1 != piece->y || native->tile != piece->tile ||
+        if (piece->x < s_crop.left + crop_pad + 8 ||
+            piece->x + 8 > NES_W - s_crop.right - crop_pad - 8)
+            shared_glide[piece->actor] = true;
+    }
+    /* Match native pieces to the same actor that owns the extended pieces.
+     * An ambiguous OAM piece keeps the original Character Glide path. */
+    for (int i = 0; i < s_cs_n; ++i) {
+        CsSprite *native = &s_cs[i];
+        for (size_t j = 0; j < count; ++j) {
+            const Dd2WideSprite *piece = &pieces[j];
+            if (!shared_glide[piece->actor] || native->x != piece->x || native->y + 1 != piece->y ||
+                native->tile != piece->tile ||
                 ((native->attr ^ piece->attributes) & 0xe3)) continue;
-            if (*group == -1) *group = native->ch;
-            else if (*group != native->ch) { *group = -2; break; }
+            if (native->wide_actor >= 0 && native->wide_actor != piece->actor) {
+                native->wide_actor = -1;
+                break;
+            }
+            native->wide_actor = piece->actor;
         }
     }
 }
 
 static void char_draw(uint32_t *out, const uint8_t *op, int ow, int oh, int k, Crop c,
-                      double fx, double fy, int ytop, int ylast)
+                      double fx, double fy, int ytop, int ylast, const Dd2WorldView *wide)
 {
-    memset(s_taken, 0, (size_t)ow * (size_t)oh);
+    memset(s_sprite_coverage, 0, (size_t)ow * (size_t)oh);
     bool tall = cyc_render_line_sprite16(ytop);
     uint16_t table = cyc_render_line_sprite_table(ytop);
     int rows = tall ? 16 : 8;
@@ -419,8 +460,13 @@ static void char_draw(uint32_t *out, const uint8_t *op, int ow, int oh, int k, C
         const CsSprite *sp = &s_cs[i];
         const CsChar *ch = &s_cc[sp->ch];
         double left = cs_left(ch, ch->t + s_phase);
-        int x0 = sp->x * k + (int)lround((fx - ch->gx * left) * k) - c.left * k;
-        int y0 = (sp->y + 1) * k + (int)lround((fy - ch->gy * left) * k) - c.top * k;
+        const int actor = sp->wide_actor;
+        const int shift_x = wide && actor >= 0 ? wide->sprite_shift_x[actor] :
+                            (int)lround((fx - ch->gx * left) * k);
+        const int shift_y = wide && actor >= 0 ? wide->sprite_shift_y[actor] :
+                            (int)lround((fy - ch->gy * left) * k);
+        int x0 = sp->x * k + shift_x - c.left * k;
+        int y0 = (sp->y + 1) * k + shift_y - c.top * k;
         unsigned attr = (unsigned)sp->attr;
         for (int r = 0; r < rows; ++r) {
             int row = (attr & 0x80) ? rows - 1 - r : r;
@@ -440,10 +486,10 @@ static void char_draw(uint32_t *out, const uint8_t *op, int ow, int oh, int k, C
                     for (int xx = x0 + cc * k; xx < x0 + (cc + 1) * k; ++xx) {
                         if (xx < 0 || xx >= ow) continue;
                         size_t at = (size_t)yy * (size_t)ow + (size_t)xx;
-                        if (s_taken[at]) continue;
-                        s_taken[at] = 1;               /* the top sprite decides, even behind */
-                        if ((attr & 0x20) && op[at]) continue;
-                        out[at] = colour;
+                        if (s_sprite_coverage[at]) continue;
+                        const bool occluded = (attr & 0x20) && op[at];
+                        s_sprite_coverage[at] = occluded ? SPRITE_OCCLUDED : DD2_SPRITE_VISIBLE;
+                        if (!occluded) out[at] = colour;
                     }
                 }
             }
@@ -553,27 +599,42 @@ static const uint32_t *present_dd2(int *width, int *height, bool wide, Dd2WorldV
     bool layers = !intro && s_have_layers && (kx || ky || fix || s_unlimit || glide || dd2_character_has_sprites());
     if (wide && s_have_layers && !intro && !dd2_story_active_card()) {
         *view = (Dd2WorldView){
-            .camera = s_wide_camera, .top = s_top, .bottom = s_hud,
-            .scale = k, .crop_left = c.left, .crop_top = c.top,
+            .band = s_wide_band,
+            .camera = s_wide_camera, .camera_y = s_wide_camera_y,
+            .top = s_wide_top, .bottom = s_hud,
+            .scale = k, .crop_left = c.left, .crop_right = c.right, .crop_top = c.top,
             .shift_x = kx, .shift_y = ky,
             .sprite_glide = glide,
+            .sprite_native_palette = !glide && !s_unlimit && !dd2_character_has_sprites(),
+            .repair_seams = s_wide_returning,
             .reverse_sprite_priority = !glide && !s_unlimit && !s_oam_backwards,
         };
-        int groups[DD2_WIDE_SPRITE_ACTORS];
-        if (glide) wide_sprite_groups(groups);
         for (unsigned actor = 0; actor < DD2_WIDE_SPRITE_ACTORS; ++actor) {
             const bool moves = glide || s_smooth == SMOOTH_PLAYFIELD;
             view->sprite_shift_x[actor] = moves ? kx : 0;
             view->sprite_shift_y[actor] = moves ? ky : 0;
-            if (glide && groups[actor] >= 0) {
-                const CsChar *ch = &s_cc[groups[actor]];
+            if (glide && view->camera >= 0 && s_wide_actors[actor].active) {
+                const CsChar *ch = &s_wide_chars[actor];
                 const double left = cs_left(ch, ch->t + s_phase);
-                view->sprite_shift_x[actor] = (int)lround((fx - ch->gx * left) * k);
-                view->sprite_shift_y[actor] = (int)lround((fy - ch->gy * left) * k);
+                /* The CPU projected this OAM batch with its own camera
+                 * sample. Express it in the captured raster's coordinates. */
+                const Dd2WideActorFrame *projected = &s_wide_actors[actor];
+                const int camera_dx = projected->camera_x - view->camera;
+                /* The heliport camera rises as terrain enters at the top;
+                 * its raster and the DMA sprite batch can be a step apart. */
+                const int camera_dy = view->band->area == DD2_HELIPORT_AREA ?
+                                      view->camera_y - projected->camera_y : 0;
+                view->sprite_shift_x[actor] = (int)lround((fx + camera_dx - ch->gx * left) * k);
+                view->sprite_shift_y[actor] = (int)lround((fy + camera_dy - ch->gy * left) * k);
             }
         }
     }
-    if (!layers && k == 1 && !c.top && !c.bottom && !c.left && !c.right &&
+    const bool keep_overscan = wide && view->camera >= 0;
+    if (keep_overscan) {
+        view->sprite_coverage = s_sprite_coverage;
+        c.left = c.right = 0;
+    }
+    if (!keep_overscan && !layers && k == 1 && !c.top && !c.bottom && !c.left && !c.right &&
         !intro && !dd2_story_active_card()) return NULL;   /* host default */
 
     int ow = (NES_W - c.left - c.right) * k, oh = (NES_H - c.top - c.bottom) * k;
@@ -589,10 +650,21 @@ static const uint32_t *present_dd2(int *width, int *height, bool wide, Dd2WorldV
     }
     for (int y = 0; y < oh; ++y) {
         int gy = c.top * k + y, yn = gy / k;
-        uint32_t *out = s_big + (size_t)y * (size_t)ow;
+        const size_t row_start = (size_t)y * (size_t)ow;
+        uint32_t *out = s_big + row_start;
+        uint8_t *coverage = s_sprite_coverage + row_start;
+        if (keep_overscan && !glide) memset(coverage, 0, (size_t)ow);
         if (!layers || yn < s_top || yn >= y1) {
             const uint32_t *row = native + yn * NES_W;
             for (int x = 0; x < ow; ++x) out[x] = row[s_col_native[x]];
+            if (keep_overscan && yn >= s_top && yn <= last) {
+                const uint8_t *at = s_layer_at + yn * NES_W;
+                const uint8_t *op = opaque + yn * NES_W;
+                for (int x = 0; x < ow; ++x) {
+                    const int sx = s_col_native[x];
+                    if (at[sx] == 1 || (at[sx] == 2 && !op[sx])) coverage[x] = DD2_SPRITE_VISIBLE;
+                }
+            }
             continue;
         }
         int moved = floordiv(gy - ky, k);
@@ -612,12 +684,16 @@ static const uint32_t *present_dd2(int *width, int *height, bool wide, Dd2WorldV
             uint32_t px = bg[bx];
             if (sprites) {
                 int sx = move ? s_col_moved[x] : s_col_native[x];
-                if (sx >= 0 && sx < NES_W && (at[sx] == 1 || (at[sx] == 2 && !op[bx]))) px = sc[sx];
+                if (sx >= 0 && sx < NES_W && (at[sx] == 1 || (at[sx] == 2 && !op[bx]))) {
+                    px = sc[sx];
+                    if (keep_overscan) coverage[x] = DD2_SPRITE_VISIBLE;
+                }
             }
             out[x] = px;
         }
     }
-    if (glide) char_draw(s_big, s_big_op, ow, oh, k, c, fx, fy, s_top, last);
+    if (glide)
+        char_draw(s_big, s_big_op, ow, oh, k, c, fx, fy, s_top, last, keep_overscan ? view : NULL);
     if (!intro) dd2_story_draw_card(s_big, ow, oh, k);
     *width = ow;
     *height = oh;
@@ -638,7 +714,16 @@ static const uint32_t *present(void *ctx, int *width, int *height)
         *width = NES_W;
         *height = NES_H;
     }
-    return dd2_widescreen_compose(pixels, width, *height, s_scale, &view, s_bg);
+    const int pitch = *width;
+    const uint32_t *composed = dd2_widescreen_compose(pixels, width, *height, s_scale, &view, s_bg);
+    if (composed == pixels && view.sprite_coverage) {
+        const int crop_left = view.crop_left * view.scale;
+        *width = pitch - crop_left - view.crop_right * view.scale;
+        for (int y = 0; y < *height; ++y)
+            memmove(s_big + (size_t)y * *width, s_big + (size_t)y * pitch + crop_left,
+                    (size_t)*width * sizeof(*s_big));
+    }
+    return composed;
 }
 
 static void present_phase(void *ctx, double phase)
@@ -702,7 +787,10 @@ static FILE *s_oam_log;   /* --oam-log: the frame's 64 OAM entries */
 static void restart(void)
 {
     s_wide_camera = s_wide_previous = -1;
+    s_wide_band = NULL;
+    s_wide_returning = false;
     dd2_wide_sprites_clear();
+    wide_char_frame(false);
     s_prev_x = s_prev_y = -1;
     dd2_smooth_set_margin(&s_smx, s_margin, s_ease);
     dd2_smooth_set_margin(&s_smy, s_margin, s_ease);
@@ -764,21 +852,55 @@ static void frame_end(void *ctx)
     const int world_camera = ram[0xd0] | ram[0xd1] << 8;
     const int world_step = world_camera - s_wide_previous;
     const int raster_offset = wrap_step(x - s_wide_previous, NES_W);
-    const bool mission_one_view = dd2_widescreen_active() && ram[0x422] == 0 &&
-                                  on && x >= 0 && x < NES_W && y == NES_H && s_hud == 186;
-    const bool continuous = s_wide_previous >= 0 &&
+    const int world_y = ram[0xd2] | ram[0xd3] << 8;
+    const int area = ram[0x422];
+    const bool wide = dd2_widescreen_active();
+    const bool heliport = wide && area == DD2_HELIPORT_AREA;
+    const uint8_t wave = ram[0x423];
+    enum { FLIGHT_FIRST_WAVE = 8, FLIGHT_LAST_WAVE = 12, FLIGHT_GROUND_TOP = 74,
+           TAKEOFF_FIRST_WAVE = 21 };
+    const bool heliport_roof = heliport && world_y == NES_H;
+    const bool flight = heliport_roof && wave >= FLIGHT_FIRST_WAVE && wave <= FLIGHT_LAST_WAVE;
+    const bool takeoff = heliport_roof && wave >= TAKEOFF_FIRST_WAVE;
+    /* The helicopter scene scrolls the sky separately. Remove the line
+     * where the ground starts before interpreting its raster position. */
+    const int ground_y = on && heliport ? (y - s_top + SCROLL_H) % SCROLL_H : y;
+    s_wide_top = flight && s_top < FLIGHT_GROUND_TOP ? FLIGHT_GROUND_TOP : s_top;
+    const bool vertical = dd2_world_view_scrolls_vertically(area);
+    const int raster_y = (NES_H + SCROLL_H - world_y % SCROLL_H) % SCROLL_H;
+    /* Unwrap the displayed Y around the camera in RAM. The elevator spans
+     * a full PPU wrap and RAM can be a step ahead of the picture. */
+    const int vertical_offset = wrap_step(raster_y - ground_y, SCROLL_H);
+    const int camera_y = vertical ? world_y + vertical_offset : world_y;
+    const bool y_aligned = vertical ? abs(vertical_offset) <= MAX_CAMERA_STEP : y == raster_y;
+    const Dd2WorldBand *band = NULL;
+    /* The takeoff scroll is scripted independently of the world camera.
+     * Keep the whole native shot in place through the end of that scene. */
+    if (wide && on && x >= 0 && x < NES_W && y_aligned && s_hud == 186 && !takeoff)
+        band = dd2_world_view_band(area, camera_y);
+    const bool same_scene = band && s_wide_band &&
+                            (band == s_wide_band || (vertical && s_wide_band->area == area));
+    const bool continuous = same_scene && s_wide_previous >= 0 &&
                             world_step >= -MAX_CAMERA_STEP && world_step <= MAX_CAMERA_STEP &&
                             raster_offset >= -MAX_CAMERA_STEP && raster_offset <= MAX_CAMERA_STEP;
-    s_wide_camera = mission_one_view && continuous ? s_wide_previous + raster_offset : -1;
-    s_wide_previous = mission_one_view ? world_camera : -1;
+    s_wide_camera = continuous ? s_wide_previous + raster_offset : -1;
+    s_wide_previous = band ? world_camera : -1;
+    s_wide_camera_y = camera_y;
 
     int dx = on && s_prev_x >= 0 ? wrap_step(x - s_prev_x, 256) : 0;
+    if (!same_scene) s_wide_returning = false;
+    else {
+        const int ground_step = heliport ? world_step : dx;
+        if (ground_step) s_wide_returning = ground_step < 0;
+    }
+    s_wide_band = band;
     int dy = on && s_prev_y >= 0 ? wrap_step(y - s_prev_y, SCROLL_H) : 0;
     s_prev_x = on ? x : -1;
     s_prev_y = on ? y : -1;
     s_ox = dd2_smooth_frame(&s_smx, on, dx);
     s_oy = dd2_smooth_frame(&s_smy, on, dy);
     char_frame(on, dx, dy);
+    wide_char_frame(s_wide_camera >= 0 && s_charsmooth);
     if (s_roster) roster_frame();
 
     if (s_oam_log) {

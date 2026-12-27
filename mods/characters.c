@@ -1,5 +1,6 @@
 /* Local character selection for USA Rev 1. See docs/character-select.md. */
 #include "characters.h"
+#include "../src/dd2_wide_sprites.h"
 #include "ladder_sprites.h"
 #include "story_runtime.h"
 #include "cyc_mod.h"
@@ -385,12 +386,17 @@ static void draw_linked_sprite(unsigned actor, bool first)
     uint8_t next = cyc_mod_peek(OAM_NEXT);
     for (unsigned i = 0; i < count && next >= 4; ++i) {
         int dx = (int8_t)xy[2 * i];
-        uint16_t sx = (uint16_t)(x + (flip ? -dx : dx));
-        uint16_t sy = (uint16_t)(y + (int8_t)xy[2 * i + 1]);
-        if (sx > 255 || sy < 0x48 || sy > 255) continue;
+        int sx = x + (flip ? -dx : dx);
+        int sy = y + (int8_t)xy[2 * i + 1];
+        if (sy < 0x48 || sy > 255) continue;
+        const uint8_t attributes = attrs[uniform ? 0 : i] ^ (flip ? 0x40 : 0);
+        /* Share the held opponent's scene tiles before the NES discards X. */
+        if (link < 0x84)
+            dd2_wide_sprites_grab_piece(actor, sx, 256 - sy, tiles[i], attributes);
+        if (sx < 0 || sx > 255) continue;
         cyc_mod_poke(OAM_PAGE + next, (uint8_t)(255 - sy));
         cyc_mod_poke(OAM_PAGE + next + 1, tiles[i]);
-        cyc_mod_poke(OAM_PAGE + next + 2, attrs[uniform ? 0 : i] ^ (flip ? 0x40 : 0));
+        cyc_mod_poke(OAM_PAGE + next + 2, attributes);
         cyc_mod_poke(OAM_PAGE + next + 3, (uint8_t)sx);
         next -= 4;
     }
@@ -848,6 +854,21 @@ static unsigned tile_index(const uint8_t *row, unsigned column)
     return (row[column / 2] >> (4 * (1 - (column & 1)))) & 15;
 }
 
+uint8_t dd2_character_bank_byte(unsigned fighter, uint16_t pattern)
+{
+    if (!cart_ready || fighter == 0 || fighter >= DD2_CHARACTER_COUNT) return cyc_render_chr(pattern);
+    const size_t offset = 0x20000u + (size_t)characters[fighter].chr_bank * 1024u + (pattern & 0x07FFu);
+    return cart[offset];
+}
+
+uint32_t dd2_character_palette_color(unsigned fighter, unsigned index)
+{
+    index &= 0x0Fu;
+    if (!cart_ready || fighter == 0 || fighter >= DD2_CHARACTER_COUNT)
+        return cyc_render_color(16 + (int)index);
+    return cyc_render_color_value(colors[fighter][index]);
+}
+
 uint8_t dd2_character_sprite_byte(unsigned slot, uint16_t pattern)
 {
     uint8_t tag = slot < 64 && dd2_character_has_sprites() ? displayed[slot] : 0;
@@ -866,8 +887,7 @@ uint8_t dd2_character_sprite_byte(unsigned slot, uint16_t pattern)
             return mask;
         }
     }
-    size_t offset = 0x20000u + (size_t)characters[id].chr_bank * 1024u + (pattern & 0x07FFu);
-    return cart[offset];
+    return dd2_character_bank_byte(id, pattern);
 }
 
 uint32_t dd2_character_color(unsigned slot, unsigned palette, unsigned value,
@@ -899,7 +919,7 @@ uint32_t dd2_character_color(unsigned slot, unsigned palette, unsigned value,
             const uint8_t *tile = custom_tile(tag, cyc_render_oam()[slot * 4 + 1]);
             if (tile) index = tile_index(tile + (row & 7) * 4, column & 7);
         }
-        return cyc_render_color_value(colors[id][index]);
+        return dd2_character_palette_color(id, index);
     }
     return cyc_render_color(16 + (int)index);
 }
