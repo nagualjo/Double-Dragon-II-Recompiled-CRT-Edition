@@ -8,9 +8,8 @@
 
 ---
 
-**Windows x64 · Widescreen 16:9 v1.0** · [Preview 1 / Primera compilación](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/widescreen-preview-1) · [Release notes / Novedades](packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md)
+**Windows x64 · Widescreen 16:9 v1.0** · [Preview 1.0](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/widescreen-preview-1) · [Release notes / Novedades](packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md)
 
-**Windows v2.6 · DOUBLE DRAGON II — SIX PATHS OF REVENGE** · [Download ZIP / Descargar ZIP](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/download/love-takes-flight-windows/Double.Dragon.II.Six.Paths.of.Revenge-Windows-x64.v2.6.zip) · [Release notes / Novedades](packaging/RELEASE_NOTES_v2.6.md)
 
 
 <p align="center">
