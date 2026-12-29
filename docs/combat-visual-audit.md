@@ -42,23 +42,53 @@ esperaba `1020/256`.
 
 ## Ninja · lanzamiento de estrella
 
-Con el Ninja desarmado, **Arriba + A** o **Arriba + B** ejecuta un lanzamiento
-desde el suelo. El cuerpo usa las poses `$06` y `$11` del lanzamiento nativo
-desde tierra. La estrella sale hacia donde mira el jugador y avanza por el
-mismo carril mientras desciende. El juego dibuja las dos fases de giro del
-objeto original `$19` y aplica el impacto nativo del estado `$78`.
+### 1. Investigación del Ninja enemigo
 
-El especial usa la secuencia del jugador `$42` para la preparación, el sonido,
-el instante de salida y la recuperación. La salida busca un hueco libre en
-las posiciones 4 y 5. Si ambas están ocupadas, termina el gesto sin generar
-un objeto. El motor registra a P1 o P2 como propietario y aplica las reglas
-originales de daño a enemigos y fuego amigo. El ajuste de dirección solo
-interviene en las estrellas cuyo propietario es un jugador.
+La versión anterior usaba el lanzamiento del jugador `$42` para ambos
+botones y soltaba desde tierra una estrella en estado aéreo `$78`. Su caída
+terminaba el vuelo antes de cubrir una distancia media. La guía de mecánicas
+describe un tiro de suelo y otro descendente desde el salto alto. La traza de
+la oleada 16 de la misión 8 identifica ambos en USA Rev 1. El tiro de suelo
+avanza a Z=16 con velocidad interna `$10`. La estrella aérea sale cerca del
+punto más alto, en la pose `$21` y alrededor de Z=98. Los símbolos enlazados
+pertenecen al desensamblado de la revisión japonesa. Las direcciones de la
+tabla se verificaron contra la ROM USA Rev 1 del proyecto. [Guía de mecánicas](https://gamefaqs.gamespot.com/nes/587237-double-dragon-ii-the-revenge/faqs/63042) · [Rutina de tierra](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_02.asm#L3588-L3646) · [Salto alto](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_02.asm#L773-L861).
 
-`tools/test_ninja_star.py` verifica ambas direcciones y botones con los dos
-esquemas de control. También comprueba el impacto contra un Williams de la
-primera misión, la diferencia entre 2P A y 2P B, los dos lanzamientos
-simultáneos, la recarga durante la preparación y los huecos ocupados.
+### 2. Adaptación al control de P1 y P2
+
+El enganche `$84AF` del banco `$06` conserva la prioridad de las acciones
+contextuales y lee el botón recién pulsado en `$E0/$E1`. Esto hace que los
+dos especiales mantengan su asignación con ataques fijos o direccionales.
+Las rutinas reutilizan el proyectil `$19`, los tiempos, las poses y las
+reacciones nativas. El juego aplica sus reglas de fuego amigo según el modo.
+
+| Entrada | Estados | Enganches en el banco `$02` |
+| --- | --- | --- |
+| **Arriba + A** | `$4D` prepara desde tierra y `$68` vuela en horizontal | `$92D7` comprueba la pose de salida `$11`. `$92EF` asigna la estrella a P1 o P2, ya que la rutina de la IA usa el puesto 2 para este lanzamiento. La salida está a 16 px del cuerpo y a 16 px de altura. |
+| **Arriba + B** | `$0C` ejecuta el salto alto hacia atrás y `$78` lanza en descenso | `$84CE` reserva la estrella al terminar la pose `$21`. `$8510` y `$853A` eligen el objetivo y la velocidad. `$9D62` entrega al vuelo nativo el objetivo guardado en la ranura de la estrella. |
+
+El salto busca al enemigo vivo más próximo delante, dentro de los 255 px que
+admite el cálculo nativo de distancia. En una calle vacía la estrella sale
+hacia el frente con velocidad interna `$06`. La elección se guarda en RAM del
+juego, lo que permite reproducir un salto o un disparo en curso al cargar la
+partida. Si las dos ranuras de armas están ocupadas, el Ninja completa la
+animación y las armas conservan sus puestos. [Plugin](../mods/characters.c) · [Firmas de los enganches](../game.toml).
+
+### 3. Extremos de X y verificación
+
+El descarte nativo interpreta X negativo como una posición muy lejana a la
+derecha. `$A2E3` conserva una estrella activa del Ninja jugable dentro de los
+96 px de tolerancia del lado izquierdo. El compositor 16:9 recoge sus piezas
+en el mismo pase que el sprite nativo y las extiende a los márgenes visibles
+en la arena. El jugador conserva el límite de
+movimiento del escenario. [Captura de sprites](../src/dd2_wide_sprites.c) · [Composición](../src/dd2_world_view.c).
+
+`tools/test_ninja_star.py` reproduce los dos ataques enemigos en la misión 8
+y comprueba entradas, trayectoria y recuperación para P1 y P2. También cubre
+ambos sentidos en los límites de X y los píxeles del proyectil en los dos
+márgenes de la arena de los Roper con cámara fija. También cubre
+impactos, fuego amigo, ranuras ocupadas y guardado durante la preparación y el
+vuelo. [Prueba reproducible](../tools/test_ninja_star.py).
 
 ## H13 · Lanzamiento de objetos
 

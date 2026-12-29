@@ -79,8 +79,10 @@ static bool player_grab(unsigned state)
 
 static CaptureScope capture_actor(unsigned actor, unsigned id, unsigned state)
 {
-    if (actor >= WEAPON_FIRST)
+    if (actor >= WEAPON_FIRST) {
+        if (dd2_character_ninja_projectile(actor)) return GLIDE_THROUGHOUT;
         return assembling.area == DD2_UNDERSEA_AREA && id == BOOMERANG ? GLIDE_THROUGHOUT : NO_CAPTURE;
+    }
     if (state == THROWN || state == KNOCKED_DOWN) return GLIDE_THROUGHOUT;
     /* The native player emits the held enemy's tiles as part of its pose.
      * A selected fighter emits that attachment separately. */

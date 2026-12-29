@@ -20,6 +20,7 @@ extern "C" {
 #endif
 
 uint8_t dd2_character_selected(unsigned player);
+bool dd2_character_ninja_projectile(unsigned slot);
 bool dd2_character_has_sprites(void);
 void dd2_character_restore_sprites(void);
 uint8_t dd2_character_bank_byte(unsigned fighter, uint16_t pattern);

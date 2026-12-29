@@ -89,24 +89,50 @@ addr = 0x9E6A
 length = 8
 crc32 = 0xFEDCB511
 
-# Bank 02. Animation, contact geometry and hit result are separate choices.
+# Bank 02. Ground shuriken: confirm the release pose and record its owner.
 [[mod_function_hook]]
-id = "dd2.characters.star-release"
-addr = 0x9043
+id = "dd2.characters.star-ground"
+addr = 0x92D7
 length = 8
-crc32 = 0xDE8DEB83
+crc32 = 0x7434694F
 
 [[mod_function_hook]]
-id = "dd2.characters.star-launch"
-addr = 0x905F
+id = "dd2.characters.star-owner"
+addr = 0x92EF
 length = 8
-crc32 = 0xB0CCDF70
+crc32 = 0x8434A520
+
+# Bank 02. High jump: release, supply the hostile target, and handle empty aim.
+[[mod_function_hook]]
+id = "dd2.characters.star-air"
+addr = 0x84CE
+length = 8
+crc32 = 0x62DC11C5
+
+[[mod_function_hook]]
+id = "dd2.characters.star-target"
+addr = 0x8510
+length = 8
+crc32 = 0xC47CEDB1
+
+[[mod_function_hook]]
+id = "dd2.characters.star-velocity"
+addr = 0x853A
+length = 8
+crc32 = 0xEA6E74F5
 
 [[mod_function_hook]]
 id = "dd2.characters.star-aim"
-addr = 0x9D63
+addr = 0x9D62
 length = 8
-crc32 = 0x0264E69C
+crc32 = 0x87F91ACB
+
+# Bank 02. Unsigned right-hand discard when a player's star passes world X=0.
+[[mod_function_hook]]
+id = "dd2.characters.star-left-edge"
+addr = 0xA2E3
+length = 8
+crc32 = 0xC40901BF
 
 [[mod_function_hook]]
 id = "dd2.characters.strong"

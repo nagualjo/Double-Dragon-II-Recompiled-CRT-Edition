@@ -17,9 +17,13 @@
 #define DIFFICULTY2_ID "dd2.characters.difficulty2"
 #define STATE_ID "dd2.characters.state"
 #define NINJA_SPEED_ID "dd2.characters.ninja-speed"
-#define STAR_RELEASE_ID "dd2.characters.star-release"
-#define STAR_LAUNCH_ID "dd2.characters.star-launch"
+#define STAR_GROUND_ID "dd2.characters.star-ground"
+#define STAR_OWNER_ID "dd2.characters.star-owner"
+#define STAR_AIR_ID "dd2.characters.star-air"
+#define STAR_TARGET_ID "dd2.characters.star-target"
+#define STAR_VELOCITY_ID "dd2.characters.star-velocity"
 #define STAR_AIM_ID "dd2.characters.star-aim"
+#define STAR_LEFT_EDGE_ID "dd2.characters.star-left-edge"
 #define STRONG_ID "dd2.characters.strong"
 #define CONTACT_ID "dd2.characters.contact"
 #define IMPACT_ID "dd2.characters.impact"
@@ -39,10 +43,16 @@ enum {
     BUILD_TAG = 0x0442, BUILD_START = 0x0443, BUILD_ACTIVE = 0x80,
     OAM_PAGE = 0x0200,
     FLAGS = 0x35, CONTINUE_BIT = 0x40, MODE = 0x34, TWO_PLAYERS = 0x80,
-    STATE = 0x43, ACTOR = 0x1A, OAM_NEXT = 0x04A7, HELD = 0xE2,
+    STATE = 0x43, ACTOR = 0x1A, OAM_NEXT = 0x04A7, PRESSED = 0xE0, HELD = 0xE2,
     BUILD_RANGES = 0x043A, DISPLAY_RANGES = 0x043E,
     OBJECT_FLAGS = 0x3C, OBJECT_ID = 0xBF, OBJECT_LINK = 0x044A,
-    FIRST_WEAPON = 4, WEAPON_END = 6, STAR_OBJECT = 0x19, STAR_FLIGHT = 0x78,
+    HIT_FLAGS = 0x4A, POSE_TIME = 0x55, FACING = 0x63, ANIMATION = 0xC7,
+    X_LOW = 0x77, X_HIGH = 0x80, CAMERA_X = 0xD0, DIRECTION = 0x030F,
+    HEALTH = 0x041E, EQUIPPED = 0x0446, AIM = 0x0454,
+    FIRST_WEAPON = 4, WEAPON_END = 6, STAR_OBJECT = 0x19, GROUND_STAR = 0x68, AIR_STAR = 0x78,
+    WEAPON_CULL_DISTANCE = 0x60,
+    NINJA_HIGH_JUMP = 0x0C, NINJA_GROUND_THROW = 0x4D,
+    PAD_UP = 0x08, PAD_A = 0x80, PAD_B = 0x40, CPU_ZERO = 0x02, CPU_CARRY = 0x01,
     BOLO = 0x06, BURNOV = 0x07,
     BOLO_THROW = 0x53, BURNOV_GRAB = 0x54, BURNOV_PUNCH = 0x55,
     WALK = 0x01, PUNCH = 0x2D, KICK = 0x33, STRONG = 0x3D, THROW = 0x42, DASH = 0x47
@@ -59,7 +69,7 @@ static const Character characters[DD2_CHARACTER_COUNT] = {
     { 0 },
     { 0x04, 0x44, 27, PUNCH, 0x31, 0x3C, 0 },    /* Linda */
     { 0x09, 0x4C, 20, 0x3E, 0x34, 0x48, 0 },    /* Chin Taimei */
-    { 0x0F, 0x56, 35, PUNCH, 0x31, THROW, 0 },   /* Ninja */
+    { 0x0F, 0x56, 35, PUNCH, 0x31, 0, 0 },      /* Ninja has two physical-button specials */
     { 0x06, 0x46, 25, PUNCH, DASH, STRONG, 0x15 }, /* Abobo */
     { 0x07, 0x50, 17, PUNCH, STRONG, DASH, 0x0D }, /* Burnov */
     { 0x0A, 0x54, 38, PUNCH, 0x32, DASH, 0x25 }  /* Right Arm */
@@ -129,59 +139,167 @@ static int player_state(uint16_t pc)
     uint8_t id = dd2_character_selected(r.x);
     if (!id || (r.y != PUNCH && r.y != KICK)) return 0;
     const Character *c = &characters[id];
-    bool special = (cyc_mod_peek((uint16_t)(HELD + r.x)) & 0x08) != 0;
-    if (id == DD2_CHARACTER_NINJA && special)
-        cyc_mod_poke(OBJECT_LINK + r.x, r.x); /* pending cast, no equipped weapon */
-    r.y = special ? c->special : r.y == PUNCH ? c->punch : c->kick;
+    bool special = (cyc_mod_peek(HELD + r.x) & PAD_UP) != 0;
+    if (id == DD2_CHARACTER_NINJA && special && !cyc_mod_peek(EQUIPPED + r.x)) {
+        switch (cyc_mod_peek(PRESSED + r.x) & (PAD_A | PAD_B)) {
+        case PAD_A:
+            r.y = NINJA_GROUND_THROW;
+            break;
+        case PAD_B:
+            r.y = NINJA_HIGH_JUMP;
+            /* The original jump moves backward while keeping its combat facing. */
+            cyc_mod_poke(DIRECTION + r.x, (cyc_mod_peek(FACING + r.x) & 0x80) ? 0x40 : 0xC0);
+            break;
+        default:
+            return 0;
+        }
+    } else {
+        r.y = special && c->special ? c->special : r.y == PUNCH ? c->punch : c->kick;
+    }
     cyc_mod_set_regs(&r);
     return 0;
 }
 
-static int star_release(uint16_t pc)
+static bool attach_star(unsigned player)
 {
-    if (cyc_mod_prg_offset(pc) != 0x9043) return 0;
-    CycModRegs r;
-    cyc_mod_regs(&r);
-    if (dd2_character_selected(r.x) != DD2_CHARACTER_NINJA ||
-        cyc_mod_peek(OBJECT_LINK + r.x) != r.x) return 0;
-    /* Claim a free weapon slot only on the release pose. The native throw
-     * then attaches the owner, places the object and applies facing. */
     for (unsigned slot = FIRST_WEAPON; slot < WEAPON_END; ++slot) {
         if (cyc_mod_peek(OBJECT_FLAGS + slot) & 0x80) continue;
         cyc_mod_poke(OBJECT_ID + slot, STAR_OBJECT);
-        cyc_mod_poke(0x4A + slot, 0);
-        cyc_mod_poke(0xC7 + slot, 3);
+        cyc_mod_poke(HIT_FLAGS + slot, 0);
         cyc_mod_poke(OBJECT_FLAGS + slot, 0x82);
-        cyc_mod_poke(OBJECT_LINK + r.x, (uint8_t)(0x80 | slot));
-        break;
+        cyc_mod_poke(OBJECT_LINK + player, (uint8_t)(0x80 | slot));
+        return true;
+    }
+    return false;
+}
+
+static int star_ground_release(uint16_t pc)
+{
+    if (cyc_mod_prg_offset(pc) != 0x92D7) return 0;
+    CycModRegs r;
+    cyc_mod_regs(&r);
+    /* Native BNE after checking pose $11 and timer $04. If both slots are
+     * occupied, let the same branch advance the animation without a shot. */
+    if ((r.p & CPU_ZERO) && dd2_character_selected(r.x) == DD2_CHARACTER_NINJA &&
+        !attach_star(r.x)) {
+        r.p &= (uint8_t)~CPU_ZERO;
+        cyc_mod_set_regs(&r);
     }
     return 0;
 }
 
-static int star_launch(uint16_t pc)
+static bool star_slot(unsigned slot)
 {
-    if (cyc_mod_prg_offset(pc) != 0x905F) return 0;
+    return slot >= FIRST_WEAPON && slot < WEAPON_END && cyc_mod_peek(OBJECT_ID + slot) == STAR_OBJECT;
+}
+
+bool dd2_character_ninja_projectile(unsigned slot)
+{
+    if (!star_slot(slot) || dd2_character_selected(cyc_mod_peek(OBJECT_LINK + slot)) != DD2_CHARACTER_NINJA)
+        return false;
+    unsigned state = cyc_mod_peek(STATE + slot) & 0x7F;
+    return state == GROUND_STAR || state == AIR_STAR;
+}
+
+static int star_ground_owner(uint16_t pc)
+{
+    if (cyc_mod_prg_offset(pc) != 0x92EF) return 0;
     CycModRegs r;
     cyc_mod_regs(&r);
-    if (dd2_character_selected(r.x) != DD2_CHARACTER_NINJA ||
-        r.y < FIRST_WEAPON || r.y >= WEAPON_END ||
-        cyc_mod_peek(OBJECT_ID + r.y) != STAR_OBJECT) return 0;
-    r.a = STAR_FLIGHT;
-    cyc_mod_poke(0x0316 + r.y, 0x0A); /* same horizontal speed as a player's knife */
+    if (dd2_character_selected(r.x) == DD2_CHARACTER_NINJA && star_slot(r.y)) {
+        r.a = r.x; /* The ground routine otherwise assigns NPC slot 2. */
+        cyc_mod_set_regs(&r);
+    }
+    return 0;
+}
+
+static int star_air_release(uint16_t pc)
+{
+    if (cyc_mod_prg_offset(pc) != 0x84CE) return 0;
+    CycModRegs r;
+    cyc_mod_regs(&r);
+    if (dd2_character_selected(r.x) == DD2_CHARACTER_NINJA &&
+        !cyc_mod_peek(EQUIPPED + r.x) && !(cyc_mod_peek(OBJECT_LINK + r.x) & 0x80) &&
+        (cyc_mod_peek(ANIMATION + r.x) & 0x7F) == 0x21 && !cyc_mod_peek(POSE_TIME + r.x))
+        attach_star(r.x);
+    return 0;
+}
+
+static int object_x(unsigned actor)
+{
+    return cyc_mod_peek(X_LOW + actor) | (cyc_mod_peek(X_HIGH + actor) << 8);
+}
+
+static int star_left_edge(uint16_t pc)
+{
+    if (cyc_mod_prg_offset(pc) != 0xA2E3) return 0;
+    CycModRegs r;
+    cyc_mod_regs(&r);
+    if (!dd2_character_ninja_projectile(r.x)) return 0;
+    int x = (int16_t)object_x(r.x);
+    int camera = cyc_mod_peek(CAMERA_X) | (cyc_mod_peek(CAMERA_X + 1) << 8);
+    /* The native unsigned right-side check also sees negative world X as a
+     * distant right-side coordinate. In that case use its left-side radius. */
+    if (x < 0 && camera - x < WEAPON_CULL_DISTANCE) {
+        r.p &= (uint8_t)~CPU_CARRY;
+        cyc_mod_set_regs(&r);
+    }
+    return 0;
+}
+
+static int star_air_target(uint16_t pc)
+{
+    if (cyc_mod_prg_offset(pc) != 0x8510) return 0;
+    CycModRegs r;
+    cyc_mod_regs(&r);
+    if (dd2_character_selected(r.x) != DD2_CHARACTER_NINJA || !star_slot(r.y)) return 0;
+
+    /* Native AI supplies an aim index. For a player, pick a living enemy in
+     * front within the range of the native eight-bit distance calculation. */
+    int x = object_x(r.x);
+    int sign = (cyc_mod_peek(FACING + r.x) & 0x80) ? -1 : 1;
+    int nearest = 256;
+    r.a = r.x;
+    for (unsigned enemy = 2; enemy < FIRST_WEAPON; ++enemy) {
+        if (!(cyc_mod_peek(OBJECT_FLAGS + enemy) & 0x80) || !cyc_mod_peek(HEALTH + enemy)) continue;
+        int distance = sign * (object_x(enemy) - x);
+        if (distance <= 0 || distance >= nearest) continue;
+        nearest = distance;
+        r.a = (uint8_t)enemy;
+    }
+    cyc_mod_poke(AIM + r.y, r.a);
     cyc_mod_set_regs(&r);
+    return 0;
+}
+
+static int star_air_velocity(uint16_t pc)
+{
+    if (cyc_mod_prg_offset(pc) != 0x853A) return 0;
+    CycModRegs r;
+    cyc_mod_regs(&r);
+    if (dd2_character_selected(r.x) == DD2_CHARACTER_NINJA && star_slot(r.y)) {
+        if (cyc_mod_peek(AIM + r.y) == r.x) {
+            /* Empty lane. Retain a meaningful forward throw in either facing. */
+            r.a = 6;
+            cyc_mod_poke(DIRECTION + r.y, (cyc_mod_peek(FACING + r.x) & 0x80) ? 0xC0 : 0x40);
+        } else if (!r.a) {
+            r.a = 1;
+        }
+        cyc_mod_set_regs(&r);
+    }
     return 0;
 }
 
 static int star_aim(uint16_t pc)
 {
-    if (cyc_mod_prg_offset(pc) != 0x9D63) return 0;
+    if (cyc_mod_prg_offset(pc) != 0x9D62) return 0;
     CycModRegs r;
     cyc_mod_regs(&r);
-    if (r.x >= FIRST_WEAPON && r.x < WEAPON_END &&
-        cyc_mod_peek(OBJECT_ID + r.x) == STAR_OBJECT && cyc_mod_peek(OBJECT_LINK + r.x) < 2) {
-        /* The NPC steers toward an actor. Comparing a player's star to
-         * itself keeps the heading and lane supplied by the throw. */
-        r.y = r.x;
+    if (dd2_character_ninja_projectile(r.x)) {
+        unsigned target = cyc_mod_peek(AIM + r.x);
+        r.a = (target >= 2 && target < FIRST_WEAPON && (cyc_mod_peek(OBJECT_FLAGS + target) & 0x80) &&
+               cyc_mod_peek(HEALTH + target)) ? (uint8_t)target : r.x;
+        r.p |= CPU_CARRY; /* A self-comparison must not borrow from X high. */
         cyc_mod_set_regs(&r);
     }
     return 0;
@@ -222,13 +340,6 @@ static uint8_t attack_pose(const Character *c, unsigned state, uint8_t pose)
     return pose;
 }
 
-static bool ninja_star_cast(unsigned actor)
-{
-    unsigned link = cyc_mod_peek(OBJECT_LINK + actor);
-    return link == actor || (link >= FIRST_WEAPON && link < WEAPON_END &&
-                             cyc_mod_peek(OBJECT_ID + link) == STAR_OBJECT);
-}
-
 static int contact(uint16_t pc)
 {
     if (cyc_mod_prg_offset(pc) != 0xB3FA) return 0;
@@ -238,8 +349,7 @@ static int contact(uint16_t pc)
     if (!id) return 0;
     const Character *c = &characters[id];
     unsigned state = cyc_mod_peek((uint16_t)(STATE + r.x)) & 0x7F;
-    if (id == DD2_CHARACTER_NINJA && state == THROW) return 0;
-    if (state != c->punch && state != c->kick && state != c->special) return 0;
+    if (state != c->punch && state != c->kick && (!c->special || state != c->special)) return 0;
     /* Only adapt the current contact lookup. The original player tables
      * still govern movement, taking damage, weapons and aerial abilities. */
     uint8_t pose = attack_pose(c, state, r.a & 0x7F);
@@ -515,6 +625,8 @@ static int animation(uint16_t pc)
     if (a == 0x7F) return 0;
     unsigned state = cyc_mod_peek((uint16_t)(STATE + actor)) & 0x7F;
     uint8_t pose = attack_pose(c, state, (uint8_t)a);
+    bool native_ninja_move = actor_tag == DD2_CHARACTER_NINJA &&
+                            (state == NINJA_GROUND_THROW || state == NINJA_HIGH_JUMP);
     if (actor_tag == DD2_CHARACTER_NINJA && pose <= 2) {
         /* The player's walk cycles 00, 01, 02, 01. Ninja's 02 is upright. */
         if (state == WALK && pose == 2) pose = 0;
@@ -529,9 +641,6 @@ static int animation(uint16_t pc)
         unsigned phase = a - 0x1F;
         pose = (phase & 1) ? reach[actor_tag] : 6;
         if (phase >= 2) cyc_mod_poke(0x1B, cyc_mod_peek(0x1B) ^ 0x40);
-    } else if (state == THROW && actor_tag == DD2_CHARACTER_NINJA && (a == 0x10 || a == 0x11) &&
-               ninja_star_cast(actor)) {
-        pose = a == 0x10 ? 0x06 : 0x11; /* Ninja's grounded throw sequence */
     } else if (state == 0x5C || state == THROW) {
         /* Throws use player-only animation indices. Select complete native
          * poses for each fighter while leaving the projectile timing intact. */
@@ -544,7 +653,8 @@ static int animation(uint16_t pc)
         else if (a == 0x11 || a == 0x13) pose = throws[actor_tag][1];
         else if (a == 0x14) pose = throws[actor_tag][2];
         else if (a >= 0x0C) pose = interaction_pose(actor_tag, state, (uint8_t)a);
-    } else if (state != c->punch && state != c->kick && state != c->special && pose >= 0x0C) {
+    } else if (!native_ninja_move && state != c->punch && state != c->kick &&
+               (!c->special || state != c->special) && pose >= 0x0C) {
         /* Other player-only moves still need a valid native pose. */
         pose = interaction_pose(actor_tag, state, pose);
     }
@@ -932,7 +1042,7 @@ void dd2_character_story_start_enabled(bool on)
 static void hooks(int on)
 {
     const char *ids[] = { START_ID, DIFFICULTY1_ID, DIFFICULTY2_ID, STATE_ID, NINJA_SPEED_ID,
-        STAR_RELEASE_ID, STAR_LAUNCH_ID, STAR_AIM_ID,
+        STAR_GROUND_ID, STAR_OWNER_ID, STAR_AIR_ID, STAR_TARGET_ID, STAR_VELOCITY_ID, STAR_AIM_ID, STAR_LEFT_EDGE_ID,
         BUILD_ID, BUILT_ID, RESUME_ID,
         STRONG_ID, CONTACT_ID, IMPACT_ID, REVERSE_ID,
         ACTOR_ID, ANIMATION_ID, FINISH_ID, PALETTE_ID, LINK_ID, DMA_ID };
@@ -964,9 +1074,13 @@ NES_MOD_CONSTRUCTOR(register_dd2_characters)
         !nes_mod_register_function_entry_plugin(DIFFICULTY2_ID, 0xED68, extreme_default) ||
         !nes_mod_register_function_entry_plugin(STATE_ID, 0x84AF, player_state) ||
         !nes_mod_register_function_entry_plugin(NINJA_SPEED_ID, 0x9E6A, ninja_walk_speed) ||
-        !nes_mod_register_function_entry_plugin(STAR_RELEASE_ID, 0x9043, star_release) ||
-        !nes_mod_register_function_entry_plugin(STAR_LAUNCH_ID, 0x905F, star_launch) ||
-        !nes_mod_register_function_entry_plugin(STAR_AIM_ID, 0x9D63, star_aim) ||
+        !nes_mod_register_function_entry_plugin(STAR_GROUND_ID, 0x92D7, star_ground_release) ||
+        !nes_mod_register_function_entry_plugin(STAR_OWNER_ID, 0x92EF, star_ground_owner) ||
+        !nes_mod_register_function_entry_plugin(STAR_AIR_ID, 0x84CE, star_air_release) ||
+        !nes_mod_register_function_entry_plugin(STAR_TARGET_ID, 0x8510, star_air_target) ||
+        !nes_mod_register_function_entry_plugin(STAR_VELOCITY_ID, 0x853A, star_air_velocity) ||
+        !nes_mod_register_function_entry_plugin(STAR_AIM_ID, 0x9D62, star_aim) ||
+        !nes_mod_register_function_entry_plugin(STAR_LEFT_EDGE_ID, 0xA2E3, star_left_edge) ||
         !nes_mod_register_function_entry_plugin(STRONG_ID, 0x8F0E, strong_animation) ||
         !nes_mod_register_function_entry_plugin(CONTACT_ID, 0xB3FA, contact) ||
         !nes_mod_register_function_entry_plugin(IMPACT_ID, 0xAE27, impact) ||

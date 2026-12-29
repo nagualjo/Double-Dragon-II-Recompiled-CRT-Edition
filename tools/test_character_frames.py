@@ -57,8 +57,6 @@ def expected_pose(fighter, state, raw):
         return Pose(state, raw, 0, "crouched run")
     if fighter == 3 and state == 0x31 and raw == 0x15:
         return Pose(state, raw, 2, "empty")
-    if fighter == 3 and state == 0x42 and raw in (0x10, 0x11):
-        return Pose(state, raw, 6 if raw == 0x10 else 0x11, "star throw")
     if state == 0x39 and 0x1F <= raw <= 0x22:
         strike = (0, 0x15, 0x10, 0x10, 0x15, 0x0D, 0x11)[fighter]
         return Pose(state, raw, strike if raw in (0x20, 0x22) else 6, "cyclone")
@@ -230,8 +228,6 @@ def pose_stream(ram, poses, actor, wrong=False):
             data[0xC7+actor] = (flip ^ mirror) | pose.native
         else:
             data[0xC7+actor] = flip | pose.raw
-            if pose.reason == "star throw":
-                data[0x44A+actor] = actor
         block = "".join(f"@ POKE {a:04X} {v:02X}\n" for a, v in data.items())
         start = SAVE + 1 + j*HOLD
         for frame in range(start, start + HOLD):
@@ -363,6 +359,8 @@ def check(exe, rom, tmp, cases=CASES):
         state = ATTACKS[fighter][0][0]
         records_to_check = [Pose(state, i, i, "table") for i in sorted(pointers, key=lambda i: i != 2)]
         motion = [expected_pose(fighter, s, p) for s, p in sorted(set().union(*observed.values()))]
+        if fighter == 3:
+            motion.extend(Pose(0x0C, p, p, "native high jump") for p in (0x04, 0x20, 0x21, 0x22))
         for p in motion:
             expect(p.native in pointers, True, f"{name} {p} has a native reference")
         atlas = compare(case, scene, records_to_check, 1, play, tmp)

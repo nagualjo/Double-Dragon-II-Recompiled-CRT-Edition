@@ -158,10 +158,20 @@ Widescreen se activa desde **Escape → Mods → Display → Widescreen 16:9 (ex
 
 ## Ninja · lanzamiento de estrella
 
-- Arriba con un botón de ataque lanza la estrella original en el carril del
-  Ninja. La preparación y el lanzamiento usan sus poses de suelo.
-- Las comprobaciones cubren los dos jugadores, ambos sentidos, controles
-  clásicos y fijos, daño, fuego amigo y uso compartido de huecos de armas.
+- **Arriba + A** usa el lanzamiento de suelo del Ninja enemigo. La estrella
+  mantiene Z=16 y recorre más de 100 px en un carril libre.
+- **Arriba + B** usa el salto alto hacia atrás y lanza desde la pose `$21`.
+  La trayectoria desciende desde aproximadamente Z=98.
+- En la arena de los Roper, se comparó el sprite completo de la estrella en
+  ambos márgenes con la cámara fija en X=255. Se comprobó el salto hacia el
+  tope desde ambos lados. El disparo de suelo también cruza X=0 en coordenadas
+  de mundo sin reaparecer por el extremo derecho.
+- Las pruebas cubren P1 y P2, controles clásicos y fijos, daño y fuego amigo,
+  ranuras de armas ocupadas, dos estrellas simultáneas y guardar y cargar los
+  especiales. Con el selector desactivado, el recorrido original conserva su
+  referencia de 3.000 fotogramas.
+- El candidato local de Windows x64 está en `build-ninja-specials/Candidato Ninja Boss`.
+  Inicia partidas nuevas con Ninja Boss en P1, widescreen y CRT Fast.
 - [Implementación y reproducción](docs/combat-visual-audit.md#ninja--lanzamiento-de-estrella).
 
 ## Ninja · velocidad de carrera

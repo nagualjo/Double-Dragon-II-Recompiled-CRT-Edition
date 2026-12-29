@@ -23,14 +23,14 @@ elegido para golpear al compañero, incluido el daño en 2P B.
 | --- | --- | --- | --- | --- |
 | 1 · Linda | `$04 / $44 / $02` | Puño `$2D` | Patada `$31` | Codazo `$3C` |
 | 2 · Chin Taimei | `$09 / $4C / $07` | Golpe con arma `$3E` | Patada baja `$34` | Voltereta con cambio de línea `$48` |
-| 3 · Ninja Boss | `$0F / $56 / $0D` | Puño `$2D` | Patada `$31` | Estrella ninja `$42` |
+| 3 · Ninja Boss | `$0F / $56 / $0D` | Puño `$2D` | Patada `$31` | Arriba + A · Estrella horizontal `$4D`. Arriba + B · Salto alto con estrella `$0C`. |
 | 4 · Abobo | `$06 / $46 / $04` | Puño `$2D` | Patada en avance `$47` | Puño fuerte `$3D` |
 | 5 · Burnov | `$07 / $50 / $05` | Puño `$2D` | Puño fuerte `$3D` | Embestida `$47` |
 | 6 · Right Arm | `$0A / $54 / $08` | Puño `$2D` | Segundo golpe `$32` | Embestida `$47` |
 
 Los identificadores de objeto, los bancos CHR y los conjuntos de paleta corresponden
-al cartucho. Los tres ataques por perfil son la asignación del mod al control
-humano. La prueba pulsó A, B y Arriba+A desde posiciones preparadas y comprobó
+al cartucho. Los ataques de cada perfil son la asignación del mod al control
+humano. La prueba común pulsó A, B y Arriba+A desde posiciones preparadas y comprobó
 el estado, el daño y la recuperación. La ruta compartida corresponde a P1. Un personaje
 especial en cualquier puesto abre las nueve misiones, incluso al bajar la
 dificultad. En la entrega v2.4, los seis compartían la historia original. La
@@ -39,9 +39,11 @@ campaña de Abobo se añadió después. [Tabla del plugin](../mods/characters.c)
 El Ninja corre agachado al mantener una dirección. Su velocidad en suelo es
 la del Ninja enemigo y duplica la de Billy y Jimmy. Consulta la
 [medición y las pruebas](combat-visual-audit.md#ninja--velocidad-de-carrera).
-Con **Arriba + A** o **Arriba + B**, el Ninja desarmado lanza una estrella
-hacia donde mira. El ataque usa un hueco libre de los dos que el juego reserva
-para armas y proyectiles. [Auditoría del lanzamiento](combat-visual-audit.md#ninja--lanzamiento-de-estrella).
+Con **Arriba + A**, el Ninja desarmado lanza una estrella recta por su carril.
+Con **Arriba + B**, salta hacia atrás y lanza una estrella descendente desde
+el aire. Los botones mantienen esta asignación al girar, con cualquiera de
+los dos esquemas de ataque. Cada estrella usa una de las dos ranuras que el
+juego comparte con las armas. [Auditoría de los dos lanzamientos](combat-visual-audit.md#ninja--lanzamiento-de-estrella).
 
 ## Integración
 
