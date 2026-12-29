@@ -87,6 +87,27 @@ python tools/test_fixed_attacks.py "ruta/Double Dragon II CRT.exe" --rom "ruta/d
 La prueba usa la ROM USA Rev 1 del propietario y las dependencias
 `nesrecomp` del proyecto. [Prueba](../tools/test_3ww_mode.py).
 
+## Compilación experimental de Windows
+
+Preview 1 es un ZIP portátil para Windows x64. Su perfil inicial activa
+3WW, Widescreen 16:9, CRT Fast, pantalla completa sin bordes y la ruta de
+Abobo. Player 2 queda en None hasta que se configure otro mando. En el
+código fuente del mod, 3WW se mantiene apagado por defecto.
+
+La receta aplica ese perfil a los manifiestos del ZIP. La distribución
+incluye el ejecutable, DLL, recursos y licencias. Cada jugador aporta su
+ROM USA Rev 1. El ZIP se genera sin ROM, partidas, cachés ni perfiles de
+usuario. [Instrucciones y notas bilingües](../packaging/RELEASE_NOTES_3WW_PREVIEW.md).
+
+En un checkout con los submódulos inicializados, configura CMake con
+`NESRECOMP_GAME_VERSION=3ww-preview-1`, `NESRECOMP_BUILD_REVISION` con el
+SHA del commit y `NESRECOMP_BUILD_INPUT_PATHS=OFF`. Compila `dd2recomp` en
+Release y ejecuta el empaquetado. El resultado incluye el SHA-256 del ZIP.
+
+```powershell
+python -B tools/release/package_widescreen_preview.py build/Release dist --profile 3ww-preview-1
+```
+
 ## Ampliación del cupo simultáneo
 
 Una segunda implementación necesitaría dar a cada rival su propio estado,
