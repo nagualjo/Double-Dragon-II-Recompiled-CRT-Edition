@@ -1,5 +1,11 @@
 # PROGRESS.md
 
+## 3WW Mode · Descarga oficial
+
+La descarga principal del README apunta a la edición 3WW para Windows x64. El ZIP publicado usa el código de `eaee2d5` y arranca con 3WW, Widescreen, CRT Fast y Abobo. El SHA-256 verificado del ZIP es `a354b9eca5399a17771a54f327636745761d60f7cdcebde4af67a67388051b5c`. [Publicación](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/tag/3ww-preview-1).
+
+Se comprobó el triple de apariciones en 55 encuentros mediante escenas preparadas. Una reproducción de la primera oleada cooperativa venció a los 12 Williams con entradas de mando. El límite sigue siendo de dos enemigos activos. Queda por valorar el equilibrio en una partida completa. [Diseño y pruebas](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/blob/3ww-preview-1/docs/3ww-mode.md).
+
 ## Documentación técnica del proyecto
 
 El [README principal](README.md) abre con una captura real de Widescreen y una sola descarga hacia la última publicación que marca GitHub. Cada mod tiene su propia imagen en ambas lenguas. El selector de personajes y Story Routes muestran el launcher de la actualización Xbox. Las capturas de pantalla y suavizado están junto a los ajustes de CRT Edition.

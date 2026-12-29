@@ -5,10 +5,16 @@
   <em>Return to the streets of Double Dragon II. This time, you can see the fight coming.</em>
 </p>
 
+<p align="center">
+  <strong>3WW MODE · ¡ESTO ES LA TERCERA GUERRA MUNDIAL!</strong><br>
+  ¿DD2 te pareció demasiado sencillo? El triple de enemigos. ¡El triple de diversión!<br>
+  <em>World War III hits the streets. Was DD2 too easy? Triple the enemies. Triple the fun.</em>
+</p>
+
 <a name="download"></a>
 
 <p align="center">
-  <a href="https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/latest"><strong>Descargar para Windows x64 / Download for Windows x64</strong></a>
+  <a href="https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/releases/latest"><strong>Descarga oficial para Windows x64 / Official Windows x64 download</strong></a>
 </p>
 
 <p align="center">
@@ -26,7 +32,7 @@
 
 *Double Dragon II: The Revenge* de NES, recompilado para PC. Pelea con Billy y Jimmy, invita a un segundo jugador en local o ponte del otro lado del combate con seis rivales jugables. La capa **CRT Edition** añade suavizado de cámara y personajes, filtros de tubo y una vista panorámica opcional.
 
-[Jugar](#instalación-y-primer-arranque) · [Mods](#mods-y-añadidos) · [Controles](#controles) · [Compilar](#compilar-desde-el-código-fuente)
+[Jugar](#instalación-y-primer-arranque) · [3WW Mode](#3ww-es) · [Mods](#mods-y-añadidos) · [Controles](#controles) · [Compilar](#compilar-desde-el-código-fuente)
 
 ### Instalación y primer arranque
 
@@ -38,18 +44,31 @@
 2. Abre **Double Dragon II CRT.exe** y selecciona tu archivo `.nes` en **Dashboard**. Para jugar en pareja, asigna el segundo mando en **Controller** antes de pulsar **PLAY**.
 3. En la pantalla de título, elige **1P PLAY** o **2P PLAY**. **Esc** o **RB** abre el menú durante la partida.
 
-La **actualización Xbox** empieza con Billy, pantalla completa sin bordes, CRT Fast y Widescreen como único mod activo. La corrección para el mando Bluetooth se aplica al abrir el ejecutable. Puedes activar los otros añadidos en **Esc → Mods**. [Notas de la actualización](packaging/RELEASE_NOTES_WIDESCREEN_XBOX.md#español).
+La edición oficial **3WW Mode** arranca con el mod activo, Widescreen 16:9, CRT Fast y pantalla completa sin bordes. P1 empieza con Abobo y Story Routes. El ajuste para el mando Xbox por Bluetooth se aplica al abrir el ejecutable.
 
 ### MODS y añadidos
 
 | Añadido | Desde | Qué cambia al jugar |
 | --- | --- | --- |
+| [**3WW Mode**](#3ww-es) | Edición 3WW | Las bandas mandan refuerzos desde la primera calle. Triplica el total de enemigos en 55 encuentros, en solitario o en cooperativo local. |
 | [**Widescreen 16:9**](#modo-panorámico) | v1.0 del mod | La calle se abre a ambos lados. Ves acercarse oleadas seleccionadas desde los extremos y puedes seguir un lanzamiento más allá del encuadre original. |
 | [**Fixed attack buttons**](#botones-de-ataque-fijos) | v2.2 | Gira en medio de la pelea y conserva el golpe en la misma mano. **A** da el puñetazo y **B** la patada hacia atrás con Billy y Jimmy. |
 | [**Level select**](#selector-de-niveles) | v2.3 | Empieza en cualquiera de las nueve misiones. Ve directo al helipuerto, vuelve al bosque o repite el tramo que quieres dominar. |
 | [**Character select**](#selector-de-personajes) | v2.4 | Seis antiguos rivales pasan a tu mando. Cada uno tiene dos ataques normales y un especial. Elige a dos distintos para jugar en pareja o repite luchador. |
 | [**Story Routes**](#rutas-narrativas) | v2.5 | P1 decide la historia que comparten los dos jugadores. Al elegir a Abobo, aparecen escenas propias que enlazan sus primeras misiones. |
 | [**Abobo in Love**](#abobo-in-love) | Desde v2.5 | El secuestro de Marian, contado desde el lado de Abobo. Seis ilustraciones abren *Love Hurts* y dos transiciones inéditas acompañan el camino hasta la misión 3. |
+
+<a name="3ww-es"></a>
+
+#### 3WW Mode · La tercera guerra mundial
+
+Las bandas han tomado la ciudad. Derribas a los primeros Williams, das un paso hacia la derecha y ya vienen los siguientes. La primera pelea crece de **3 a 9 enemigos en solitario** y de **4 a 12 en cooperativo local**. Cuando se abre una puerta, deja a alguien cubriendo la salida.
+
+<p align="center">
+  <a href="assets/images/3ww-mode-street.png"><img src="assets/images/3ww-mode-street.png" alt="Billy y Jimmy combaten a los Williams durante el último grupo de la primera oleada de 3WW" width="812"></a>
+</p>
+
+Los refuerzos llegan en **55 encuentros** de las misiones 1 a 8, incluidas nueve oleadas con puertas. Entran conforme se liberan puestos, con hasta dos rivales activos a la vez. Los dobles y el combate final conservan su secuencia original. Si quieres volver a las oleadas clásicas, apaga **3WW Mode** en **Esc → Mods → Gameplay** antes de iniciar la partida. [Diseño y pruebas de 3WW](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/blob/3ww-preview-1/docs/3ww-mode.md).
 
 #### Modo panorámico
 
@@ -154,7 +173,7 @@ La historia técnica reúne once hitos, desde las primeras mediciones de cámara
 
 *Double Dragon II: The Revenge* for NES, recompiled for PC. Fight as Billy and Jimmy, bring a friend for local co-op, or step into the fight as one of six former rivals. **CRT Edition** adds smoother camera and character motion, tube-style filters and an optional widescreen view.
 
-[Play](#installation--first-launch) · [Mods](#mods-and-additions) · [Controls](#controls) · [Build](#building-from-source)
+[Play](#installation--first-launch) · [3WW Mode](#3ww-en) · [Mods](#mods-and-additions) · [Controls](#controls) · [Build](#building-from-source)
 
 ### Installation & first launch
 
@@ -166,18 +185,31 @@ La historia técnica reúne once hitos, desde las primeras mediciones de cámara
 2. Open **Double Dragon II CRT.exe** and select your `.nes` file in **Dashboard**. For co-op, assign the second controller under **Controller** before choosing **PLAY**.
 3. Choose **1P PLAY** or **2P PLAY** on the title screen. Press **Esc** or **RB** to open the in-game menu.
 
-The **Xbox Update** starts with Billy, borderless fullscreen, CRT Fast and Widescreen as the only enabled mod. The Bluetooth controller fix loads when you open the executable. Enable the other additions under **Esc → Mods**. [Xbox Update release notes](packaging/RELEASE_NOTES_WIDESCREEN_XBOX.md#english).
+The official **3WW Mode** edition starts with the mod enabled, 16:9 Widescreen, CRT Fast and borderless fullscreen. P1 starts as Abobo with Story Routes. The Xbox Bluetooth controller fix loads when you open the executable.
 
 ### Mods and additions
 
 | Addition | Since | What changes in play |
 | --- | --- | --- |
+| [**3WW Mode**](#3ww-en) | 3WW Edition | The gangs call in reinforcements from the first street. Triple the enemy count across 55 encounters in solo play or local co-op. |
 | [**Widescreen 16:9**](#widescreen-mode) | Mod v1.0 | The street opens up on both sides. Watch selected waves enter from the edges and follow a throw beyond the original frame. |
 | [**Fixed attack buttons**](#fixed-attack-buttons) | v2.2 | Turn in the middle of a fight and keep the same attack buttons. For Billy and Jimmy, **A** punches and **B** kicks backward. |
 | [**Level select**](#level-select) | v2.3 | Start on any of the nine missions. Head straight for the heliport, return to the forest or practise the section you want to master. |
 | [**Character select**](#character-select) | v2.4 | Six former rivals take the lead. Each brings two regular attacks and a special. Bring two different fighters to co-op or choose the same one twice. |
 | [**Story Routes**](#story-routes) | v2.5 | P1 chooses the story for both players. Pick Abobo to see his own scenes between the early missions. |
 | [**Abobo in Love**](#abobo-in-love-1) | Since v2.5 | See Marian's kidnapping from Abobo's side. Six illustrations open *Love Hurts*, followed by two original transitions on the way to Mission 3. |
+
+<a name="3ww-en"></a>
+
+#### 3WW Mode · World War III
+
+The gangs have taken the city. Drop the first Williams, take a step down the street and the next ones are already on their way. The opening fight jumps from **3 to 9 enemies solo** and **4 to 12 in local co-op**. When a door opens, have someone cover it.
+
+<p align="center">
+  <a href="assets/images/3ww-mode-street.png"><img src="assets/images/3ww-mode-street.png" alt="Billy and Jimmy fight the Williams during the last group of 3WW's opening wave" width="812"></a>
+</p>
+
+Reinforcements arrive in **55 encounters** across Missions 1–8, including nine door waves. They enter as slots free up, with up to two enemies active at once. The mirror fights and final boss keep their original sequences. To return to classic waves, turn off **3WW Mode** under **Esc → Mods → Gameplay** before starting a game. [3WW design and tests](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/blob/3ww-preview-1/docs/3ww-mode.md).
 
 #### Widescreen mode
 
@@ -299,15 +331,15 @@ Found something we can improve? Include your build, the mission, what you did an
 **Requisitos / Requirements** · Git, CMake 4.2+, Python 3.11+, Visual Studio 2026 Build Tools x64 con C++ / with C++, ROM NES USA Rev 1. [Generador de Visual Studio / Visual Studio generator](https://cmake.org/cmake/help/latest/generator/Visual%20Studio%2018%202026.html).
 
 ```powershell
-git clone --branch widescreen-xbox-update --recursive https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition.git
+git clone --branch 3ww-preview-1 --recursive https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition.git
 Set-Location Double-Dragon-II-Recompiled-CRT-Edition
 cmake -S . -B build -G "Visual Studio 18 2026" -A x64 "-DDD2_ROM=C:/Games/ROMs/dd2.nes"
 cmake --build build --config Release --target dd2recomp --parallel 4
 ```
 
-El comando obtiene el código de la actualización Xbox. Sustituye la ruta de ejemplo por la de tu ROM. La primera configuración ejecuta el recompilador y deja los recursos, las DLL y los manifiestos junto al EXE. Si ya tienes `dd2.nes` en la raíz, omite `-DDD2_ROM`.
+El comando obtiene el código del ZIP oficial de 3WW. Sustituye la ruta de ejemplo por la de tu ROM. La primera configuración ejecuta el recompilador y deja los recursos, las DLL y los manifiestos junto al EXE. Si ya tienes `dd2.nes` en la raíz, omite `-DDD2_ROM`.
 
-The command checks out the Xbox Update source. Replace the example ROM path with yours. The first configure step runs the recompiler. The build stages assets, DLLs and manifests alongside the EXE. If you already have `dd2.nes` at the root, omit `-DDD2_ROM`.
+The command checks out the source for the official 3WW ZIP. Replace the example ROM path with yours. The first configure step runs the recompiler. The build stages assets, DLLs and manifests alongside the EXE. If you already have `dd2.nes` at the root, omit `-DDD2_ROM`.
 
 **Ejecutable / Executable** · `build/Release/Double Dragon II CRT.exe`
 
