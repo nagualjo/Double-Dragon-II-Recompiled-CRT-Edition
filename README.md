@@ -1,8 +1,8 @@
 # Double Dragon II Recompiled · CRT Edition
 
 <p align="center">
-  <strong>Vuelve a las calles de Double Dragon II con vista panorámica, filtros CRT y cooperativo local.</strong><br>
-  <em>Return to the streets of Double Dragon II with widescreen, CRT filters and local co-op.</em>
+  <strong>Vuelve a las calles de Double Dragon II. Esta vez puedes ver venir la pelea.</strong><br>
+  <em>Return to the streets of Double Dragon II. This time, you can see the fight coming.</em>
 </p>
 
 <a name="download"></a>
@@ -48,17 +48,21 @@ La **actualización Xbox** empieza con Billy, pantalla completa sin bordes, CRT 
 | [**Fixed attack buttons**](#botones-de-ataque-fijos) | v2.2 | Gira en medio de la pelea y conserva el golpe en la misma mano. **A** da el puñetazo y **B** la patada hacia atrás con Billy y Jimmy. |
 | [**Level select**](#selector-de-niveles) | v2.3 | Empieza en cualquiera de las nueve misiones. Ve directo al helipuerto, vuelve al bosque o repite el tramo que quieres dominar. |
 | [**Character select**](#selector-de-personajes) | v2.4 | Seis antiguos rivales pasan a tu mando. Cada uno tiene dos ataques normales y un especial. Elige a dos distintos para jugar en pareja o repite luchador. |
-| [**Story Routes**](docs/story-routes.md) | v2.5 | P1 decide la historia que comparten los dos jugadores. Al elegir a Abobo, aparecen escenas propias que enlazan sus primeras misiones. |
+| [**Story Routes**](#rutas-narrativas) | v2.5 | P1 decide la historia que comparten los dos jugadores. Al elegir a Abobo, aparecen escenas propias que enlazan sus primeras misiones. |
 | [**Abobo in Love**](#abobo-in-love) | Desde v2.5 | El secuestro de Marian, contado desde el lado de Abobo. Seis ilustraciones abren *Love Hurts* y dos transiciones inéditas acompañan el camino hasta la misión 3. |
 
 #### Modo panorámico
+
+<p align="center">
+  <a href="assets/images/widescreen-mode.png"><img src="assets/images/widescreen-mode.png" alt="Menú Mods con Widescreen 16:9 activado" width="720"></a>
+</p>
 
 En **Esc → Mods → Display**, elige **Widescreen 16:9** u **Original**. El lienzo de 426 × 240 muestra 85 píxeles más a cada lado cuando la vista original está centrada. El terreno sale del propio mapa y el HUD queda en su sitio. Las salas estrechas, las cartelas y los créditos conservan su encuadre. Preview 1 tiene recorridos y límites documentados por misión. [Del piloto a Preview 1](docs/hitos/widescreen-piloto.md) · [Cobertura por escena](docs/widescreen-maestro.md#cobertura-de-la-ampliación) · [Verificación ampliada](docs/hitos/widescreen-verificacion.md).
 
 #### Selector de personajes
 
 <p align="center">
-  <img src="assets/images/character-select.png" alt="De izquierda a derecha, Linda, Chin Taimei, Ninja Boss, Abobo, Burnov y Right Arm" width="900">
+  <a href="assets/images/character-select-menu.png"><img src="assets/images/character-select-menu.png" alt="Desplegable Player 1 character con Billy y los seis rivales jugables" width="720"></a>
 </p>
 
 Antes de confirmar **1P PLAY** o **2P PLAY**, activa **Character select** en **Esc → Mods** y elige el luchador de P1 o P2. Las partidas nuevas toman esa elección. **Continue** y los guardados recuperan la pareja de la partida. Los seis pueden usar armas y agarrar rivales aturdidos. Pulsa **Arriba + un botón de ataque** para el especial y **A+B** para saltar.
@@ -74,7 +78,19 @@ Antes de confirmar **1P PLAY** o **2P PLAY**, activa **Character select** en **E
 
 Un luchador especial en cualquiera de los puestos abre las nueve misiones en cualquier dificultad. En **2P B**, los ataques también pueden alcanzar a tu compañero. [Movimientos y pruebas](docs/character-select.md) · [Auditoría visual del combate](docs/combat-visual-audit.md).
 
+#### Rutas narrativas
+
+<p align="center">
+  <a href="assets/images/story-routes-menu.png"><img src="assets/images/story-routes-menu.png" alt="Menú Mods del launcher con Story routes seleccionado" width="720"></a>
+</p>
+
+Activa **Story routes** en **Mods** antes de empezar. El luchador de **P1** determina las escenas que verá el equipo, también en cooperativo. **Continue** y los guardados recuperan la ruta ya iniciada. [Cómo se elige, guarda y recupera la ruta](docs/story-routes.md).
+
 #### Abobo in Love
+
+<p align="center">
+  <img src="assets/story/abobo-in-love/transitions/love-is-in-the-air/abobo-m02-m03-p03-vigente-cartela-256x240.png" alt="Cartela de Love Is in the Air donde Abobo cuelga del patín de un helicóptero" width="384">
+</p>
 
 Marian ha sido secuestrada para tenderle una trampa a Billy. Cuando Abobo se entera, decide enfrentarse a su propia banda. Ponlo en **P1**, activa **Story Routes** e inicia una partida nueva en la primera misión para ver la introducción.
 
@@ -82,15 +98,28 @@ Las ilustraciones se leen en cartelas de **256 × 240**, con texto compuesto con
 
 #### Botones de ataque fijos
 
+<p align="center">
+  <a href="assets/images/fixed-attack-buttons.png"><img src="assets/images/fixed-attack-buttons.png" alt="Menú en juego con Fixed attack buttons activado" width="650"></a>
+</p>
+
 Activa **Fixed attack buttons** en **Esc → Mods** para ambos jugadores. Con Billy y Jimmy, **A** golpea hacia delante y **B** patea hacia atrás. Pulsa los dos botones para saltar o **A** al levantarte para ejecutar el uppercut. Con luchadores especiales, **A** y **B** mantienen el primer y el segundo ataque de su repertorio. [Cómo se verificaron los botones y el uppercut](docs/fixed-controls.md#botones-de-ataque-fijos-para-dd2).
 
 #### Selector de niveles
+
+<p align="center">
+  <a href="assets/images/level-select.png"><img src="assets/images/level-select.png" alt="Desplegable Starting mission con las nueve misiones y Forest of Death resaltada" width="650"></a>
+</p>
 
 Activa **Level select** en **Esc → Mods**, abre **Starting mission** y elige una misión con la cruceta o las flechas. Confirma y empieza una partida nueva desde la pantalla de título. **Continue** y los guardados conservan el progreso de su partida. [Las nueve misiones, sus áreas y las pruebas del mod](docs/level-select.md#selector-de-niveles-para-dd2).
 
 <a name="ajustes-en-juego"></a>
 
 ### CRT Edition y ajustes de imagen
+
+<p align="center">
+  <a href="assets/images/launcher-display.jpg"><img src="assets/images/launcher-display.jpg" alt="Ajustes Display del launcher para elegir el filtro CRT y el modo de pantalla" width="430"></a>
+  <a href="assets/images/runtime-menu.jpg"><img src="assets/images/runtime-menu.jpg" alt="Ajustes Smooth scrolling del menú en juego para suavizado y cadencia de presentación" width="430"></a>
+</p>
 
 - **Cámara y personajes más suaves.** El fondo y los sprites pueden desplazarse por fracciones de píxel entre cuadros de la NES. En **Esc → Smooth scrolling** puedes elegir el suavizado y solicitar 120, 180 o 240 imágenes de presentación por segundo. La simulación sigue cerca de 60 Hz, y la cadencia de pantalla depende del equipo y de sus ajustes.
 - **Una pelea más legible.** En **Esc → Picture**, el modo sin parpadeo dibuja todos los sprites, la línea del HUD permanece estable y el recorte oculta los bordes de desplazamiento. También puedes ajustar el recorte para que se vea más del cuadro.
@@ -147,14 +176,22 @@ The **Xbox Update** starts with Billy, borderless fullscreen, CRT Fast and Wides
 | [**Fixed attack buttons**](#fixed-attack-buttons) | v2.2 | Turn in the middle of a fight and keep the same attack buttons. For Billy and Jimmy, **A** punches and **B** kicks backward. |
 | [**Level select**](#level-select) | v2.3 | Start on any of the nine missions. Head straight for the heliport, return to the forest or practise the section you want to master. |
 | [**Character select**](#character-select) | v2.4 | Six former rivals take the lead. Each brings two regular attacks and a special. Bring two different fighters to co-op or choose the same one twice. |
-| [**Story Routes**](docs/story-routes.md) | v2.5 | P1 chooses the story for both players. Pick Abobo to see his own scenes between the early missions. |
+| [**Story Routes**](#story-routes) | v2.5 | P1 chooses the story for both players. Pick Abobo to see his own scenes between the early missions. |
 | [**Abobo in Love**](#abobo-in-love-1) | Since v2.5 | See Marian's kidnapping from Abobo's side. Six illustrations open *Love Hurts*, followed by two original transitions on the way to Mission 3. |
 
 #### Widescreen mode
 
+<p align="center">
+  <a href="assets/images/widescreen-mode.png"><img src="assets/images/widescreen-mode.png" alt="In-game Mods menu with Widescreen 16:9 enabled" width="720"></a>
+</p>
+
 Under **Esc → Mods → Display**, select **Widescreen 16:9** or **Original**. The 426 × 240 canvas adds 85 pixels on each side when the original view is centered. Scenery comes from the game's own map and the HUD stays centered. Narrow rooms, title cards and credits keep their framing. Preview 1's tested routes and scene limits are recorded in the project notes. [Pilot to Preview 1](docs/hitos/widescreen-piloto.md) · [Scene coverage](docs/widescreen-maestro.md#cobertura-de-la-ampliación) · [Extended verification](docs/hitos/widescreen-verificacion.md).
 
 #### Character select
+
+<p align="center">
+  <a href="assets/images/character-select-menu.png"><img src="assets/images/character-select-menu.png" alt="Player 1 character dropdown showing Billy and the six playable rivals" width="720"></a>
+</p>
 
 Enable **Character select** under **Esc → Mods**, then choose a fighter for P1 or P2 before confirming **1P PLAY** or **2P PLAY**. The selection applies to new games. **Continue** and saved games restore the pair already in play. All six fighters can use weapons and grab stunned enemies. Press **Up + one attack button** for the special and **A+B** to jump.
 
@@ -169,7 +206,19 @@ Enable **Character select** under **Esc → Mods**, then choose a fighter for P1
 
 A special fighter in either slot opens all nine missions on any difficulty. In **2P B**, your attacks can also hit your partner. [Move tests](docs/character-select.md) · [Combat visual audit](docs/combat-visual-audit.en.md).
 
+#### Story Routes
+
+<p align="center">
+  <a href="assets/images/story-routes-menu.png"><img src="assets/images/story-routes-menu.png" alt="Launcher Mods menu with Story routes selected" width="720"></a>
+</p>
+
+Enable **Story routes** under **Mods** before starting. **P1's** fighter determines which scenes the team sees, including in local co-op. **Continue** and saved games restore the route already in progress. [How route selection and saves work](docs/story-routes.md).
+
 #### Abobo in Love
+
+<p align="center">
+  <img src="assets/story/abobo-in-love/transitions/love-is-in-the-air/abobo-m02-m03-p03-vigente-cartela-256x240.png" alt="Love Is in the Air story card with Abobo hanging from a helicopter skid" width="384">
+</p>
 
 Marian has been kidnapped to lure Billy into a trap. When Abobo hears the news, he turns against his own gang. Choose him as **P1**, enable **Story Routes** and start a new game on Mission 1 to see his opening.
 
@@ -177,15 +226,28 @@ The illustrations appear on **256 × 240** cards set in the cartridge's own glyp
 
 #### Fixed attack buttons
 
+<p align="center">
+  <a href="assets/images/fixed-attack-buttons.png"><img src="assets/images/fixed-attack-buttons.png" alt="In-game menu with Fixed attack buttons enabled" width="650"></a>
+</p>
+
 Turn on **Fixed attack buttons** under **Esc → Mods** for both players. With Billy and Jimmy, **A** punches forward and **B** kicks backward. Press both to jump, or press **A** while rising for the uppercut. For special fighters, **A** and **B** keep their first and second attacks. [Button and uppercut verification](docs/fixed-controls.md).
 
 #### Level select
+
+<p align="center">
+  <a href="assets/images/level-select.png"><img src="assets/images/level-select.png" alt="Starting mission dropdown showing all nine missions with Forest of Death highlighted" width="650"></a>
+</p>
 
 Enable **Level select** under **Esc → Mods** and open **Starting mission**. Choose a mission with the D-pad or arrows, confirm it and start a new game from the title screen. **Continue** and saved games keep their existing progress. [Mission and area table](docs/level-select.md).
 
 <a name="in-game-settings"></a>
 
 ### CRT Edition and picture settings
+
+<p align="center">
+  <a href="assets/images/launcher-display.jpg"><img src="assets/images/launcher-display.jpg" alt="Launcher Display settings for CRT filters and window mode" width="430"></a>
+  <a href="assets/images/runtime-menu.jpg"><img src="assets/images/runtime-menu.jpg" alt="In-game Smooth scrolling settings for smoothing and presentation rate" width="430"></a>
+</p>
 
 - **Smoother camera and characters.** Scenery and sprites can move by fractions of a pixel between NES frames. Under **Esc → Smooth scrolling**, choose your smoothing options and request 120, 180 or 240 display pictures per second. The NES simulation stays near 60 Hz, and the display rate depends on hardware and settings.
 - **A clearer fight.** Under **Esc → Picture**, flicker reduction keeps sprites visible, the HUD line stays steady and overscan cropping hides the scrolling edges. Adjust the crop to see more of the picture.
@@ -225,14 +287,9 @@ Found something we can improve? Include your build, the mission, what you did an
 
 <p align="center"><em>El secuestro de Marian · Del arte de campaña a la cartela de NES / From campaign art to the NES title card</em></p>
 
-<details>
-<summary>Ver los menús / See the menus</summary>
-
-![Página Display del launcher con los ajustes de CRT y pantalla / Launcher's Display page with CRT and screen settings](assets/images/launcher-display.jpg)
-
-![Menú en juego con las opciones de suavizado y la cadencia de presentación / In-game menu showing smoothing and presentation rate](assets/images/runtime-menu.jpg)
-
-</details>
+<p align="center">
+  <img src="assets/images/character-select.png" alt="Linda, Chin Taimei, Ninja Boss, Abobo, Burnov y Right Arm, los seis rivales jugables / The six playable rivals" width="850">
+</p>
 
 <a name="compilar-desde-el-código-fuente"></a>
 <a name="building-from-source"></a>

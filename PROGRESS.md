@@ -2,7 +2,7 @@
 
 ## Documentación técnica del proyecto
 
-El [README principal](README.md) abre con una captura real de Widescreen y una sola descarga hacia la última publicación que marca GitHub. Las dos guías explican el primer arranque, el perfil público, los mods, los controles y la compilación. Se revisaron los enlaces internos y la portada en escritorio y móvil.
+El [README principal](README.md) abre con una captura real de Widescreen y una sola descarga hacia la última publicación que marca GitHub. Cada mod tiene su propia imagen en ambas lenguas. El selector de personajes y Story Routes muestran el launcher de la actualización Xbox. Las capturas de pantalla y suavizado están junto a los ajustes de CRT Edition.
 
 Quedaron revisadas las once etapas del [índice técnico](docs/hitos/README.md), desde la primera ruta recompilada hasta la verificación de Widescreen. La última documenta cómo se aisló el salto de tamaño de la ventana al cambiar el volumen y cómo se retomó la prueba con los informes de ambos ejecutables. [Continuidad y verificación](docs/hitos/continuidad-y-verificacion.md).
 
