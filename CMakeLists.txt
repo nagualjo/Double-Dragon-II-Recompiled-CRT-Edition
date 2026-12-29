@@ -78,6 +78,19 @@ nesrecomp_add_cycle_game(dd2recomp
                  "mods/story_routes.c" "mods/story_progression.c" "mods/characters.c" "${DD2_STORY_PROFILES}"
     ${dd2_options})
 
+# Follow DD2's aspect toggle at the SDL host's logical-size update.
+if(NOT NESRECOMP_HEADLESS)
+    target_sources(dd2recomp PRIVATE src/dd2_window.c)
+    set(_dd2_window_header "${CMAKE_CURRENT_SOURCE_DIR}/src/dd2_window_host.h")
+    if(MSVC)
+        set(_dd2_window_include "/FI${_dd2_window_header}")
+    else()
+        set(_dd2_window_include -include "${_dd2_window_header}")
+    endif()
+    set_property(SOURCE "${NESRECOMP_ROOT}/runner/cyc/cyc_sdl.c"
+        APPEND PROPERTY COMPILE_OPTIONS ${_dd2_window_include})
+endif()
+
 # Embed only original illustrations; the font stays in the loaded cartridge.
 set(_dd2_intro_header "/* Generated from original campaign art. */\n")
 set(_dd2_intro_scenes

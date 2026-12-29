@@ -1,5 +1,6 @@
 """Check DD2's opt-in 16:9 fallback against a stock Windows baseline."""
 import argparse
+import configparser
 from pathlib import Path
 import shutil
 import subprocess
@@ -84,7 +85,8 @@ def test_menu(exe, rom, work):
     mods = work / "menu-mods"
     stage(exe, mods)
     args = ("--mods-root", str(mods), "--ram-init", "zeros", "--paused",
-            "--window-input", str(ROOT / "route.txt"), *UNCROPPED)
+            "--window-input", str(ROOT / "route.txt"))
+    scaled = ("--overscan", "2,7,5,9", "--smooth", "2", "--present-scale", "4")
 
     def enabled():
         state = mods / "state.toml"
@@ -92,24 +94,65 @@ def test_menu(exe, rom, work):
         return next((item["enabled"] for item in features
                      if item["package_id"] == PACKAGE and item["id"] == FEATURE), False)
 
-    for tag, expected in (("toggle-on", False), ("restart", True)):
-        window = Window(exe, rom, work, tag, env_extra={"NESRECOMP_REPLAY_RECORD": "0"}, args=args)
+    for tag, expected, geometry, before, after in (
+        ("toggle-on", False, UNCROPPED, [256, 240], [426, 240]),
+        ("restart", True, scaled, [1624, 912], [944, 912]),
+    ):
+        window = Window(exe, rom, work, tag, env_extra={"NESRECOMP_REPLAY_RECORD": "0"},
+                        args=(*args, *geometry))
         window.sock.settimeout(60)
         try:
             window.cmd("step", frames=760)
             expect(enabled(), expected, tag + " saved state")
-            if tag == "restart":
-                expect(window.cmd("state")["picture"][0], 426, "restart 16:9")
+            expect(window.cmd("state")["picture"], before, tag + " initial picture")
+            height = 450 if expected else 240
+            window.cmd("window_size", w=round(height * before[0] / before[1]), h=height)
             for key in ("Escape", "Up", "Return", "Down", "Return", "Escape"):
                 window.cmd("key", name=key, frames=2)
                 window.cmd("ping")
                 window.cmd("ping")
             expect(enabled(), not expected, tag + " toggle")
             window.cmd("step", frames=4)
-            expect(window.cmd("state")["picture"][0], 256 if expected else 426, tag + " picture width")
+            expect(window.cmd("state")["picture"], after, tag + " toggled picture")
+            drawable = [round(height * after[0] / after[1]), height]
+            expect(window.cmd("video")["drawable"], drawable, tag + " window size")
         finally:
             window.quit()
     print("PASS opt-in menu, live toggle, startup persistence and return to stock")
+
+
+def test_window_settings(exe, rom, work):
+    mods = work / "window-settings-mods"
+    stage(exe, mods, False)
+    ini = work / "window-settings.ini"
+    ini.write_text("[Display]\nFullscreen = 0\nWindowScale = 2\n[Audio]\nVolume = 100\n")
+    window = Window(exe, rom, work, "window-settings", env_extra={"NESRECOMP_REPLAY_RECORD": "0"},
+                    args=("--config", str(ini), "--paused", "--mods-root", str(mods), *UNCROPPED))
+    window.sock.settimeout(60)
+
+    def navigate(*steps):
+        for step in steps:
+            window.cmd("menu", nav=step)
+
+    try:
+        window.cmd("window_size", w=320, h=300)
+        window.cmd("mod_feature", package=PACKAGE, feature=FEATURE, enabled=True)
+        window.cmd("step", frames=4)
+        expect(window.cmd("video")["drawable"], [533, 300], "window after enabling Widescreen")
+
+        navigate("toggle", "down", "down", "accept", "down", "left", "back")
+        settings = configparser.ConfigParser()
+        settings.read(ini)
+        expect(settings.getint("Audio", "Volume"), 95, "audio settings applied")
+        expect(window.cmd("video")["drawable"], [533, 300], "window preserved after volume change")
+
+        navigate("up", "up", "accept", "down", "left", "back", "back")
+        settings.read(ini)
+        expect(settings.getint("Display", "WindowScale"), 1, "window scale applied")
+        expect(window.cmd("video")["drawable"], [426, 240], "explicit change of window scale")
+    finally:
+        window.quit()
+    print("PASS Widescreen window retains size on volume change and honors explicit scale")
 
 
 def check(exe, baseline, rom, work):
@@ -136,6 +179,7 @@ def check(exe, baseline, rom, work):
     print("PASS 3000-frame Original baseline and 16:9 menu fallback with and without overscan")
     compare_abobo(exe, rom, work)
     test_menu(exe, rom, work)
+    test_window_settings(exe, rom, work)
 
 
 if __name__ == "__main__":

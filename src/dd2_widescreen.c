@@ -18,7 +18,8 @@ enum {
     WAVE_SPAWN = 0x93b4, AREA = 0x0422, WAVE = 0x0423, CAMERA_X = 0xd0, CAMERA_Y = 0xd2,
     CAMERA_MIN_X = 0x04a8, CAMERA_MAX_X = 0x04aa, ACTOR_ID = 0xbf,
     ACTOR_STATE = 0x43, X_LOW = 0x77, X_HIGH = 0x80, Z_LOW = 0xad, Z_HIGH = 0xb6,
-    WILLIAMS = 0x02, ROPER = 0x03, LINDA = 0x04, CHIN = 0x09, NATIVE_W = 256, NATIVE_H = 240
+    WILLIAMS = 0x02, ROPER = 0x03, LINDA = 0x04, CHIN = 0x09, NINJA = 0x0f,
+    NATIVE_W = 256, NATIVE_H = 240
 };
 
 static bool enabled;
@@ -51,21 +52,24 @@ static int place_wave_enemy(uint16_t pc)
                              (((wave == 0 || wave == 7) && id == WILLIAMS) || (wave == 3 && id == ROPER));
     const bool undersea_wave = area == DD2_UNDERSEA_AREA && wave == 0 && id == ROPER && z == 496;
     const bool forest_wave = area == DD2_FOREST_AREA && wave == 0 && id == LINDA && z == 224;
-    const bool chin_wave = area == 12 && wave == 0 && id == CHIN && z == 256;
-    if ((!street_wave && !undersea_wave && !forest_wave && !chin_wave) || cyc_mod_peek(ACTOR_STATE + actor)) return 0;
+    const bool chin_wave = area == DD2_ILLUSION_AREA && wave == 0 && id == CHIN && z == 256;
+    const bool ninja_wave = area == DD2_ILLUSION_AREA && wave == 16 && id == NINJA && z == 64;
+    if ((!street_wave && !undersea_wave && !forest_wave && !chin_wave && !ninja_wave) ||
+        cyc_mod_peek(ACTOR_STATE + actor)) return 0;
 
     const int camera_y = ram_word(CAMERA_Y, CAMERA_Y + 1);
     if ((street_wave && camera_y != 0) || (undersea_wave && camera_y != 2 * NATIVE_H) ||
-        (forest_wave && camera_y != NATIVE_H)) return 0;
+        (forest_wave && camera_y != NATIVE_H) || (ninja_wave && camera_y != 0)) return 0;
     const Dd2WorldBand *band = dd2_world_view_band(area, camera_y);
     if (!band) return 0;
-    const int world_width = band->pages * NATIVE_W;
+    const int world_start = band->first_page * NATIVE_W;
+    const int world_end = world_start + band->pages * NATIVE_W;
 
     /* The opening camera can still be sliding toward the bounds its script
      * just installed. Use the intended arena, including its level edges. */
     const int minimum = ram_word(CAMERA_MIN_X, CAMERA_MIN_X + 1);
     const int maximum = ram_word(CAMERA_MAX_X, CAMERA_MAX_X + 1);
-    if (minimum > maximum || maximum > world_width - NATIVE_W) return 0;
+    if (minimum > maximum || maximum > world_end - NATIVE_W) return 0;
     int camera = ram_word(CAMERA_X, CAMERA_X + 1);
     if (camera < minimum) camera = minimum;
     if (camera > maximum) camera = maximum;
@@ -73,13 +77,13 @@ static int place_wave_enemy(uint16_t pc)
     const int native_x = ram_word(X_LOW + actor, X_HIGH + actor);
     const bool enter_left = native_x < camera + NATIVE_W / 2;
     const int width = wide_width(NATIVE_H);
-    const int edge = dd2_world_view_left(camera - (width - NATIVE_W) / 2, world_width, width);
+    const int edge = dd2_world_view_left(camera - (width - NATIVE_W) / 2, world_end, width);
     /* Spawn past the uncropped canvas so reducing overscan cannot reveal
-     * a whole enemy at once. Keep their real positions on the street. */
-    const int clearance = 16 + regs.x * 32;
+     * a whole enemy at once. The Ninja pair keeps its native spacing. */
+    const int clearance = 16 + regs.x * (ninja_wave ? 24 : 32);
     int x = enter_left ? edge - clearance : edge + width + clearance;
-    if (x < 16) x = 16;
-    if (x > world_width - 16) x = world_width - 16;
+    if (x < world_start + 16) x = world_start + 16;
+    if (x > world_end - 16) x = world_end - 16;
     /* The first forest floor clamps this lane before the next ledge.
      * Preserve the script's 24-pixel separation within the walkable span. */
     if (forest_wave) x = 302 - (1 - regs.x) * 24;

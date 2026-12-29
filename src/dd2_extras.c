@@ -60,6 +60,10 @@
 #include <string.h>
 #include <math.h>
 
+#if defined(_WIN32) && defined(CYC_WITH_SDL)
+#include <SDL_hints.h>
+#endif
+
 enum {
     NES_W = 256,
     NES_H = 240,
@@ -648,13 +652,29 @@ static const uint32_t *present_dd2(int *width, int *height, bool wide, Dd2WorldV
         s_col_moved[x] = floordiv(gx - kx, k);
         s_col_bg[x] = clampi(s_col_moved[x], 0, NES_W - 1);
     }
+    int previous_native_y = -1, previous_moved_y = -1;
     for (int y = 0; y < oh; ++y) {
         int gy = c.top * k + y, yn = gy / k;
+        const bool layered_row = layers && yn >= s_top && yn < y1;
+        const int moved = layered_row ? floordiv(gy - ky, k) : yn;
         const size_t row_start = (size_t)y * (size_t)ow;
         uint32_t *out = s_big + row_start;
         uint8_t *coverage = s_sprite_coverage + row_start;
+        /* Integer scaling repeats rows when both raster samples stay the same.
+         * Character glide is applied after this pass at output resolution. */
+        if (keep_overscan && yn == previous_native_y && moved == previous_moved_y) {
+            memcpy(out, out - ow, (size_t)ow * sizeof(*out));
+            if (!glide) {
+                memcpy(coverage, coverage - ow, (size_t)ow);
+            } else if (layered_row) {
+                memcpy(s_big_op + row_start, s_big_op + row_start - ow, (size_t)ow);
+            }
+            continue;
+        }
+        previous_native_y = yn;
+        previous_moved_y = moved;
         if (keep_overscan && !glide) memset(coverage, 0, (size_t)ow);
-        if (!layers || yn < s_top || yn >= y1) {
+        if (!layered_row) {
             const uint32_t *row = native + yn * NES_W;
             for (int x = 0; x < ow; ++x) out[x] = row[s_col_native[x]];
             if (keep_overscan && yn >= s_top && yn <= last) {
@@ -667,7 +687,6 @@ static const uint32_t *present_dd2(int *width, int *height, bool wide, Dd2WorldV
             }
             continue;
         }
-        int moved = floordiv(gy - ky, k);
         int by = clampi(moved, s_top, last);
         const uint32_t *bg = s_bg + by * NES_W;
         const uint8_t *op = opaque + by * NES_W;
@@ -1134,4 +1153,13 @@ static CycHostExtras s_extras = {
     .menu_callbacks  = DD2_MENU_CALLBACKS,
 };
 
-const CycHostExtras *cyc_host_extras(void) { return &s_extras; }
+const CycHostExtras *cyc_host_extras(void)
+{
+#if defined(_WIN32) && defined(CYC_WITH_SDL)
+    /* Set the process default before the launcher opens controllers. Keep it
+     * across SDL shutdown and reinitialization when entering the game. On the
+     * bundled SDL2, Raw Input can lose Xbox Bluetooth buttons. */
+    SDL_setenv(SDL_HINT_JOYSTICK_RAWINPUT, "0", 0);
+#endif
+    return &s_extras;
+}
