@@ -40,15 +40,17 @@
 
 enum {
     SAVE_MAGIC = 0x0436, SAVE_MAGIC2 = 0x0437, SAVE_PLAYERS = 0x0438,
-    BUILD_TAG = 0x0442, BUILD_START = 0x0443, BUILD_ACTIVE = 0x80,
+    BUILD_TAG = 0x0442, BUILD_START = 0x0443, BUILD_ACTIVE = 0x80, BUILD_STAR = 0x10,
     OAM_PAGE = 0x0200,
     FLAGS = 0x35, CONTINUE_BIT = 0x40, MODE = 0x34, TWO_PLAYERS = 0x80,
     STATE = 0x43, ACTOR = 0x1A, OAM_NEXT = 0x04A7, PRESSED = 0xE0, HELD = 0xE2,
     BUILD_RANGES = 0x043A, DISPLAY_RANGES = 0x043E,
+    STAR_BUILD_RANGES = 0x05B3, STAR_DISPLAY_RANGES = 0x05B7, STAR_TARGETS = 0x0462,
+    OAM_RANGE_BYTES = 4,
     OBJECT_FLAGS = 0x3C, OBJECT_ID = 0xBF, OBJECT_LINK = 0x044A,
     HIT_FLAGS = 0x4A, POSE_TIME = 0x55, FACING = 0x63, ANIMATION = 0xC7,
     X_LOW = 0x77, X_HIGH = 0x80, CAMERA_X = 0xD0, DIRECTION = 0x030F,
-    HEALTH = 0x041E, EQUIPPED = 0x0446, AIM = 0x0454,
+    HEALTH = 0x041E, EQUIPPED = 0x0446,
     FIRST_WEAPON = 4, WEAPON_END = 6, STAR_OBJECT = 0x19, GROUND_STAR = 0x68, AIR_STAR = 0x78,
     WEAPON_CULL_DISTANCE = 0x60,
     NINJA_HIGH_JUMP = 0x0C, NINJA_GROUND_THROW = 0x4D,
@@ -78,7 +80,7 @@ static const Character characters[DD2_CHARACTER_COUNT] = {
 static bool enabled;
 static uint8_t displayed[64], actor_tag, actor_start;
 static bool displayed_special;
-static bool building, interrupted;
+static bool building, building_star, interrupted;
 static uint8_t unfinished[256];
 /* Read only from the loaded cartridge, never from a distributed asset. */
 static uint8_t cart[0x40000];
@@ -195,7 +197,8 @@ static bool star_slot(unsigned slot)
 
 bool dd2_character_ninja_projectile(unsigned slot)
 {
-    if (!star_slot(slot) || dd2_character_selected(cyc_mod_peek(OBJECT_LINK + slot)) != DD2_CHARACTER_NINJA)
+    if (!star_slot(slot) || !(cyc_mod_peek(OBJECT_FLAGS + slot) & 0x80) ||
+        dd2_character_selected(cyc_mod_peek(OBJECT_LINK + slot)) != DD2_CHARACTER_NINJA)
         return false;
     unsigned state = cyc_mod_peek(STATE + slot) & 0x7F;
     return state == GROUND_STAR || state == AIR_STAR;
@@ -267,7 +270,9 @@ static int star_air_target(uint16_t pc)
         nearest = distance;
         r.a = (uint8_t)enemy;
     }
-    cyc_mod_poke(AIM + r.y, r.a);
+    /* $0454 has entries only for actors 0–3. Weapon indices there would
+     * overwrite the two enemies' AI fields at $0458/$0459. */
+    cyc_mod_poke(STAR_TARGETS + r.y - FIRST_WEAPON, r.a);
     cyc_mod_set_regs(&r);
     return 0;
 }
@@ -278,7 +283,7 @@ static int star_air_velocity(uint16_t pc)
     CycModRegs r;
     cyc_mod_regs(&r);
     if (dd2_character_selected(r.x) == DD2_CHARACTER_NINJA && star_slot(r.y)) {
-        if (cyc_mod_peek(AIM + r.y) == r.x) {
+        if (cyc_mod_peek(STAR_TARGETS + r.y - FIRST_WEAPON) == r.x) {
             /* Empty lane. Retain a meaningful forward throw in either facing. */
             r.a = 6;
             cyc_mod_poke(DIRECTION + r.y, (cyc_mod_peek(FACING + r.x) & 0x80) ? 0xC0 : 0x40);
@@ -296,7 +301,7 @@ static int star_aim(uint16_t pc)
     CycModRegs r;
     cyc_mod_regs(&r);
     if (dd2_character_ninja_projectile(r.x)) {
-        unsigned target = cyc_mod_peek(AIM + r.x);
+        unsigned target = cyc_mod_peek(STAR_TARGETS + r.x - FIRST_WEAPON);
         r.a = (target >= 2 && target < FIRST_WEAPON && (cyc_mod_peek(OBJECT_FLAGS + target) & 0x80) &&
                cyc_mod_peek(HEALTH + target)) ? (uint8_t)target : r.x;
         r.p |= CPU_CARRY; /* A self-comparison must not borrow from X high. */
@@ -381,11 +386,15 @@ static int begin_sprites(uint16_t pc)
     if (cyc_mod_prg_offset(pc) == 0x1E7A2) {
         building = dd2_character_selected(0) || dd2_character_selected(1);
         if (building) {
-            for (uint16_t i = BUILD_RANGES; i < DISPLAY_RANGES; ++i) cyc_mod_poke(i, 0);
+            for (unsigned i = 0; i < OAM_RANGE_BYTES; ++i) {
+                cyc_mod_poke(BUILD_RANGES + i, 0);
+                cyc_mod_poke(STAR_BUILD_RANGES + i, 0);
+            }
             cyc_mod_poke(BUILD_TAG, BUILD_ACTIVE);
             cyc_mod_poke(BUILD_START, 0);
         }
         actor_tag = 0;
+        building_star = false;
     }
     return 0;
 }
@@ -528,6 +537,14 @@ static int actor_sprite(uint16_t pc)
     if (cyc_mod_prg_offset(pc) != 0x1E81B) return 0;
     unsigned actor = cyc_mod_peek(ACTOR);
     actor_tag = actor < 2 ? dd2_character_selected(actor) : 0;
+    building_star = dd2_character_ninja_projectile(actor);
+    if (building_star) {
+        /* The cartridge still projects object $19. Only its finished OAM
+         * pieces take the Ninja's graphics and palette in the host. */
+        actor_start = cyc_mod_peek(OAM_NEXT);
+        cyc_mod_poke(BUILD_TAG, BUILD_ACTIVE | BUILD_STAR);
+        cyc_mod_poke(BUILD_START, actor_start);
+    }
     if (actor_tag) {
         CycModRegs r;
         cyc_mod_regs(&r);
@@ -801,7 +818,7 @@ static uint8_t draw_special_pose(unsigned actor, uint8_t end)
 
 static int finish_actor(uint16_t pc)
 {
-    if (cyc_mod_prg_offset(pc) != 0x1E85F || !actor_tag) return 0;
+    if (cyc_mod_prg_offset(pc) != 0x1E85F || (!actor_tag && !building_star)) return 0;
     uint8_t end = cyc_mod_peek(OAM_NEXT);
     unsigned actor = cyc_mod_peek(ACTOR);
     uint8_t pose_kind = 0;
@@ -810,14 +827,15 @@ static int finish_actor(uint16_t pc)
         end = cyc_mod_peek(OAM_NEXT);
         position_held_actor(actor, end);
     }
-    if (actor < 2 && end < actor_start) {
-        uint16_t range = (uint16_t)(BUILD_RANGES + 2 * actor);
+    if (end < actor_start && (actor < 2 || building_star)) {
+        uint16_t range = actor < 2 ? BUILD_RANGES + 2 * actor : STAR_BUILD_RANGES + 2 * (actor - FIRST_WEAPON);
         cyc_mod_poke(range, (uint8_t)((end / 4 + 1) | pose_kind));
         cyc_mod_poke((uint16_t)(range + 1), (uint8_t)(actor_start / 4 + 1));
     }
     if (actor < 2 && pose_kind != POSE_CHIN_LADDER) draw_linked_sprite(actor, false);
     cyc_mod_poke(BUILD_TAG, BUILD_ACTIVE);
     actor_tag = 0;
+    building_star = false;
     return 0;
 }
 
@@ -848,16 +866,20 @@ static int skip_npc_link(uint16_t pc)
     return 0;
 }
 
+static void reverse_range(uint16_t p)
+{
+    uint8_t raw = cyc_mod_peek(p), lo = raw & RANGE_MASK, hi = cyc_mod_peek((uint16_t)(p + 1));
+    if (lo >= hi || hi > 64) return;
+    cyc_mod_poke(p, (uint8_t)((64 - hi) | (raw & (POSE_LADDER | POSE_HELD))));
+    cyc_mod_poke((uint16_t)(p + 1), (uint8_t)(64 - lo));
+}
+
 static int reverse_sprites(uint16_t pc)
 {
     if (cyc_mod_prg_offset(pc) != 0x1D0E2 || interrupted) return 0;
     for (unsigned player = 0; player < 2; ++player) {
-        if (!dd2_character_selected(player)) continue;
-        uint16_t p = (uint16_t)(BUILD_RANGES + 2 * player);
-        uint8_t raw = cyc_mod_peek(p), lo = raw & RANGE_MASK, hi = cyc_mod_peek((uint16_t)(p + 1));
-        if (lo >= hi || hi > 64) continue;
-        cyc_mod_poke(p, (uint8_t)((64 - hi) | (raw & (POSE_LADDER | POSE_HELD))));
-        cyc_mod_poke((uint16_t)(p + 1), (uint8_t)(64 - lo));
+        if (dd2_character_selected(player)) reverse_range(BUILD_RANGES + 2 * player);
+        reverse_range(STAR_BUILD_RANGES + 2 * player);
     }
     return 0;
 }
@@ -878,7 +900,15 @@ static bool load_character_palettes(void)
     return true;
 }
 
-/* Retain both half-open slot ranges in save states. Never infer an actor's
+static void display_range(uint16_t p, uint8_t id)
+{
+    unsigned raw = cyc_mod_peek(p), lo = raw & RANGE_MASK, hi = cyc_mod_peek((uint16_t)(p + 1));
+    if (lo >= hi || hi > 64) return;
+    memset(displayed + lo, id | (raw & (POSE_LADDER | POSE_HELD)), hi - lo);
+    displayed_special = true;
+}
+
+/* Retain the half-open slot ranges in save states. Never infer an actor's
  * identity from screen positions, tile numbers or overlap with another. */
 void dd2_character_restore_sprites(void)
 {
@@ -886,22 +916,24 @@ void dd2_character_restore_sprites(void)
      * Save the unfinished actor independently of the last published list. */
     uint8_t mark = cyc_mod_peek(BUILD_TAG);
     building = (mark & BUILD_ACTIVE) && (dd2_character_selected(0) || dd2_character_selected(1));
-    actor_tag = building ? mark & 0x7F : 0;
+    building_star = building && (mark & BUILD_STAR);
+    actor_tag = building && !building_star ? mark & 0x7F : 0;
     if (actor_tag >= DD2_CHARACTER_COUNT) actor_tag = 0;
-    actor_start = actor_tag ? cyc_mod_peek(BUILD_START) : 0;
+    actor_start = actor_tag || building_star ? cyc_mod_peek(BUILD_START) : 0;
     interrupted = false;
     memset(displayed, 0, sizeof displayed);
     displayed_special = false;
+    bool ninja = false;
     for (unsigned player = 0; player < 2; ++player) {
         uint8_t id = dd2_character_selected(player);
         if (!id) continue;
-        uint16_t p = (uint16_t)(DISPLAY_RANGES + 2 * player);
-        unsigned raw = cyc_mod_peek(p), lo = raw & RANGE_MASK, hi = cyc_mod_peek((uint16_t)(p + 1));
-        if (lo >= hi || hi > 64) continue;
-        memset(displayed + lo, id | (raw & (POSE_LADDER | POSE_HELD)), hi - lo);
-        displayed_special = true;
+        display_range(DISPLAY_RANGES + 2 * player, id);
+        ninja |= id == DD2_CHARACTER_NINJA;
     }
-    if (displayed_special && !cart_ready) cart_ready = load_character_palettes();
+    if (ninja)
+        for (unsigned slot = FIRST_WEAPON; slot < WEAPON_END; ++slot)
+            display_range(STAR_DISPLAY_RANGES + 2 * (slot - FIRST_WEAPON), DD2_CHARACTER_NINJA);
+    if ((displayed_special || ninja) && !cart_ready) cart_ready = load_character_palettes();
 }
 
 static int dma(uint16_t pc)
@@ -923,8 +955,10 @@ static int dma(uint16_t pc)
         return 0;
     }
     if (dd2_character_selected(0) || dd2_character_selected(1))
-        for (unsigned i = 0; i < 4; ++i)
-            cyc_mod_poke((uint16_t)(DISPLAY_RANGES + i), cyc_mod_peek((uint16_t)(BUILD_RANGES + i)));
+        for (unsigned i = 0; i < OAM_RANGE_BYTES; ++i) {
+            cyc_mod_poke(DISPLAY_RANGES + i, cyc_mod_peek(BUILD_RANGES + i));
+            cyc_mod_poke(STAR_DISPLAY_RANGES + i, cyc_mod_peek(STAR_BUILD_RANGES + i));
+        }
     dd2_character_restore_sprites();
     return 0;
 }
@@ -1052,7 +1086,7 @@ static void hooks(int on)
 
 static void reset_characters(void)
 {
-    building = interrupted = false;
+    building = building_star = interrupted = false;
     enabled = displayed_special = false;
     actor_tag = actor_start = 0;
     cart_ready = false;

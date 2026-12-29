@@ -86,9 +86,36 @@ movimiento del escenario. [Captura de sprites](../src/dd2_wide_sprites.c) · [Co
 `tools/test_ninja_star.py` reproduce los dos ataques enemigos en la misión 8
 y comprueba entradas, trayectoria y recuperación para P1 y P2. También cubre
 ambos sentidos en los límites de X y los píxeles del proyectil en los dos
-márgenes de la arena de los Roper con cámara fija. También cubre
+márgenes de la arena de los Roper con cámara fija. Cubre además
 impactos, fuego amigo, ranuras ocupadas y guardado durante la preparación y el
 vuelo. [Prueba reproducible](../tools/test_ninja_star.py).
+
+### 4. Gráficos del proyectil al cambiar de oleada
+
+Tras los primeros Williams de la misión 1, los Roper cargan `$42` en
+`$0499`, donde la oleada anterior había dejado `$4E`. El objeto `$19` sigue
+en vuelo y el proyector sigue emitiendo los mismos índices OAM. En la
+primera oleada de Roper, el índice `$FC` tomaba un mosaico de 55 píxeles
+opacos. El `$FC` del Ninja enemigo tiene ocho. Las dos fases aéreas usan
+`$FF` y `$FE`, sujetos al mismo cambio de banco. [Animaciones del objeto $19](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_01.asm#L1514-L1587) · [Carga del banco de enemigos](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_06.asm#L3009-L3024).
+
+El mod marca las piezas OAM de cada estrella del Ninja jugable al acabar
+su proyección. Los rangos de construcción y de pantalla se guardan en
+`$05B3–$05BA` con la misma publicación y reversión que los de P1 y P2.
+El cuadro original y los márgenes consultan el CHR `$56` y la paleta del
+Ninja desde el cartucho cargado. La estrella enemiga, las armas y los
+sprites de la oleada conservan el banco del juego. El objetivo aéreo de
+cada estrella del jugador pasa a `$0462/$0463`. El array nativo `$0454`
+tiene cuatro entradas de actor y sus índices 4 y 5 invadían dos bytes de
+IA de los enemigos.
+
+El barrido cargó las 66 entradas de aparición o preparación enemiga de las
+nueve misiones con el guion USA Rev 1. En 198 comparaciones en el cuadro
+nativo, `$FC`, `$FF` y `$FE` coincidieron en forma y color con la estrella
+del Ninja enemigo de la misión 8. El ensayo coloca el proyectil y los actores
+en pantalla para comparar el dibujo. También pasaron dos tiros por mando,
+uno en Williams y otro en Roper, además de ambos márgenes de la arena en
+16:9 y la recuperación del dibujo al cargar en pleno vuelo. [Prueba de encuentros](../tools/test_ninja_encounter_sprites.py) · [Prueba de los especiales](../tools/test_ninja_star.py).
 
 ## H13 · Lanzamiento de objetos
 

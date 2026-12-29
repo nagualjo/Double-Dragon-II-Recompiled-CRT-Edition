@@ -106,7 +106,8 @@ def wide_edges(exe, tmp, select, play):
             without = read_rgb(tmp / "empty.png", (426, 240))
             columns = range(85) if left else range(341, 426)
             pixels = sum(with_star[y][col] != without[y][col] for y in range(139, 174) for col in columns)
-            expect(pixels, 55, f"native shuriken pixels beyond the OAM edge {x} at {n}")
+            # The eight opaque pixels include dark pixels that can match the terrain.
+            expect(6 <= pixels <= 8, True, f"native shuriken beyond the OAM edge {x} at {n}: {pixels} pixels")
         setup[0x63] ^= 128  # Face inward so the high jump pushes back against the limit.
         # Keep the live wave and its camera lock while preventing a late hit during landing.
         opponents = {0x45: 0x16, 0x46: 0x16, 0x4C: 0, 0x4D: 0,
@@ -197,6 +198,10 @@ def check(exe, rom, tmp):
     play(route, FIRST, LAST, "--save-state", "1085:air.state")
     restored = play(route, 1086, LAST, "--load-state", "air.state")
     expect(restored, {n: frames[n] for n in restored}, "active throws survive save and load")
+    geometry = (*UNCROPPED, "--char-smooth", "0")
+    play(route, 1090, 1090, *geometry, "--present-out", "flight.png")
+    play(route, 1090, 1090, *geometry, "--load-state", "air.state", "--present-out", "restored.png")
+    expect((tmp / "restored.png").read_bytes(), (tmp / "flight.png").read_bytes(), "restored projectile pixels")
     print("PASS enemy hit, co-op rules, occupied slots and reloading both attacks", flush=True)
 
     select(3, 0)

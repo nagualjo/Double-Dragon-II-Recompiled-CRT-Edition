@@ -170,7 +170,12 @@ Widescreen se activa desde **Escape → Mods → Display → Widescreen 16:9 (ex
   ranuras de armas ocupadas, dos estrellas simultáneas y guardar y cargar los
   especiales. Con el selector desactivado, el recorrido original conserva su
   referencia de 3.000 fotogramas.
-- El candidato local de Windows x64 está en `build-ninja-specials/Candidato Ninja Boss`.
+- **Sprite tras el cambio de oleada.** Se reprodujo el fallo de Williams a
+  Roper. Las estrellas jugables leen ahora el CHR y la paleta del Ninja del
+  cartucho. Pasaron 66 entradas de las nueve misiones, tres poses por
+  entrada, dos tiros reales en la primera calle, ambos márgenes en 16:9
+  y la comparación de píxeles al recargar el vuelo.
+- El candidato local de Windows x64 está en `build-ninja-specials/Candidato Ninja Boss - Estrella`.
   Inicia partidas nuevas con Ninja Boss en P1, widescreen y CRT Fast.
 - [Implementación y reproducción](docs/combat-visual-audit.md#ninja--lanzamiento-de-estrella).
 

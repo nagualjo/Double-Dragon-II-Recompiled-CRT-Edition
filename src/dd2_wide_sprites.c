@@ -181,7 +181,8 @@ static int observe_piece(uint16_t pc)
     const int y = height + 19 + (int8_t)offset - (int)word(CAMERA_Y, CAMERA_Y + 1);
     if (y < 0x48 || y > 0xff) return 0;
 
-    const uint8_t fighter = actor < ENEMY_FIRST && player_grab(state) ? dd2_character_selected(actor) : 0;
+    const uint8_t fighter = dd2_character_ninja_projectile(actor) ? DD2_CHARACTER_NINJA :
+                            actor < ENEMY_FIRST && player_grab(state) ? dd2_character_selected(actor) : 0;
     record_piece(actor, id, capture == GLIDE_THROUGHOUT, x, 256 - y,
                  cyc_mod_peek((uint16_t)(OAM_PAGE + regs.x + 1)),
                  cyc_mod_peek((uint16_t)(OAM_PAGE + regs.x + 2)), fighter);
