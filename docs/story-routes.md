@@ -1,17 +1,21 @@
 # Historias por personaje
 
+[Índice de hitos](hitos/README.md) · [Cronología de Abobo in Love](hitos/abobo-in-love.md)
+
 ## Estado y alcance
 
-El selector conserva el orden original de misiones. Abobo en P1 tiene una
-introducción propia que empieza con la cartela original de NES. Los demás
-personajes conservan el prólogo del juego. Los perfiles de autor permiten
-reordenar misiones intermedias, reutilizar u omitir las secuencias nativas por
-área y añadir tarjetas de texto. [Introducción de Abobo](story-intro-research.md#introducción-de-abobo).
+Los perfiles distribuidos conservan el orden original de misiones. Abobo en P1
+tiene su propia introducción y las transiciones de la misión 1 a la 2 y de la
+2 a la 3. Los demás perfiles usan la presentación original. El formato también
+permite reordenar misiones intermedias, reutilizar u omitir escenas nativas y
+añadir tarjetas de texto. La ruta reordenada se probó en una compilación de
+desarrollo. [Perfiles distribuidos](../mods/story_profiles.c) · [Perfil de prueba](../tools/fixtures/story_profiles_test.c).
 
-**Esc → Mods → Character select** activa la integración de historias
-automáticamente. La opción independiente **Story routes** empieza apagada y
-permite probar rutas con el selector desactivado. Editar una ruta requiere
-recompilar el juego.
+**Esc → Mods → Character select** activa la integración de historias. La opción
+independiente **Story routes** también puede activarla. En el manifiesto actual
+de desarrollo aparece activada por defecto. El paquete Widescreen Preview 1
+distribuye un perfil propio con Widescreen como único mod activo. Editar una ruta
+requiere recompilar. [Manifiesto de Story Routes](../mods/packages/dd2.story/1.0.0/manifest.toml) · [Perfil de Preview 1](../packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md#español).
 
 ## Investigación
 
@@ -54,34 +58,43 @@ texto y tiempos originales. La música y la presentación de la misión siguen l
 rutinas originales. Una historia con texto o imágenes propios necesita un
 reproductor adicional y pruebas de memoria gráfica.
 
-## Diseño
+## Cómo P1 determina la ruta
 
-`mods/story_routes.h` define `Dd2StoryRoute` con un identificador, nueve misiones
-ordenadas y una decisión de escena para cada una de las 15 áreas internas.
-`mods/story_routes.c` valida las rutas y calcula el siguiente área. La ruta
-incluye cada misión una vez y conserva juntas sus áreas. En esta primera base
-la misión 1 permanece al principio y la 9 al final. Las escenas del inicio y
-del final quedan a cargo del juego original.
+1. En una partida nueva, `$F47C` captura los dos luchadores que acaban de
+   confirmarse. Es el mismo enganche que usa el selector de personajes. Ocurre
+   antes de `$ED7C`, donde el selector de niveles puede marcar la entrada en una
+   misión distinta. En ese momento, un **Continue** auténtico ya está marcado
+   con `$40` en `$35` y conserva los datos de la partida anterior. [Selector de personajes](character-select.md#identidad-de-jugador-controles-y-origen-de-las-tablas) · [Selector de niveles](level-select.md#por-qué-el-enganche-está-en-ed7c).
+2. El ID activo de P1 en `$0438` selecciona el perfil. La clave de la versión va
+   a `$0444`. La elección de P2 en `$0439` se usa para su luchador y para la
+   política de desbloqueo, mientras que el orden de misiones, las escenas y las
+   tarjetas se resuelven con la clave de P1. Así los dos jugadores comparten
+   una sola campaña. [Selección y registro del perfil](../mods/story_progression.c) · [Registro de perfiles](../mods/story_profiles.c).
+3. Durante la partida y al cargar, el juego consulta la clave guardada. Abobo
+   usa `74` en la distribución y el perfil experimental usa `73`. Si la clave
+   es cero, falta en la compilación o su ruta no pasa la validación, se usa el
+   orden común. Un especial en P1 o P2 habilita las nueve misiones sin cambiar
+   la dificultad elegida. Los cortes nativos corresponden a las posiciones 3 y
+   8 de una ruta personalizada que conserva la política de dificultad. [Validación de rutas y límites](../mods/story_routes.c) · [Perfil experimental](../tools/fixtures/story_profiles_test.c).
 
-Cada entrada de `scenes` admite `DD2_SCENE_NATIVE` para la escena propia del
-área, `DD2_SCENE_NONE` para omitirla o un número de área que tenga una escena
-nativa para reutilizarla. La decisión se aplica al área de destino. Una ruta
-inválida deja actuar al juego original.
+## Cómo se enlazan áreas y escenas
 
-`mods/story_profiles.c` asigna los ID guardados a perfiles que combinan ruta
-y dificultad. El perfil de P1 determina el orden y las escenas en cooperativo.
-Si uno de los perfiles tiene `DD2_STORY_DIFFICULTY_UNLOCK_ALL`, se omiten los
-cortes después de las misiones 3 y 8 conservando la dificultad de combate.
-`mods/story_progression.c` conecta estos datos mediante cuatro puntos verificados
-en `game.toml`. El juego conserva la inicialización de cada área.
+`Dd2StoryRoute` contiene los nueve números de misión exactamente una vez, con la
+misión 1 al principio y la 9 al final. Dentro de una misión sigue el orden de
+sus áreas. Al terminar la última área, el siguiente destino es la primera de la
+siguiente misión de la ruta. Así, en el perfil experimental `1 → 3 → 4 → 2`,
+la secuencia de áreas fue `0 → 2 → 3 → 4 → 1`. La misión 4 conserva juntas sus
+áreas 3 y 4. Al terminar la campaña se usa `$0F` como fin de ruta. [Mapeo y prueba de misiones](level-select.md#misiones-y-áreas-del-desensamblado) · [Cálculo del destino](../mods/story_routes.c).
 
-```text
-Selector jugable → identidad guardada → perfil de historia
-                                      ↓
-                       siguiente área y escena elegida
-                                      ↓
-                 inicialización y gráficos originales
-```
+En `$94E7`, justo antes del incremento nativo, el mod escribe `destino − 1`
+cuando la ruta pide un salto. La instrucción original alcanza el destino y la
+rutina de carga prepara el área. Una vez allí, `scenes[área]` indica si se usa
+la escena propia (`DD2_SCENE_NATIVE`, `$FF`), se omite (`DD2_SCENE_NONE`, `$FE`)
+o se reproduce una escena nativa de otra área. En la omisión, el contador recibe
+el índice del área 4, cuya lista está vacía. Al reutilizar, los dos enganches
+toman la cantidad y el puntero del mismo origen, manteniendo el área de destino
+en RAM. Los índices de escena de las áreas 0, 13 y 14 quedan nativos. El prólogo
+ilustrado de Abobo se compone por separado. [Avance original](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_06.asm#L3838-L3864) · [Integración del avance y despacho](../mods/story_progression.c).
 
 Los puntos de intervención se identifican por dirección de CPU y posición
 física en PRG. `game.toml` conserva las firmas CRC32 de ocho bytes. El código
@@ -93,34 +106,28 @@ también comprueba la posición física antes de intervenir.
 | Límite de dificultad | `$94D5` | `$194D5` | `BF051223` |
 | Cantidad de escenas | `$FABB` | `$1FABB` | `042F6EC7` |
 | Selección de escena | `$FB06` | `$1FB06` | `F0D7DDC4` |
+| Temporización de la secuencia ilustrada | `$FB4D` | `$1FB4D` | `5698375D` |
+| Cierre de la secuencia ilustrada | `$FB72` | `$1FB72` | `DE6B0FF9` |
 
-El avance ajusta el área justo antes del incremento nativo. La selección de
-escenas reutiliza las tablas originales de cantidad y punteros. Una escena
-omitida usa una entrada nativa sin secuencia. Se verificó este comportamiento
-en la ROM objetivo mediante registros de RAM durante la ejecución.
-
-El selector conserva los ID de P1 y P2 en `$0438` y `$0439`. Continuar y
-cargar un estado mantienen los personajes. Los estados anteriores sin firma
-usan los originales. La partida guarda la clave de la versión de
-la historia de P1 en `$0444`. **Continuar** y las partidas guardadas conservan
-esa clave. La compilación debe registrar las versiones publicadas anteriores.
-Si la clave es cero, como en v2.4, o la versión dejó de estar disponible,
-se usa la ruta común. P2 conserva su política de desbloqueo.
+Las seis firmas se cotejaron con el cartucho local. Las direcciones de la tabla
+corresponden a USA Rev 1. [Declaración de enganches](../game.toml).
 
 ## Tarjetas de historia
 
-El perfil puede incluir una tarjeta para cada área de destino y una para el
-epílogo. Se usa texto original del autor en un panel superpuesto durante
-la presentación de la misión. El juego sigue su curso mientras la tarjeta se
-muestra. **Select** la oculta desde cualquiera de los mandos activos.
-El temporizador se congela con la pausa y se guarda en `$0445`. Al cargar
-se reconstruye la misma tarjeta y el tiempo que quedaba.
+El perfil puede incluir una tarjeta por área de destino y otra para el epílogo.
+El modo de texto dibuja un panel sobre la imagen y deja transcurrir la escena.
+**Select** lo oculta desde cualquiera de los mandos activos y la pausa congela
+su contador. Las transiciones ilustradas de Abobo se preparan al salir del área
+anterior y avanzan con el bucle de espera de la escena nativa. El compositor
+elige el plano a partir del tiempo transcurrido. [Panel de texto](../src/dd2_story_card.c) · [Secuencias ilustradas](../src/dd2_story_intro.c).
 
-La duración admite entre 1 y 240 fotogramas del juego. Cada tarjeta tiene
-un título y hasta tres líneas de 26 caracteres. El formato acepta ASCII y
-las letras acentuadas del español, incluida ñ, además de ¿ y ¡. Los datos
-inválidos se omiten para que la transición pueda continuar. El arte, la
-música, las condiciones de salida y la inicialización siguen la ruta nativa.
+`$0445` guarda el tiempo restante. En una tarjeta de texto, cada unidad es un
+fotograma de juego. En las secuencias ilustradas es una unidad del bucle de
+espera, cuyo ritmo depende de la transición. `$FE` marca una secuencia ilustrada
+pendiente de entrar y `$FF` una tarjeta cerrada. Al cargar se reconstruye la
+presentación con el perfil, el área y el contador guardados. El formato admite
+de 1 a 240 unidades. Los paneles de texto tienen un título y hasta tres líneas
+de 26 caracteres, incluidos acentos, ñ, ¿ y ¡. [Contrato del perfil](../mods/story_routes.h) · [Contadores y transición](../mods/story_progression.c).
 
 ### Añadir una historia durante el desarrollo
 
@@ -140,12 +147,10 @@ música, las condiciones de salida y la inicialización siguen la ruta nativa.
    la definición anterior para partidas guardadas. Comprueba el perfil
    nuevo, su presentación, la carga y el regreso al juego.
 
-`tools/fixtures/story_profiles_test.c` contiene un perfil experimental
-con cuatro tarjetas originales, las misiones 2, 3 y 4 reordenadas y escenas
-nativas reutilizadas u omitidas. La compilación habitual usa
-`mods/story_profiles.c` y los seis personajes comparten la trama original.
-La presentación actual cubre texto. El autor puede incorporar ilustraciones
-propias en una extensión del formato.
+El [perfil experimental](../tools/fixtures/story_profiles_test.c) reúne cuatro
+tarjetas de texto, un orden alternativo y escenas nativas reutilizadas u
+omitidas. La [compilación habitual](../mods/story_profiles.c) incorpora el
+perfil ilustrado de Abobo con el orden original.
 
 ## Pruebas y recuperación
 
@@ -175,11 +180,25 @@ python -B tools/test_story_runtime.py "build-story/Release/Double Dragon II CRT.
 python -B tools/test_story_menu.py "build-story/Release/Double Dragon II CRT.exe"
 ```
 
-La prueba de ejecución verifica introducción, escena intermedia, cierre con
-Select, orden de áreas, epílogo, guardado, Continuar y versiones ausentes. Fuerza
-la finalización de algunas áreas para aislar las transiciones. Las partidas
-completas con mandos se verifican por separado. El ejecutable experimental se
-usa únicamente para pruebas locales. Consulta [PROGRESS.md](../PROGRESS.md).
+### Qué se verificó al guardar y continuar
+
+Los casos de H10 se ejecutaron en Windows con el perfil experimental `73`.
+Se consultaron sus resultados registrados, el arnés y la [entrega H10](../PROGRESS.md#h10--presentación-y-versiones-de-historia-verificadas).
+Los casos de transición preparan el indicador nativo de fin de área para aislar
+el despacho. [Prueba de ejecución](../tools/test_story_runtime.py).
+
+| Caso | Resultado registrado |
+| --- | --- |
+| Orden y escena | La ruta común dio `0 → 1 → 2 → 3 → 4` y la experimental `0 → 2 → 3 → 4 → 1`. En esta última, el área 2 reutiliza la escena del área 1, el área 3 omite la suya y el área 4 inserta la escena del área 2. Se verificaron los punteros de escena en RAM. |
+| Elecciones de P1 y P2 | Linda en P1 y Burnov en P2 activaron la clave `73`. Al iniciar con los puestos intercambiados, se usó la ruta común. P2 pudo cerrar el panel con Select y el área de destino se conservó. |
+| Guardar y cargar con la tarjeta visible | Se guardó en el fotograma 1270, se invirtieron las preferencias de los jugadores y se cargó el estado. En el 1280 coincidieron la RAM completa registrada y el PNG con la ejecución continua, incluido el tiempo restante. |
+| Continue y partida nueva | Tras Game Over con Linda en la misión 6, se cambió el menú a Ninja y misión 8. Continue recuperó área 6, Linda y clave `73`. Desde el mismo Game Over, un inicio nuevo aplicó área 12, Ninja y clave `0`. |
+| Estado de v2.4 y clave ausente | El arnés simuló clave `0` y clave `$FE` mediante RAM. Ambos casos tomaron el siguiente destino de la ruta común y conservaron el temporizador a cero. |
+| Referencia común | Durante 10.500 fotogramas coincidieron las huellas con la ruta común activada, desactivada y con el perfil experimental desactivado. También pasó el epílogo del perfil experimental mediante un cierre preparado. |
+
+Las pruebas anteriores cubren el perfil de texto y el contrato de guardado. La
+recarga del prólogo de Abobo y de una cartela ilustrada se comprobó en pruebas
+propias de la campaña. [Abobo in Love](hitos/abobo-in-love.md#pruebas-y-alcance).
 
 Para investigar una progresión que se detiene, el siguiente diagnóstico crea
 un perfil temporal y registra área, paso, modo y banderas. Compara la historia

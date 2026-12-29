@@ -1,4 +1,6 @@
-# Selector de personajes · H8
+# Selector de personajes para DD2
+
+[Índice de hitos](hitos/README.md) · [Release notes in English](../packaging/RELEASE_NOTES_v2.4.md) · [English player guide](../README.md#character-select)
 
 ![Los seis personajes con las paletas originales](../assets/images/character-select.png)
 
@@ -6,29 +8,33 @@
 
 En **Esc → Mods → Character select**, abre **Player 1 character** o **Player 2
 character** antes de confirmar la partida. Enter guarda la elección y Esc cancela
-la lista. El segundo puesto se usa en partidas de dos jugadores. El selector
-viene activo con Billy y Jimmy, con dificultad inicial extrema. Para usar los
-ajustes originales desactívalo antes de empezar.
+la lista. El segundo puesto se usa en partidas de dos jugadores y puede repetir
+personaje. En v2.4 el selector arrancaba activo con Billy y Jimmy. El manifiesto
+actual de desarrollo elige Abobo para P1 y Jimmy para P2. Widescreen Preview 1
+lleva un perfil propio que empieza con Billy y el selector apagado. Si el selector
+está activo, la dificultad inicial es extrema. [Manifiesto de v2.4](https://github.com/nagualjo/Double-Dragon-II-Recompiled-CRT-Edition/blob/v2.4/mods/packages/dd2.characters/1.0.0/manifest.toml) · [Manifiesto actual](../mods/packages/dd2.characters/1.0.0/manifest.toml) · [Perfil de Preview 1](../packaging/RELEASE_NOTES_WIDESCREEN_PREVIEW_1.md#español).
 
 Con **Fixed attack buttons**, A ejecuta el primer ataque y B el segundo. Sin esa
 opción se mantienen los botones direccionales del juego. Pulsa Arriba con un
 único ataque para el especial. A+B salta. El juego conserva las reglas del modo
 elegido para golpear al compañero, incluido el daño en 2P B.
 
-| Hito | ID y personaje | Objeto / CHR / paleta en hexadecimal | Primer ataque | Segundo ataque | Especial |
-|---|---|---|---|---|---|
-| 1 | 1 Linda | 04 / 44 / 02 | Puño | Patada | Codazo |
-| 2 | 2 Chin Taimei | 09 / 4C / 07 | Golpe con arma | Patada baja | Voltereta con cambio de línea |
-| 3 | 3 Ninja Boss | 0F / 56 / 0D | Puño | Patada | Estrella ninja |
-| 4 | 4 Abobo | 06 / 46 / 04 | Puño | Patada en avance | Puño fuerte |
-| 5 | 5 Burnov | 07 / 50 / 05 | Puño | Puño fuerte | Embestida |
-| 6 | 6 Right Arm | 0A / 54 / 08 | Puño | Segundo golpe | Embestida |
+| ID y personaje | Objeto / banco CHR / conjunto de paleta | Primer ataque y estado | Segundo ataque y estado | Especial y estado |
+| --- | --- | --- | --- | --- |
+| 1 · Linda | `$04 / $44 / $02` | Puño `$2D` | Patada `$31` | Codazo `$3C` |
+| 2 · Chin Taimei | `$09 / $4C / $07` | Golpe con arma `$3E` | Patada baja `$34` | Voltereta con cambio de línea `$48` |
+| 3 · Ninja Boss | `$0F / $56 / $0D` | Puño `$2D` | Patada `$31` | Estrella ninja `$42` |
+| 4 · Abobo | `$06 / $46 / $04` | Puño `$2D` | Patada en avance `$47` | Puño fuerte `$3D` |
+| 5 · Burnov | `$07 / $50 / $05` | Puño `$2D` | Puño fuerte `$3D` | Embestida `$47` |
+| 6 · Right Arm | `$0A / $54 / $08` | Puño `$2D` | Segundo golpe `$32` | Embestida `$47` |
 
-Cada hito se comprobó con los tres ataques, daño y recuperación en una prueba
-controlada. La ruta compartida corresponde a P1. Un especial en cualquier puesto
-abre las nueve misiones, incluso al bajar la dificultad. Cada partida conserva
-sus personajes al guardar y continuar. Todos comparten la historia original.
-Consulta [cómo preparar tramas distintas](story-routes.md).
+Los identificadores de objeto, los bancos CHR y los conjuntos de paleta corresponden
+al cartucho. Los tres ataques por perfil son la asignación del mod al control
+humano. La prueba pulsó A, B y Arriba+A desde posiciones preparadas y comprobó
+el estado, el daño y la recuperación. La ruta compartida corresponde a P1. Un personaje
+especial en cualquier puesto abre las nueve misiones, incluso al bajar la
+dificultad. En la entrega v2.4, los seis compartían la historia original. La
+campaña de Abobo se añadió después. [Tabla del plugin](../mods/characters.c) · [Prueba de ataques](../tools/test_characters.py) · [Story Routes](story-routes.md).
 
 El Ninja corre agachado al mantener una dirección. Su velocidad en suelo es
 la del Ninja enemigo y duplica la de Billy y Jimmy. Consulta la
@@ -39,26 +45,53 @@ para armas y proyectiles. [Auditoría del lanzamiento](combat-visual-audit.md#ni
 
 ## Integración
 
-`mods/characters.c` mantiene los objetos humanos y adapta estados en $84AF.
-La comprobación de contacto en $B3FA usa la tabla y la pose del personaje
-durante sus ataques. $8F0E y $AE27 resuelven animación y derribo del golpe fuerte.
-Los saltos, armas y agarres conservan la lógica de jugador. Si una acción del
-jugador carece de pose propia se emplea una pose compatible. El repertorio
-adaptado comprende tres acciones de suelo por perfil.
+### Identidad de jugador, controles y origen de las tablas
 
-Las firmas de `game.toml` y las posiciones físicas de PRG identifican USA Rev 1.
-La elección se guarda en $0438–39 con la firma D2 2D en $0436–37.
-Los rangos OAM en construcción y visibles ocupan $043A–41. El generador marca
-las piezas de cada actor, sigue la inversión de la lista y publica sus rangos
-al transferirlos. El renderizador conserva la prioridad y la transparencia.
-La carga de estado reconstruye la asociación. Sin firma se usan Billy y Jimmy.
+La primera prueba usó a Linda. El experimento con la elección en `$07F4`
+perdía el valor durante la inicialización del sonido. Cambiar el identificador
+del objeto humano también habría cambiado las ramas de IA, daño y armas que
+usan ese dato. El diseño final conserva a Billy y Jimmy como objetos de
+control en `$BF/$C0` y usa un perfil separado para decidir qué animación y
+qué contacto corresponden al luchador seleccionado. [Investigación H0 y decisiones](character-select-research.md#decisiones-comprobadas).
 
-La tabla de aparición en PRG $19430 selecciona un conjunto y los punteros de
-$1E360 localizan sus dieciséis entradas. Se conservan los cuatro grupos de
-colores, sin retoques locales. La pieza de cada pose determina el grupo.
-Abobo usa el grupo 3 al caminar y el 1 en la suela elevada de la pose $15.
-El Ninja del objeto $0F tiene tonos oliva y violeta en el combate original.
-Los gráficos se leen del cartucho local. [Investigación y fuentes](character-select-research.md).
+| Punto | Qué resuelve | Referencia |
+| --- | --- | --- |
+| `$F47C` en el banco fijo | Al salir de la selección, captura P1 y P2 para una partida nueva. Ocurre antes de `$ED7C`, donde el selector de niveles puede activar el bit `$40`. Un Continue real conserva los perfiles de la partida anterior. | [Salida de la selección nativa](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_FF.asm#L8779-L8795) · [Enganche del selector de niveles](level-select.md#por-qué-el-enganche-está-en-ed7c) |
+| `$84AF` en el banco 06 | En la escritura del estado, el mod sustituye solo el puño `$2D` y la patada `$33` de un actor especial. El juego ya ha resuelto las acciones contextuales. Las dos asignaciones de botones llegan a este punto, y Arriba selecciona el especial del perfil. | [Escritura de estado nativa](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_06.asm#L906-L936) · [Ataques fijos](fixed-controls.md#botones-de-ataque-fijos-para-dd2) |
+| `$B3FA` en el banco 02 | Para los ataques adaptados, selecciona la zona de contacto usando la pose y el objeto del perfil. La tabla de punteros está en `$B4D2`. Otros enganches separan la animación del golpe fuerte y el resultado de derribo. | [Tabla de zonas de impacto](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_02.asm#L9285) · [Firmas](../game.toml) |
+| `$9430` en el banco 06 y `$E360` en el banco fijo | El primer índice asigna a cada objeto su conjunto de paleta. Los punteros del segundo localizan los 16 valores organizados en cuatro grupos. El código usa los desplazamientos PRG `0x19430` y `0x1E360`. Los seis índices de conjunto y sus punteros coinciden con la ROM local USA Rev 1. | [Índices de conjunto](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_06.asm#L3689-L3707) · [Punteros de paleta](https://github.com/cyneprepou4uk/NES-Games-Disassembly/blob/df2c8e55e7f13e5792482527db9e7c9e4a84c6e1/Double%20Dragon%20II/bank_FF.asm#L6207-L6230) |
+
+La correspondencia visual de Abobo se verificó frente a Bolo `$06`, con banco
+CHR `$46` y conjunto `$04`, tal como aparece en la misión 3. Durante la marcha
+los pies usan el grupo 3 y la suela de la pierna elevada usa el grupo 1 en la
+pose `$15`. Esa diferencia se perdería si todo el cuerpo compartiera un solo
+grupo de colores. Los gráficos se leen del cartucho local y el atributo de
+cada pieza conserva su paleta. [Comparación con el enemigo original](character-select-research.md#decisiones-comprobadas).
+
+### Qué se guarda y cómo se recupera
+
+| RAM | Contenido |
+| --- | --- |
+| `$0436–$0439` | Firma `D2 2D` y los dos identificadores activos. Los estados sin firma se resuelven como Billy y Jimmy. |
+| `$043A–$0441` | Intervalos OAM de cada jugador, separados entre la lista en construcción y la última visible. |
+| `$0442–$0443` | Identidad e inicio del actor que se estaba dibujando al guardar. |
+
+La OAM contiene las piezas que se transfieren a la PPU. Un solapamiento de los
+dos jugadores hace ambiguo asignar esas piezas por coordenadas de pantalla.
+El mod sigue cada intervalo durante el dibujo, la inversión de orden y la
+transferencia DMA. En H6, una interrupción de vídeo podía publicar una lista
+a medio construir. H7 repite la última lista completa cuando esto ocurre y
+reanuda el trabajo anterior al salir de la interrupción. Al cargar se reconstruyen
+tanto la lista visible como la pieza del actor en curso. [Arquitectura de OAM y guardado](architecture.md#selector-de-personajes) · [Diagnóstico de H7](../PROGRESS.md#hito-h7--paletas-por-movimiento-y-estabilidad-en-2p--19-de-diciembre-de-2026).
+
+| Caso de selección o persistencia | Qué se observó en la prueba registrada |
+| --- | --- |
+| Dos puestos y ajustes independientes | Seis combinaciones de perfiles, ataque de P2 y listados OAM disjuntos. El menú verifica cancelación y confirmación de cada elección. |
+| Cargar tras cambiar las preferencias | Se guarda la pareja, se invierten las elecciones de menú y se carga el estado. Los dos identificadores activos siguen siendo los del guardado. |
+| Continue frente a partida nueva | Tras Game Over en la misión 6 con Abobo, se seleccionan Burnov y misión 8. Continue recupera Abobo en la misión 6. Iniciar de nuevo aplica Burnov y el área de la misión 8. |
+| Valor inválido y partida individual | El valor `42` de P1 se resuelve como Billy. Una selección especial en la preferencia de P2 se ignora al empezar en 1P. |
+
+[Prueba de selección, combate y guardado](../tools/test_characters.py) · [Prueba de menú](../tools/test_character_menu.py) · [Entrega Windows v2.4](../PROGRESS.md#windows-v24--selector-de-personajes--19-de-diciembre-de-2026).
 
 ## H8 · armas, agarres y partidas en pareja
 
@@ -227,3 +260,14 @@ mando y compara las piezas y sus atributos con las poses nativas. La
 validación de parejas incluye bordes, armas y agarres. Las campañas largas
 de esa suite simulan cierres de área y mantienen las vidas. Sigue pendiente
 una campaña completa con mandos reales sin esas ayudas.
+
+### De H13 a las poses de agarre y escalera
+
+Las pruebas mostraron que una pose podía pasar el cotejo de estados y paleta y
+seguir viéndose mal. El primer prototipo de escalera usaba siluetas demasiado
+uniformes y separaba los brazos de los peldaños. Se reelaboraron las poses por
+personaje y se sustituyó la aproximación de colores por índices de paleta con
+una máscara de opacidad. Así, el negro del contorno conserva su color y la
+transparencia sigue dejando ver el fondo. La auditoría describe las poses
+rechazadas y las aceptadas, los agarres de Burnov y las revisiones particulares
+de escalera. [Auditoría visual H13–H15](combat-visual-audit.md) · [Método de edición de sprites](guia-modificacion-sprites.md).

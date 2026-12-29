@@ -1,11 +1,10 @@
-![Los seis protagonistas de Six Paths of Revenge](../../assets/images/character-select.png)
-
 # Guía de trabajo · Six Paths of Revenge
 
 Esta guía conecta la biblia narrativa con el sistema de historias del proyecto.
-Las fuentes se conservan sin cambios en esta carpeta. Son referencias creativas
-para desarrollar seis campañas alternativas. Ninguna campaña nueva está
-activada por esta integración documental.
+Las fuentes de esta carpeta sirven de referencia creativa para seis campañas
+alternativas. Abobo in Love tiene integrada la introducción y las dos primeras
+transiciones. La [cronología técnica de Abobo](../hitos/abobo-in-love.md) detalla
+qué llegó a cada entrega y qué se verificó.
 
 ## Fuentes y prioridad
 
@@ -28,7 +27,7 @@ la diferencia y resolverla con el autor antes de producir el recurso afectado.
 | 1 | Linda | Linda | Queen of the Damned | Arco provisional |
 | 2 | Chin Taimei | Roper | Undercover Cop | Correspondencia propuesta, por confirmar |
 | 3 | Ninja Boss | Werewolf Ninja | Curse of the Red Moon | Correspondencia propuesta, por confirmar |
-| 4 | Abobo | Abobo | Abobo in Love | Guía específica disponible |
+| 4 | Abobo | Abobo | Abobo in Love | Introducción y transiciones M1 → M2 y M2 → M3 integradas |
 | 5 | Burnov | Burnov | The Mask of Truth | Arco y nueve títulos provisionales |
 | 6 | Right Arm | Right Hand | The Perfect Fist | Correspondencia propuesta, por confirmar |
 
@@ -69,14 +68,16 @@ mantienen en este orden
 5. La decisión de hablar con el jefe.
 6. El almacén y la entrada a **Mission 1 - Love Hurts**.
 
-Las dos primeras tarjetas de misión están aprobadas narrativamente. Las demás
-son borradores. La guía conserva los textos completos y las variantes.
+La tabla distingue el estado de los títulos y textos del guion. La entrada a
+la misión 3 ya tiene la transición ilustrada *Love Is in the Air*, con sus cuatro
+textos aprobados para el montaje. La guía conserva también los borradores de
+las misiones siguientes. [Montaje de la misión 3](../../assets/story/abobo-in-love/transitions/love-is-in-the-air/README.md#integración-en-el-juego).
 
 | Misión | Título | Estado narrativo |
 |---:|---|---|
 | 1 | Love Hurts | Aprobada |
 | 2 | Love Takes Flight | Aprobada |
-| 3 | Love Is in the Air | Borrador |
+| 3 | Love Is in the Air | Transición de cuatro cartelas integrada |
 | 4 | Deep in Love | Borrador |
 | 5 | A Flower for Marian | Borrador |
 | 6 | Castle of Love | Borrador |

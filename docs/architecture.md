@@ -67,7 +67,8 @@ parts independently.
 
 [Story profiles](story-routes.md) determine mission order, transitions and
 difficulty limits. P1 owns the shared route. Either special fighter unlocks
-all paths. All six profiles currently use the original scenes and story.
+all paths. Abobo in P1 uses the original mission order with an illustrated
+opening and two custom transitions. [Abobo release history](hitos/abobo-in-love.md).
 
 ### Level select and packaging
 
@@ -169,16 +170,18 @@ La clave y el temporizador de presentación viajan en el estado del juego.
 `mods/story_progression.c` activa la tarjeta al entrar en un área o en
 el epílogo. `src/dd2_story_card.c` compone el panel sobre la presentación,
 con el mismo buffer que usan la ventana y las capturas. La tecla Select
-oculta el panel. La presentación se recompone a partir de la clave, el
-área y el tiempo restantes al cargar. El fondo y la simulación conservan su
-flujo. [Reproductor, formato y pruebas](story-routes.md).
+oculta el panel de texto. Las transiciones ilustradas de Abobo se componen en
+`src/dd2_story_intro.c` y usan el bucle de espera de la escena nativa. La
+presentación se recompone al cargar con la clave, el área y el tiempo restante.
+[Reproductor, formato y pruebas](story-routes.md).
 
 `mods/story_routes.c` valida el orden de las misiones y las decisiones de
 escena por área. `mods/story_profiles.c` asocia cada identificador de personaje
 con una ruta. `mods/story_progression.c` interviene en el avance natural y el
-despacho de escenas. La inicialización de escenarios, música y puntos de control
-permanece en el juego original. El paquete opcional `dd2.story` viene
-desactivado y los perfiles incluidos conservan la historia original.
+despacho de escenas. La inicialización del área y los puntos de control siguen
+en el juego original. El manifiesto de desarrollo de `dd2.story` está activo
+por defecto y los perfiles incluidos conservan el orden de las nueve misiones.
+[Manifiesto](../mods/packages/dd2.story/1.0.0/manifest.toml).
 
 El selector habilita la integración de rutas automáticamente. Se consulta
 el ID guardado de P1 para la historia compartida y ambos perfiles para

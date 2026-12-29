@@ -24,7 +24,7 @@ Definí el alcance y los criterios de aceptación, aprobé la arquitectura y pro
 
 ## Estado y cómo revisar el trabajo
 
-El piloto está integrado hasta WS-06. La corrección del parpadeo y la entrada del primer enemigo cuentan con confirmación humana. Andrés confirmó el anclaje desde el inicio y detectó que, durante las oleadas con cámara fija, P1 sigue limitado al marco nativo. Una traza de la primera oleada con enemigos activos localizó el tope en la lógica de movimiento. La ampliación del espacio jugable queda como hito posterior. El piloto cubre un tipo de enemigo activo en el tramo estudiado.
+El piloto llegó hasta WS-06 y cubrió un tipo de enemigo activo en el tramo estudiado. La corrección del parpadeo y la entrada del primer enemigo cuentan con confirmación humana. Andrés confirmó el anclaje desde el inicio y detectó que, durante las oleadas con cámara fija, P1 sigue limitado al marco nativo. Una traza de la primera oleada con enemigos activos localizó el tope en la lógica de movimiento. Se aplazó la ampliación del espacio jugable. [Cambios y pruebas posteriores hasta Preview 1](hitos/widescreen-piloto.md).
 
 - Implementación del modo opcional, la proyección del terreno y la captura de sprites. [Compositor](../src/dd2_widescreen.c) · [Vista del mundo](../src/dd2_world_view.c) · [Sprites](../src/dd2_wide_sprites.c).
 - Prueba breve de continuidad del scroll con `python -B tools/test_widescreen_pilot.py <ejecutable> --rom <ROM-local> --scroll-continuity`. [Prueba del piloto](../tools/test_widescreen_pilot.py) · [Evidencia por hito](widescreen-maestro.md#registro-de-implementación-y-verificación).
