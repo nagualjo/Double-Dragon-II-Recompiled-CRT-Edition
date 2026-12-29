@@ -1,5 +1,12 @@
 # PROGRESS.md
 
+## 3WW Mode · Rama experimental
+
+- La opción **Mods → Gameplay → 3WW Mode** triplica las apariciones de 55 encuentros repetibles, incluidas nueve oleadas con puertas. Conserva los guiones de los dobles y del Shadow Warrior.
+- El piloto pasó de 3 a 9 Williams con un jugador y de 4 a 12 con dos. Se completó la primera oleada cooperativa en 16:9 con entradas de mando. El motor conserva dos puestos de enemigo simultáneos y el mod repite los registros de aparición en dos refuerzos.
+- La regresión recorrió los 55 encuentros con bajas simuladas. También pasaron el menú y su persistencia, la carga a mitad de un refuerzo, los ataques fijos y la referencia de 3.000 fotogramas de Original.
+- Continue restauró la misión 6, a Abobo y sus vidas con 3WW activo. Quedan por probar en una partida completa el equilibrio entre oleadas, las transiciones y el primer combate tras Continue. Aumentar el número simultáneo requiere ampliar el modelo de actores. [Diseño, direcciones y pruebas de 3WW](docs/3ww-mode.md).
+
 ## Documentación técnica del proyecto
 
 El [README principal](README.md) abre con una captura real de Widescreen y una sola descarga hacia la última publicación que marca GitHub. Las dos guías explican el primer arranque, el perfil público, los mods, los controles y la compilación. Se revisaron los enlaces internos y la portada en escritorio y móvil.

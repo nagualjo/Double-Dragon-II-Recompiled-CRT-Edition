@@ -245,3 +245,23 @@ id = "dd2.widescreen.street-spawn"
 addr = 0x93B4
 length = 8
 crc32 = 0x29631164
+
+# Bank 06. Capture the effective encounter quota, then restart the record
+# cursor when a regular or door encounter exhausts the current batch.
+[[mod_function_hook]]
+id = "dd2.3ww.budget"
+addr = 0x902E
+length = 8
+crc32 = 0x38E6797A
+
+[[mod_function_hook]]
+id = "dd2.3ww.wave"
+addr = 0x8885
+length = 8
+crc32 = 0x9A5DA344
+
+[[mod_function_hook]]
+id = "dd2.3ww.door"
+addr = 0x89FD
+length = 8
+crc32 = 0xDAB07B49

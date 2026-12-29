@@ -1,0 +1,24 @@
+format_version = 1
+id = "dd2.3ww"
+version = "1.0.0"
+name = "3WW Mode"
+author = "WEB PRIME BRASIL"
+description = "Triple the enemy count of repeatable encounters in local play."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "stock"
+
+[[target]]
+game_id = "double-dragon-2"
+rom_crc32 = "8a640aef"
+
+[[feature]]
+id = "3ww-mode"
+name = "3WW Mode"
+description = "Two extra groups reinforce each regular encounter. Starts with the next encounter. Unique scripted fights stay intact."
+group = "Gameplay"
+default_enabled = false
+
+[[plugin]]
+feature = "3ww-mode"
+id = "dd2.3ww"
